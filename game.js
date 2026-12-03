@@ -4,21 +4,21 @@ var __x=self.__x||(self.__x=(function(){var c=Object.create(null);return functio
 
 let W = 380;
 
-const H = 180;
+let H = 180; // 1.6 B11 v611pad: let (iPad matches use a taller view; phones always 180)
 
 const no2314 = () => !!window.__rl_no2314;
 
-const FL = 520;
+let FL = 520; // 1.6: let - Box Lax rink switches the field size (v601rink.js); every other mode keeps 520
 
-const FT = 32, FB = 170, CY = 101;
+let FT = 32, FB = 170, CY = 101; // 1.6: let - the Box Lax rink sits 10 px higher (v601rink.js); every other mode keeps 32/170/101
 
-const GX = FL - 36;
+let GX = FL - 36;
 
-const DGX = 36;
+let DGX = 36;
 
-const MIDX = FL / 2;
+let MIDX = FL / 2;
 
-const CREASE = 15, MOUTH = 8;
+let CREASE = 15, MOUTH = 8;
 
 const QLEN = 90, SHOT_CLOCK = 20;
 
@@ -53,6 +53,7 @@ function resize() {
  portrait = ih > iw * 1.05;
  document.body.classList.toggle('portrait', portrait);
  DPR = Math.min(window.devicePixelRatio || 1, 3);
+ H = typeof window.RL611H === 'function' ? window.RL611H(iw, ih, portrait) : 180; // 1.6 B11 v611pad
  W = Math.max(300, Math.min(400, Math.round(H * iw / ih)));
  SCALE = Math.min(iw / W, ih / H);
  const cw = Math.round(W * SCALE), ch = Math.round(H * SCALE);
@@ -1135,7 +1136,7 @@ function drawPops() {
  }
 }
 
-const PING_R = CREASE * 1.5;
+let PING_R = CREASE * 1.5;
 
 function pipeBonk(x, y) {
  SFX.bonk();
@@ -1281,6 +1282,7 @@ function text(s, x, y, sc = 1, col = '#fff', align = 'left', shadow = null) {
 }
 
 function drawText(s, x, y, sc, col) {
+ if (window.TXC606 && TXC606(s, Math.round(x), Math.round(y), sc, col)) return; // 1.6 B8 perf: cached text strip (v606perf.js)
  g.fillStyle = col;
  for (let i = 0; i < s.length; i++) {
   const gl = FONT[s[i]] || FONT['?'];
@@ -1294,6 +1296,7 @@ function textMini(s, cx, y, col, k) {
  if (window.__rlTextLog) window.__rlTextLog.push(screen + '|' + s);
  const cell = Math.max(1, Math.round((k || .65) * RR)) / RR, w = s.length * 4 * cell - cell;
  const x0 = Math.round((cx - w / 2) * RR) / RR, y0 = Math.round(y * RR) / RR;
+ if (window.TXC606 && TXC606(s, x0, y0, cell, col)) return w; // 1.6 B8 perf: cached text strip (v606perf.js)
  g.fillStyle = col;
  for (let i = 0; i < s.length; i++) {
   const gl = FONT[s[i]] || FONT['?'];
@@ -1707,7 +1710,7 @@ const GB = {
 
 const PIPE_P = .072;
 
-const ENDX = FL - 5;
+let ENDX = FL - 5;
 
 const FULL_POWER_S = .9;
 
@@ -1718,7 +1721,7 @@ const GZ = {
  y1: CY + 34
 };
 
-const GCX = GX + 4;
+let GCX = GX + 4;
 
 const CORNER_NAMES = [ 'TOP LEFT', 'BOTTOM LEFT', 'TOP RIGHT', 'BOTTOM RIGHT' ];
 
@@ -3063,7 +3066,7 @@ function drawRefs() {
  }
 }
 
-const RL_R = GX - 150, RL_L = DGX + 150;
+let RL_R = GX - 150, RL_L = DGX + 150;
 
 function rrOf(p) {
  if (p.rr) return p.rr;
@@ -4428,7 +4431,7 @@ function ruleCheck(dt) {
  }
 }
 
-const J6_R = CREASE + .1;
+let J6_R = CREASE + .1;
 
 function h7in(x, lo, hi, dt) {
  const n = clamp(x, lo, hi);
@@ -4783,6 +4786,10 @@ function mixc21(a, b, k) {
 
 function H7on() {
  return !!window.__rl_h7old && !window.__rl_no21 && !window.__rl_v124gb;
+}
+
+function BX9W(G) {
+ return !!(G && G.box601 && !window.__rl_no609b9bwall && !window.__rl_v124gb);
 }
 
 function h7wall(p, dt) {
@@ -7271,7 +7278,7 @@ function updateLive(dt) {
   if (p.team !== 'G' && p.team !== 'G2') {
    const xmax = live || p.team === 'O' && p !== c && p.home && p.home[0] > GX || p.team === 'O' && (p.playT || p.playHold || p === c && G.pAuto) || p.team === 'O' && (p === c || p === G.ctrl) && !window.__rl_v124gb || p.team === 'D' && (p === G.p5d || p.mk105 && !window.__rl_no105) ? ENDX - 3 : GX - 6;
    if (p.x > xmax) p.x = Math.max(xmax, p.x - 70 * dt);
-   const free = isChaser(p) || p.coverT > 0;
+   const free = isChaser(p) || p.coverT > 0 || BX9W(G); /* 1.6 B9b box: no half-floor walls (see BX9W) */
    const wl = G.clearing || free ? DEND + 8 : p === c ? MIDX - 40 : MIDX + 4;
    if (p.x < wl) {
     let push = 70 * dt;
@@ -9094,7 +9101,7 @@ function coinTick15(G, dt) {
    c.pend = null;
    coinPick15(G, p.end, p.who);
   }
- } else if (c.phase === 'cpupick' && !c.online && c.t > 1) coinPick15(G, ENDS15[(seedOf(G.user + G.opp + newGameCount) >> 3) % 2], 1); else if (c.phase === 'show' && c.t >= COIN15.show) {
+ } else if (c.phase === 'cpupick' && !c.online && c.t > 1) coinPick15(G, ENDS15[(seedOf(G.user + G.opp + newGameCount) >>> 3) % 2], 1); else if (c.phase === 'show' && c.t >= COIN15.show) {
   c.phase = 'done';
   if (!walkOn2314(G)) startFaceoff(true);
  }
@@ -12481,6 +12488,7 @@ function drawPregame() {
   },
   mid: G.userHome ? 'VS' : 'AT',
   roster: live ? rosterFn : null,
+  hat603: (() => { const lv = 'LEVEL: ' + DIFF_NAMES[G.diff != null ? G.diff : 1] + '  -  ' + ((G.periods || 4) === 2 ? '2 HALVES' : '4 QUARTERS') + ' x ' + fmtClock(G.qlen || QLEN) + (G.twoPt ? '  -  2PT ON' : ''); return { r: Math.round(cx - textW(lv, 1) / 2 - 3), l: Math.round(cx + textW(lv, 1) / 2 + 3) }; })(),
   headY: 29,
   midY: 50,
   feetY: 128
@@ -13746,8 +13754,14 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
  const ul = window.UNI21 && !locked ? UNI21.drawToggle(0, st.tid, axl, axr, ay + 30, live) : null;
  if (ul) {
   const uw = textW(ul.txt, 1) + 6;
-  rect(Math.round(L / 2 - uw / 2), 15, uw, 9, 'rgba(5,10,14,.6)');
-  text(ul.txt, L / 2, 17, 1, '#ffd23a', 'center');
+  let ux0 = Math.round(L / 2 - uw / 2);
+  try { // B6 fix (QA): a SANTA HAT (tall, pompom to the right) ran under this plate: the plate moves right of the pompom
+   const it = !window.__rl_no603hatu && st.pid && window.V17 && V17.eqOf && V17.BY[(V17.eqOf(st.pid) || {}).helmet];
+   const it2 = !window.__rl_no610 && st.pid && window.V17 && V17.heroGear ? V17.BY[(V17.heroGear(st.pid) || {}).helmet] : null; // 1.6 B10: ANTLERS / ELF HAT are tall too
+   if (it && it.hat601 || it2 && (it2.hat601 || it2.ant610 || it2.elf610)) ux0 = Math.max(2, Math.min(hx + 45, L - 26 - uw));
+  } catch (e) {}
+  rect(ux0, 15, uw, 9, 'rgba(5,10,14,.6)');
+  text(ul.txt, ux0 + uw / 2, 17, 1, '#ffd23a', 'center');
  }
  const nm = locked ? 'LOCKED' : lastName(PP(st.pid)), nfit281 = window.__rl_no281name || !window.V17 ? L - 20 : 2 * Math.min(hx - 56, L - 48 - hx), nsc = textW(nm, 2) > Math.min(L - 20, nfit281) ? 1 : 2;
  text(nm, hx, 147, nsc, locked ? '#aab3ba' : '#ffffff', 'center', '#000');
@@ -14147,6 +14161,14 @@ function renderVsRoster() {
  return head + bar + '<div class="note">' + note + '</div><div class="scroll" id="vsList"><table class="vs14" style="font-size:9px">' + table + '</table></div>';
 }
 
+// 1.6 B6: does the hero of this VS column wear the SANTA HAT (the label above must clear it)?
+function vsHat603(tid, src, i) {
+ try {
+  const pid = vsSide(i, tid, src).pid, G = game, gr = G && G.g17 && G.g17.gear && G.g17.gear[pid] || window.V17 && V17.eqOf && V17.eqOf(pid), it = gr && gr.helmet && V17.BY[gr.helmet];
+  return !!(it && it.hat601);
+ } catch (e) { return false; }
+}
+
 function drawVsScreen(o) {
  vsBegin();
  const cx = W / 2, colW = Math.round(W * .38), lx = Math.round(colW / 2) + 4, rx = W - Math.round(colW / 2) - 4, feetY = o.feetY || 122, k = o.k || 4;
@@ -14160,6 +14182,26 @@ function drawVsScreen(o) {
    onHero: j => o.roster && o.roster(j)
   });
   const ul = VS.uni && VS.uni[i] ? VS.uni[i] : null;
+  if (o.hat603 && !window.__rl_no603hat && vsHat603(c.tid, c.src, i)) { // 1.6 B6: a SANTA HAT stands above the helmet and the 3-line label covered its top: a smaller label sits higher, clear of the hat, the UNIFORMS button and the LEVEL line
+   const lo = i === 0 ? 62 : o.hat603.l, hi = i === 0 ? o.hat603.r : W - 2, wd = s => Math.max(textW(tm.name, 1), textW(s, 1)) + 6;
+   const l2 = c.label + (ul ? '  ' + ul.txt : ''), two = wd(l2) <= hi - lo ? l2 : wd(c.label) <= hi - lo ? c.label : null; // 2 lines when they fit beside the LEVEL line, else the team name alone one row lower (under the LEVEL line, still above the hat)
+   const lw2 = wd(two || ''), cx2 = Math.max(lo + Math.round(lw2 / 2), Math.min(x, hi - Math.round(lw2 / 2)));
+   if (two) {
+    rect(Math.round(cx2 - lw2 / 2), hy - 10, lw2, 16, 'rgba(5,10,14,.74)');
+    text(tm.name, cx2, hy - 8, 1, '#ffffff', 'center', '#000');
+    text(two, cx2, hy - 1, 1, c.you ? '#8fe3f0' : '#cfe', 'center', '#000');
+    if (ul && two !== l2 && !window.__rl_no603hatu) { // B6 fix (QA): the uniform name no longer fits on line 2 beside the hat: it gets its own plate in the free corner under the UNIFORMS button (left) / at the edge (right), clear of the hat tip
+     const uw = textW(ul.txt, 1) + 6, ux = i === 0 ? 3 : W - 3 - uw;
+     rect(ux, hy + 3, uw, 9, 'rgba(5,10,14,.74)');
+     text(ul.txt, ux + Math.round(uw / 2), hy + 5, 1, ul.locked ? '#ff9a8a' : '#ffd23a', 'center', '#000');
+    }
+   } else {
+    const w1 = textW(tm.name, 1) + 6, cx1 = Math.max(lo + Math.round(w1 / 2), Math.min(x, (i === 0 ? W / 2 : W - 2) - Math.round(w1 / 2)));
+    rect(Math.round(cx1 - w1 / 2), hy - 1, w1, 9, 'rgba(5,10,14,.74)');
+    text(tm.name, cx1, hy, 1, '#ffffff', 'center', '#000');
+   }
+   continue;
+  }
   const lw = Math.max(textW(tm.name, 1), textW(c.label, 1), ul ? textW(ul.txt, 1) : 0) + 6;
   const sh597 = window.__rl_no597mu ? null : '#000'; // 1.5e (QA6): a see-through plate (the helmets show) - every line gets a pixel shadow instead
   rect(Math.round(x - lw / 2), hy - 2, lw, ul ? 23 : 16, window.__rl_no597mu ? (o.hdA || 'rgba(5,10,14,.55)') : 'rgba(5,10,14,.74)'); // QA7: dark enough that a stick head behind never fights the labels (the helmet still shows dimmed)
@@ -14336,7 +14378,7 @@ function drawMenu() {
    if (menuMsg.t <= 0) menuMsg = null;
   }
   rect(2, H - 11, 47, 9, 'rgba(0,0,0,.45)');
-  text('V1.5', 4, H - 9, 1, '#7dff7a');
+  text('V1.6', 4, H - 9, 1, '#7dff7a');
   if (modal) drawLobbyCard(); else drawMuteBtn();
   if (tutAsk) drawTutAsk();
   return;
@@ -14358,7 +14400,7 @@ function drawMenu() {
   if (menuMsg.t <= 0) menuMsg = null;
  }
  rect(2, H - 11, 47, 9, 'rgba(0,0,0,.45)');
- text('V1.5', 4, H - 9, 1, '#7dff7a');
+ text('V1.6', 4, H - 9, 1, '#7dff7a');
  if (window.V17) try {
   V17.drawHome(L, modal || !!ASK22);
  } catch (e) {
@@ -24307,8 +24349,8 @@ function updateDefense(dt) {
   if (p.team === 'G2' || p.team === 'G') continue;
   p.x = H7on() ? h7in(p.x, DEND + 2, 1e9, dt) : Math.max(p.x, DEND + 2);
   p.y = clamp(p.y, FT + 12, FB - 2);
-  const mine = p === G.dctl && G.run || isChaser(p) || p.coverT > 0;
-  if (p.r26 && p.x < MIDX + 3) p.x = MIDX + 3;
+  const mine = p === G.dctl && G.run || isChaser(p) || p.coverT > 0 || BX9W(G); /* 1.6 B9b: box has no midline - nobody is slid back to a half (was the 'everyone starts somewhere else' + fast slide after box turnovers). Kill __rl_no609b9bwall */
+  if (p.r26 && p.x < MIDX + 3 && !BX9W(G)) p.x = MIDX + 3;
   if (p.x > MIDX - 4 && !G.cpuClear && !mine) p.x = Math.max(MIDX - 4, p.x - h7wall(p, dt));
   if (p.team === 'D' && rrOf(p) === 'A' && p.x > MIDX - 3 && !mine) p.x = Math.max(MIDX - 3, p.x - h7wall(p, dt));
   if (p.team === 'O' && rrOf(p) === 'D' && p.x > MIDX - 3 && !mine) p.x = Math.max(MIDX - 3, p.x - 70 * dt);

@@ -468,7 +468,7 @@ const V17 = (() => {
  })();
  const R17 = mkRng(Date.now() % 2147483647 ^ 1540483477);
  const ri = (r, n) => Math.floor(r() * n);
- const SECS = [ [ 'legacy', 'LEGACY PLAYERS' ], [ 'helmet', 'HELMETS + VISORS' ], [ 'collar', 'COLLARS' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICKS' ], [ 'fostick', 'FACEOFF STICKS' ], [ 'tape', 'TAPE' ], [ 'crew', 'TEAM CREW' ], [ 'chirp', 'CHIRPS' ], [ 'celly', 'CELLYS' ], [ 'trophy', 'TROPHIES' ] ];
+ const SECS = [ [ 'legacy', 'LEGACY PLAYERS' ], [ 'helmet', 'HELMETS + VISORS' ], [ 'collar', 'COLLARS' ], [ 'chest', window.__rl_no609slots ? 'CHEST' : 'BADGE/PADS' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICKS' ], [ 'fostick', 'FACEOFF STICKS' ], [ 'tape', 'TAPE' ], [ 'crew', 'TEAM CREW' ], [ 'chirp', 'CHIRPS' ], [ 'celly', 'CELLYS' ], [ 'trophy', 'TROPHIES' ] ];
  const RAR = [ 'COMMON', 'RARE', 'LEGENDARY' ], RCOL = [ '#9aa3ab', '#3d8bff', '#ffcc33' ];
  const LEG23 = '#f5dd8f', LEG23E = '#d9b95c';
  const lgx = it => !!(it && it.lg2313 && !window.__rl_no2313);
@@ -1241,7 +1241,7 @@ const V17 = (() => {
   save();
   toast((n >= 0 ? '+' : '') + n + ' CHINOS' + (why ? '  ' + why : ''), '#ffe14d');
  }
- const SLOTS = [ [ 'helmet', 'HELMET' ], [ 'visor', 'VISOR' ], [ 'collar', 'COLLAR' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICK' ], [ 'tape', 'TAPE' ] ];
+ const SLOTS = [ [ 'helmet', 'HELMET' ], [ 'visor', 'VISOR' ], [ 'collar', 'COLLAR' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICK' ], [ 'tape', 'TAPE' ], [ 'throat', 'THROAT GUARD' ], [ 'pads', 'PADS' ], [ 'gloves', 'GLOVES' ] ]; // 1.6 B8: goalies wear a throat guard AND a collar (own slot). 1.6 B9 (v609slots): BADGE/PADS box = chest (badge) + pads (rib pads) + gloves
  let EQ = 'main';
  let MTEAM = null;
  const no2314 = () => !!window.__rl_no2314;
@@ -1305,12 +1305,16 @@ const V17 = (() => {
  }
  function freeCount(id) {
   if (BY[id] && BY[id].b35 && window.V35 && V35.b35) return V35.b35.free(id);
+  // 1.6 B12 (v613vault ALL ACCESS): an all-access save owns every item for every player in every mode - an owned item is
+  // never "all in use" (one copy used to block every other player / mode / picker). Kill: window.__rl_no612vfree.
+  if (!window.__rl_no612vfree && (ST.inv[id] || 0) > 0 && ST.vault613 && ST.vault613.on && !window.__rl_no613vault) return Math.max(1, (ST.inv[id] || 0) - inUse(id));
   return (ST.inv[id] || 0) - inUse(id);
  }
  const spare = id => Math.max(0, freeCount(id));
  function canEquip(pid, id) {
   const it = BY[id], p = PP(pid);
   if (!it || !p || !it.slot) return 'NOT GEAR';
+  if (!window.__rl_no603bxg && window.BOXGEAR602 && /^BX[A-Z]{3}-\d+$/.test(String(pid)) && BOXGEAR602.banned(pid, it.slot, id)) return 'NOT ALLOWED IN BOX LAX'; // 1.6 B6: never offered / equipped / auto-picked for a box player
   if (it.fo && p.pos !== 'FO') return 'FACEOFF STICKS ARE FOR FOGOS';
   if (it.gscGk && p.pos !== 'G') return 'GOALIES ONLY';
   if (it.gscField && p.pos === 'G') return 'FIELD PLAYERS ONLY - NOT GOALIES';
@@ -1802,7 +1806,7 @@ const V17 = (() => {
  }
  let lastPack = null;
  const on30s = () => !window.__rl_no30stacks && !window.__rl_v124gb;
- const GEAR332 = new Set([ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape' ]);
+ const GEAR332 = new Set([ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves' ]); // 1.6 B8: throat guard slot
  function bq332(it) {
   if (!on332('bundle') || !on30s() || !it || !it.slot || !GEAR332.has(it.slot) || it.crew || it.leg20 || it.pc27 || it.st28 || it.tew25 || it.b35 || it.trophy || it.sec === 'uni21') return 1;
   if (it.sec === 'tape' && on332('tape')) return TAPE332;
@@ -3585,7 +3589,9 @@ const V17 = (() => {
     txt: c[3](c[2], null)
    });
   }
-  const leg = itemPool18(2);
+  // B13 (v615chal.js, kill __rl_no615chal): new pack items join the weekly reward pools from a set week on (old weeks unchanged)
+  const xp615 = (L, rar) => { try { return window.CHAL615 && CHAL615.more ? CHAL615.more(wk, rar, L) : L; } catch (e) { return L; } };
+  const leg = xp615(itemPool18(2), 2);
   out[3] = {
    id: wk + '-3s',
    k: 'steps',
@@ -3605,7 +3611,7 @@ const V17 = (() => {
   if (!out[3].item) {
    out[3].pay = 50;
   }
-  const rare = itemPool18(1), com = itemPool18(0);
+  const rare = xp615(itemPool18(1), 1), com = xp615(itemPool18(0), 0);
   if (ri(r, 2) === 0 && rare.length) {
    const p2 = out[2].pay;
    out[2].item = swap18(rare[ri(r, rare.length)], rare);
@@ -4171,6 +4177,8 @@ const V17 = (() => {
   on.forEach((ch, k) => { const [X, Y] = k.split(',').map(Number); x.fillStyle = P[ch]; x.fillRect(X, Y, 1, 1); });
  }
  const CREW_LOOK = {
+  santa610: { h: '#f4f4f4', s: '#f0c090', T: '#c8202a', P: '#c8202a', B: '#1b1b1f', acc: 'santa610', big: 1 },   // 1.6 B10: SANTA (advent door 25)
+  rudolph612: { h: '#7a4a22', s: '#f0c090', T: '#8a5a2e', P: '#8a5a2e', B: '#2a1a10', acc: 'rudolph612' },   // 1.6 B11: RUDOLPH (v612winter)
   trainer_0: {
    h: '#6b3a1e',
    s: '#f0c090',
@@ -4411,7 +4419,7 @@ const V17 = (() => {
  function sidelineCrew18() {
   return CREW_SLOTS.map(([k]) => ST.crew[k]).filter(id => id && BY[id] && BY[id].crew).map(id => ({
    id: id,
-   key: BY[id].crew + '_' + BY[id].rar,
+   key: BY[id].look610 || BY[id].crew + '_' + BY[id].rar,   // 1.6 B10: own art (SANTA)
    slot: BY[id].crew
   }));
  }
@@ -4460,6 +4468,19 @@ const V17 = (() => {
    r(5, 4, 4, 1, '#6b4a22');
   }
   switch (L.acc) {
+  case 'rudolph612':   // reindeer suit: hood ears, forked antlers, glowing red nose, tan belly
+   p(4, 0, '#c89a5a'); p(3, -1, '#c89a5a'); p(5, -1, '#c89a5a'); p(9, 0, '#c89a5a'); p(10, -1, '#c89a5a'); p(8, -1, '#c89a5a');
+   p(3, 1, '#5a3416'); p(10, 1, '#5a3416');
+   p(6, 4, '#e8262b'); p(7, 4, '#ff6a6a');
+   r(5, 8, 4, 3, '#e0c8a0');
+   break;
+
+  case 'santa610':   // red hat + white trim + pom, white beard, black belt + gold buckle, white cuffs
+   r(4, 1, 6, 1, '#f4f4f4'); r(5, 0, 5, 1, '#c8202a'); r(7, -1, 3, 1, '#c8202a'); p(10, -1, '#f4f4f4'); p(10, 0, '#f4f4f4');
+   r(4, 4, 6, 2, '#f4f4f4'); r(5, 6, 4, 1, '#f4f4f4'); p(6, 4, '#e8a0a0'); p(7, 4, '#e8a0a0');
+   r(4, 11, 6, 1, '#1b1b1f'); p(6, 11, '#ffcc33'); p(7, 11, '#ffcc33'); r(2, 10, 1, 1, '#f4f4f4'); r(11, 10, 1, 1, '#f4f4f4'); r(4, 17, 3, 1, '#1b1b1f'); r(8, 17, 3, 1, '#1b1b1f');
+   break;
+
   case 'medic':
    r(5, 11, 4, 1, '#3a2a1a');
    r(9, 11, 2, 2, '#3a2a1a');
@@ -4555,9 +4576,10 @@ const V17 = (() => {
    break;
 
   case 'headset':
-   r(3, 1, 1, 4, '#111');
-   r(10, 1, 1, 4, '#111');
-   p(9, 5, '#111');
+   // B17 (Friday): the old earcups were 1x4 black bars over the hair edges with no band (read as a broken helmet edge on the
+   // close-up). Now: a thin band over the top of the hair, 2x2 earcups at ear level, a boom mic to the mouth. Kill: __rl_no619hs
+   if (window.__rl_no619hs) { r(3, 1, 1, 4, '#111'); r(10, 1, 1, 4, '#111'); p(9, 5, '#111'); }
+   else { r(4, -1, 6, 1, '#2a2a2a'); p(3, 0, '#2a2a2a'); p(10, 0, '#2a2a2a'); r(2, 2, 2, 2, '#111'); r(10, 2, 2, 2, '#111'); p(2, 1, '#2a2a2a'); p(11, 1, '#2a2a2a'); p(10, 4, '#2a2a2a'); p(9, 5, '#2a2a2a'); }
    r(5, 6, 4, 2, '#ffcc33');
    r(12, 8, 2, 4, '#f4f4f4');
    break;
@@ -4959,6 +4981,7 @@ const V17 = (() => {
      for (let i = 0; i <= 12; i++) x.fillRect(3 + i - 1, 17 - i - 1, 3, 3);
     }
     stickIcon(x, sp.X, sp.M, sp.m);
+    if (sp.lit609) LIT609.icon(x, Math.floor(menuT * 6) % 3); else
     if (sp.swirl) for (let i = 0; i <= 9; i++) if (i % 2 === 0) {
      x.fillStyle = sp.swirl;
      x.fillRect(3 + i, 18 - Math.round(i * 10 / 9), 2, 1);
@@ -4992,7 +5015,7 @@ const V17 = (() => {
    break;
 
   case 'crew':
-   crewArt(x, it.crew + '_' + it.rar);
+   crewArt(x, it.look610 || it.crew + '_' + it.rar);
    break;
 
   case 'globe':
@@ -5368,7 +5391,7 @@ const V17 = (() => {
     b2504l: on332('uni') ? 'CROWN' : 'LUCKY'
    }, bd = PACKS[kind] && PACKS[kind].bundle;
    text(a38 ? a38.lab : kind === 'legendary' ? 'LEGEND' : kind === 'daily' ? 'FREE' : L2504[kind] || kind.toUpperCase(), 22, 44, 1, '#0b1a20', 'center');
-   text(bd ? 'ALL ' + bd.length : '5 CARDS', 22, 51, 1, shade(col, .45), 'center');
+   text(a38 && a38.sub ? a38.sub : bd ? 'ALL ' + bd.length : '5 CARDS', 22, 51, 1, shade(col, .45), 'center');   // 1.6 B10: packs with another count say so
   } finally {
    g = kk;
   }
@@ -5396,6 +5419,14 @@ const V17 = (() => {
   return (r * .3 + gg * .59 + b * .11) / 255;
  }
  const anim16 = it => !!(it && (it.art === 'warp' || it.flame));
+ // 1.6 B9 (v609 lit): LIT STICK christmas bulbs - every 3rd shaft row is a bulb (red / green / yellow / blue) that blinks in
+ // a chase with the 3-phase flame clock the stick already bakes on. Kill: window.__rl_no609lit (old red stripe).
+ const LIT609 = window.LIT609 = window.LIT609 || {
+  C: [ '#ff3b3b', '#7dff7a', '#ffe14d', '#3fa6ff' ], D: [ '#5a1414', '#1f4a24', '#5a4a14', '#14305a' ],
+  isBulb: (x, y) => y % 3 === 1,   // every 3rd row of the shaft (shafts run one cell per row)
+  col: (x, y, ph) => { const i = Math.floor(y / 3) % 4, on = (i + (ph || 0)) % 3 !== 0; return { c: on ? LIT609.C[i] : LIT609.D[i], on: on }; },
+  icon: (x, ph) => { for (let i = 0; i <= 9; i += 3) { const k = (i / 3) % 4, on = (k + ph) % 3 !== 0; x.fillStyle = on ? LIT609.C[k] : LIT609.D[k]; x.fillRect(3 + i, 18 - Math.round(i * 10 / 9), 2, 1); if (on) { x.fillStyle = hexA(LIT609.C[k], .35); x.fillRect(2 + i, 17 - Math.round(i * 10 / 9), 4, 3); x.fillStyle = LIT609.C[k]; x.fillRect(3 + i, 18 - Math.round(i * 10 / 9), 2, 1); } } }
+ };
  function stickPal(it, ph) {
   if (!it) return null;
   const c = it.col;
@@ -5457,7 +5488,8 @@ const V17 = (() => {
      n: mixc(m, '#000000', .22),
      swirl: it.swirl || null,
      flame: it.flame || null,
-     fph: it.flame ? ph || 0 : 0
+     fph: it.flame ? ph || 0 : 0,
+     lit609: it.w601lit && !window.__rl_no609lit ? 1 : 0   // 1.6 B9: LIT STICK bulbs really blink (v609lit.js)
     };
    }
 
@@ -5471,6 +5503,24 @@ const V17 = (() => {
   return SLOTS.map(([k]) => gr[k] || '').join(',') + (gr.wood20 ? ',wood20' : '') + (gr.socks20 ? ',socks20' : '') + (gr.leather20 ? ',leather20' : '');
  }
  const gearBakes = new Map;
+  // 1.6 B6 (Charlie, device): a box skater's first jersey row runs over both SHOULDERS (box frames are broader), so the collar
+  // painted a wide band across them. Field players get 2 cells each side of the neck there; box players now get the same:
+  // the jersey cells within 2 of the neck outline run (3+ 'o' between the shoulders / at the end of a side view). A box
+  // goalie (pads up to the neck, no such run) gets the jersey cells right under his chin guard. Kill: window.__rl_no603col.
+  function boxCollar603(rows, colY, isJ) {
+   const r = rows[colY], out = [];
+   const runs = []; for (let x = 0; x < r.length; ) { if (r[x] === 'o') { let e = x; while (e + 1 < r.length && r[e + 1] === 'o') e++; if (e - x >= 2) runs.push([ x, e ]); x = e + 1; } else x++; }
+   for (const [a, b] of runs) for (const x of [ a - 1, a - 2, b + 1, b + 2 ]) if (x >= 0 && x < r.length && isJ(r[x]) && !out.some(q => q[0] === x)) out.push([ x, colY ]);
+   if (out.length) return out;
+   for (let y = rows.length - 1; y >= 0; y--) {
+    const cs = rows[y].map((ch, x) => ch === 'C' ? x : -1).filter(x => x >= 0);
+    if (cs.length < 3) continue;
+    const lo = Math.min(...cs) - 1, hi = Math.max(...cs) + 1, ny = y + 1; if (!rows[ny]) break;
+    for (let x = lo; x <= hi; x++) if (isJ(rows[ny][x])) out.push([ x, ny ]);
+    break;
+   }
+   return out.length ? out : null;
+  }
  function bakeGear(name, kit, flip, skin, gr, gray, o) {
   o = o || {};
   const f = RL12.FR[name];
@@ -5575,6 +5625,8 @@ const V17 = (() => {
   const pal = Object.assign({}, RL12.palette(kit, skin));
   if (colY >= 0 && gr.collar && BY[gr.collar]) {
    const cc = BY[gr.collar].col;
+   const bx603 = !window.__rl_no603col && /^bx/.test(String(name)) ? boxCollar603(rows, colY, isJ) : null; // 1.6 B6: box collar = the neck cells only
+   if (bx603) { for (const [x, y] of bx603) T[x + ',' + y] = cc; } else
    rows[colY].forEach((ch, x) => {
     if (isJ(ch)) T[x + ',' + colY] = cc;
    });
@@ -5649,13 +5701,17 @@ const V17 = (() => {
     if (isHead(ch)) head.push([ x, y ]);
    }));
    if (head.length) rows.forEach((r, y) => r.forEach((ch, x) => {
-    if (ch === 'X' && head.some(p => Math.abs(p[0] - x) <= 2 && y - p[1] >= 1 && y - p[1] <= 3)) T[x + ',' + y] = BY[gr.tape].col;
+    if (ch === 'X' && head.some(p => Math.abs(p[0] - x) <= 2 && y - p[1] >= 1 && y - p[1] <= 3)) T[x + ',' + y] = window.TAPE612 ? TAPE612.at(BY[gr.tape].col, x, y) : BY[gr.tape].col;   // 1.6 B11: striped tape (v612winter)
    }));
   }
   if (sp && sp.warp != null) rows.forEach((r, y) => r.forEach((ch, x) => {
    if (ch === 'X' && (x + y + sp.warp) % 3 === 0) T[x + ',' + y] = '#ffffff';
   }));
-  if (sp && sp.swirl) rows.forEach((r, y) => r.forEach((ch, x) => {
+  const lit609 = sp && sp.lit609 ? [] : null;
+  if (lit609) rows.forEach((r, y) => r.forEach((ch, x) => {
+   if (ch === 'X' && !T[x + ',' + y] && LIT609.isBulb(x, y)) { const c = LIT609.col(x, y, sp.fph); T[x + ',' + y] = c.c; if (c.on) lit609.push([ x, y, c.c ]); }
+  }));
+  else if (sp && sp.swirl) rows.forEach((r, y) => r.forEach((ch, x) => {
    if (ch === 'X' && !T[x + ',' + y] && (x + 2 * y) % 4 < 2) T[x + ',' + y] = sp.swirl;
   }));
   const pad = sp && (sp.glow || sp.flame) && !o.nopad ? 1 : 0, cw = w + pad * 2, chh = h + pad * 2;
@@ -5676,6 +5732,7 @@ const V17 = (() => {
      x.fillRect(X + pad, y - 1 + pad, 1, 1);
     }
    }));
+   if (lit609) for (const [xx, y, c] of lit609) { const X = flip ? w - 1 - xx : xx; x.fillStyle = hexA(c, .45); x.fillRect(X - 1 + pad, y - 1 + pad, 3, 3); }
   }
   if (sp && sp.glow && !pad && !window.__rl_no597glow && !gray) { /* 1.5d: unpadded bakes (lobby / profile / versus hero, cards, fits) had no glow at all - ring drawn inside the canvas bounds */
    x.fillStyle = hexA(sp.glow, .4); const on = new Set();
@@ -5769,7 +5826,8 @@ const V17 = (() => {
    M: sp.M || '#ffffff',
    m: sp.m || '#cdd6da',
    n: sp.n || '#96a0a6',
-   glow: sp.glow || (s16on() && sp.flame ? mixc(sp.flame, '#000000', .45) : undefined)
+   glow: sp.glow || (s16on() && sp.flame ? mixc(sp.flame, '#000000', .45) : undefined),
+   lit609: sp.lit609 || 0
   };
  }
  function heroGear(pid, kit) {
@@ -5847,7 +5905,7 @@ const V17 = (() => {
   }
  }
  let tray = null, drag = null, swallow = 0, pop = null, box = {};
- const BOXES = [ [ 'helmet', 'HELMET' ], [ 'collar', 'COLLAR' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ] ];
+ const BOXES = [ [ 'helmet', 'HELMET' ], [ 'collar', 'COLLAR' ], [ 'chest', window.__rl_no609slots ? 'CHEST' : 'BADGE/PADS' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ] ];
  function heroPid() {
   try {
    const st = lobbyState();
@@ -5884,8 +5942,10 @@ const V17 = (() => {
   const sel = tray && tray.slot === slot;
   rect(x - 1, y - 1, w + 2, h + 2, sel ? '#ffe14d' : '#05080b');
   rect(x, y, w, h, 'rgba(12,20,28,.86)');
-  rect(x, y, w, 1, it ? rarC(it) : 'rgba(255,255,255,.18)');
-  if (it) {
+  let hk609 = null; // 1.6 B9 (v609slots): multi-item boxes (HELMET, COLLAR, BADGE/PADS) draw every item worn in them
+  try { if (window.SLOTS609 && SLOTS609.box) hk609 = SLOTS609.box(slot, x, y, w, h, e, { rarC: rarC, drawIcon: drawIcon }); } catch (er) { hk609 = null; }
+  rect(x, y, w, 1, hk609 ? hk609.top : it ? rarC(it) : 'rgba(255,255,255,.18)');
+  if (hk609) {} else if (it) {
    const s = Math.min(w - 2, h - 6);
    drawIcon(id, x + (w - s) / 2, y + 1, s);
    if (slot === 'helmet' && e.helmet && e.visor) drawIcon(e.visor, x + w - 9, y + h - 13, 8);
@@ -5898,7 +5958,7 @@ const V17 = (() => {
    drawIcon('stick_reg', x + (w - s) / 2, y + 2, s, false);
    g.globalAlpha = 1;
   }
-  textMini(lab, x + w / 2, y + h - 5, it ? '#ffffff' : '#7f9aa6');
+  textMini(lab, x + w / 2, y + h - 5, (hk609 ? hk609.any : it) ? '#ffffff' : '#7f9aa6', hk609 && hk609.k || undefined);
   if (locked && h >= 16) lobbyLock(x + w / 2, y + 3, 1);
   if (live) hit('GEAR ' + slot.toUpperCase(), x - 1, y - 1, w + 2, h + 2, () => {
    if (now() < swallow) return;
@@ -5918,11 +5978,12 @@ const V17 = (() => {
  function trayIds(slot, pid) {
   const p = PP(pid);
   if (!p) return [];
-  const list = I.filter(it => it.slot && (slot === 'helmet' ? it.slot === 'helmet' || it.slot === 'visor' : it.slot === slot) && has(it.id));
+  const list = I.filter(it => it.slot && (slot === 'helmet' ? it.slot === 'helmet' || it.slot === 'visor' : slot === 'collar' ? it.slot === 'collar' || it.slot === 'throat' : slot === 'chest' ? it.slot === 'chest' || it.slot === 'gloves' : it.slot === slot) && has(it.id)); // 1.6 B10: the CHEST box also lists GLOVES (mittens) // 1.6 B8: the COLLAR box also lists the throat guards (like helmet + visor)
   return list.filter(it => !canEquip(pid, it.id) || eqOf(pid)[it.slot] === it.id).map(it => it.id);
  }
  function drawTray(L, pid, live) {
   if (!tray || !pid) return;
+  try { if (window.SLOTS609 && SLOTS609.tray && SLOTS609.tray(tray, L, pid, live, { rarC: rarC, drawIcon: drawIcon, smallBtn: smallBtn, has: has, lastName: lastName, equip: equip, unequip: unequip, eqOf: eqOf, canEquip: canEquip, freeCount: freeCount, swallow: () => swallow, drag: () => drag, close: () => { tray = null; } })) return; } catch (er) { console.error(er); } // 1.6 B9: sectioned picker (v609slots)
   const ids = trayIds(tray.slot, pid), y = 118, h = H - y, cw = 24, per = Math.max(1, Math.floor((L - 60) / (cw + 2)));
   rect(0, y, L, h, 'rgba(5,8,11,.94)');
   rect(0, y, L, 1, '#ffe14d');
@@ -5930,7 +5991,7 @@ const V17 = (() => {
   text((nm + ' FOR ' + lastName(PP(pid))).slice(0, 34), 4, y + 3, 1, '#ffe14d');
   textMini('DRAG ONTO THE BOX (OR TAP)', L - 50, y + 3, '#8fe3f0');
   tray.items = [];
-  if (!ids.length) text(tray.slot === 'chest' ? 'NO CHEST GEAR IN THE GAME YET' : 'NONE YET - OPEN PACKS IN STRING SHOP', L / 2, y + 26, 1, '#aab3ba', 'center');
+  if (!ids.length) text(tray.slot === 'chest' ? 'NO BADGES OR PADS YET' : 'NONE YET - OPEN PACKS IN STRING SHOP', L / 2, y + 26, 1, '#aab3ba', 'center');
   const pages = Math.max(1, Math.ceil(ids.length / per));
   tray.page = clamp(tray.page || 0, 0, pages - 1);
   ids.slice(tray.page * per, tray.page * per + per).forEach((id, i) => {
@@ -5962,7 +6023,7 @@ const V17 = (() => {
      tray.page = (tray.page + 1) % pages;
     }, '#8fe3f0', live);
    }
-   const slots = tray.slot === 'helmet' ? [ 'helmet', 'visor' ] : [ tray.slot ], cur = slots.filter(s => eqOf(pid)[s]);
+   const slots = tray.slot === 'helmet' ? [ 'helmet', 'visor' ] : tray.slot === 'collar' ? [ 'collar', 'throat' ] : tray.slot === 'chest' ? [ 'chest', 'gloves' ] : [ tray.slot ], cur = slots.filter(s => eqOf(pid)[s]);
    if (cur.length) smallBtn('TAKE OFF', L - 52, y + 32, 46, 11, () => {
     for (const s of slots) unequip(pid, s);
    }, '#ff9a8a', live);
@@ -5976,8 +6037,8 @@ const V17 = (() => {
   return !!window.ED31 && !window.__rl_no32ed;
  }
  function drawTrophies(L, hx) {
-  const won = [ 'trophy_pro', 'trophy_globe', 'trophy_online' ].filter(id => ST.trophies[id]), s = 30;
-  const left = won.slice(0, 2), right = won.slice(2), st = s - 4;
+  const won = [ 'trophy_pro', 'trophy_globe', 'trophy_online' ].concat(window.__rl_no602tro ? [] : [ 'trophy_tbowl570', 'trophy_vets489' ]).filter(id => ST.trophies[id] && BY[id]), many = !window.__rl_no602tro && won.length > 3, s = many ? 24 : 30; // 1.6 B5: Turkey Bowl + Honor Medal stand with the others (smaller when there are 4-5)
+  const nl = many ? Math.ceil(won.length / 2) : 2, left = won.slice(0, nl), right = won.slice(nl), st = s - 4;
   const top31 = x => {
    let t = 140 - s;
    if (window.__rl_no31tro || typeof uiSpecs === 'undefined') return t;
@@ -5989,6 +6050,32 @@ const V17 = (() => {
    }
    return t;
   };
+  if (!window.__rl_no602tro && won.length && typeof uiSpecs !== 'undefined') { // 1.6 B5: pack every trophy into the free floor next to the player (never on a button, the player or each other)
+   const k = screenKey() + '|', Y = 140, cuts = [ [ -99, 3 ], [ hx - 31, hx + 31 ], [ L - 3, 9999 ] ];
+   const ui603 = window.__rl_no603tro ? uiSpecs : uiSpecs.concat((window.__uiPrev603 || []).filter(p => !uiSpecs.some(u => u.key === p.key))); // B6: buttons drawn AFTER the trophies (CHIRP, TEAM CREW, STATS) come from the last frame
+   const specs = ui603.filter(u => u.key.startsWith(k) && u.label !== 'LOBBY PLAYER' && u.y < Y && u.y + u.h > 100);
+   // a trophy stands on the floor (y 140) or, where a button sits low there, on the floor line just above that button
+   const base = (x, q) => { let b = Y; for (const u of specs) if (x + q > u.x - 1 && x < u.x + u.w + 1 && u.y >= 112) b = Math.min(b, u.y - 1); return b; };
+   const ok = (x, q, out) => { if (cuts.some(c => x + q > c[0] && x < c[1])) return false; if (!window.__rl_no603tro && ui603.some(u => u.key.startsWith(k) && u.label !== 'LOBBY PLAYER' && u.y >= 112 && u.y < Y + 12 && u.x > hx && u.w >= 30 && x + q > u.x - 2 && x < u.x + u.w + 2)) return false; /* 1.6 B6: never stand on the low buttons right of the player (CHIRP / STATS / TEAM CREW) - only the free floor there */ const b = base(x, q); if (b < 128 || b - q < 100) return false; if (specs.some(u => u.y < 112 && x + q > u.x - 1 && x < u.x + u.w + 1 && u.y + u.h > b - q)) return false; return out.every(o => x + q <= o[0] - 1 || x >= o[0] + o[1] + 1); };
+   let spots = null, sz = 30;
+   for (const q of (won.length > 3 ? [ 24, 22, 20, 18, 16 ] : [ 30, 26, 24, 20, 18, 16 ]).concat(window.__rl_no603tro ? [] : [ 14, 12 ])) { // B6: two smaller sizes so 5 trophies fit the free floor at 667
+    const out = []; let l = hx - 33 - q - 2, r = hx + 33 + 2;
+    for (let i = 0; i < won.length; i++) {
+     let placed = false;
+     for (let side = 0; side < 2 && !placed; side++) {
+      const left = (i + side) % 2 === 0;
+      if (left) { for (let x = l; x >= 3 && !placed; x--) if (ok(x, q, out)) { out.push([ x, q ]); l = x - q - 2; placed = true; } }
+      else { for (let x = r; x + q <= L - 3 && !placed; x++) if (ok(x, q, out)) { out.push([ x, q ]); r = x + q + 2; placed = true; } }
+     }
+     if (!placed) break;
+    }
+    if (out.length === won.length) { spots = out; sz = q; break; }
+   }
+   if (spots) {
+    won.forEach((id, i) => { const x = Math.round(spots[i][0]), t = base(x, sz) - sz; rect(x + 4, t + sz - 1, sz - 8, 2, 'rgba(0,0,0,.35)'); if (id === 'trophy_vets489') { rect(x + Math.round(sz * .3), t + sz - 4, Math.round(sz * .4), 3, '#6b4423'); rect(x + Math.round(sz * .3), t + sz - 4, Math.round(sz * .4), 1, '#8a5a30'); } drawIcon(id, x, t, sz); });
+    return;
+   }
+  }
   let x = Math.max(22, Math.round(hx - 40 - (left.length - 1) * st - s));
   if (ed32() && left.length) {
    const x0 = 54, room = Math.round(hx - 14) - x0;
@@ -6010,9 +6097,11 @@ const V17 = (() => {
    }
    left.length = 0;
   }
+  const stand = (id, x, t, s) => { if (id !== 'trophy_vets489' || window.__rl_no602tro) return; rect(x + Math.round(s * .3), t + s - 4, Math.round(s * .4), 3, '#6b4423'); rect(x + Math.round(s * .3), t + s - 4, Math.round(s * .4), 1, '#8a5a30'); };
   for (const id of left) {
    const t = top31(x);
    rect(x + 4, t + s - 1, s - 8, 2, 'rgba(0,0,0,.35)');
+   stand(id, x, t, s);
    drawIcon(id, x, t, s);
    x += st;
   }
@@ -6020,6 +6109,7 @@ const V17 = (() => {
   for (const id of right) {
    const t = top31(x);
    rect(x + 4, t + s - 1, s - 8, 2, 'rgba(0,0,0,.35)');
+   stand(id, x, t, s);
    drawIcon(id, x, t, s);
    x += st;
   }
@@ -6308,7 +6398,7 @@ const V17 = (() => {
    swallow = now() + .4;
    const pid = heroPid(), it = BY[d.id];
    if (!pid || !it) return;
-   const bslot = it.slot === 'visor' ? 'helmet' : it.slot, b = box[bslot], hb = lobby.hero;
+   const bslot = window.SLOTS609 && SLOTS609.tile ? SLOTS609.tile(it.slot) : it.slot === 'visor' ? 'helmet' : it.slot, b = box[bslot], hb = lobby.hero;
    const inB = b && d.x >= b.x - 4 && d.x <= b.x + b.w + 4 && d.y >= b.y - 4 && d.y <= b.y + b.h + 4;
    const inH = hb && d.x >= hb.x && d.x <= hb.x + hb.w && d.y >= hb.y && d.y <= hb.y + hb.h;
    if (inB || inH) {
@@ -6837,7 +6927,7 @@ const V17 = (() => {
      count: unlocked(it.id) ? spare(it.id) : null,
      a: 'v17lsel',
      cls: lockSel === it.id ? 'sel' : ''
-    })).join('') : '<div class="note">NO CHEST GEAR IN THE GAME YET</div>';
+    })).join('') : '<div class="note">NO BADGES OR PADS YET</div>';
     return {
      list: list,
      un: un,
@@ -6907,7 +6997,10 @@ const V17 = (() => {
    helmet: 'HELMET',
    visor: 'HELMET (VISOR)',
    collar: 'COLLAR',
-   chest: 'CHEST',
+   chest: window.__rl_no609slots ? 'CHEST' : 'BADGE/PADS',
+   pads: 'BADGE/PADS (PADS)',
+   gloves: 'BADGE/PADS (GLOVES)',
+   throat: 'COLLAR (THROAT GUARD)',
    legs: 'SHORTS',
    cleats: 'CLEATS',
    stick: 'STICK',

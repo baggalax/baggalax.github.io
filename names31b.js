@@ -138,7 +138,7 @@
   save(W);
   changed = true;
  }
- var LGK = [ 'RLL', 'TLL', 'COLLEGE', 'WORLD' ];
+ var LGK = [ 'RLL', 'TLL', 'COLLEGE', 'WORLD' ].concat(window.__rl_no620bbs || window.__rl_v124gb ? [] : (LGDEF.BBS || (LGDEF.BBS = { f: 'BAGGA BOX SERIES', a: 'BBS' })) && [ 'BBS' ]);   /* B18 v620bbs: BAGGA BOX SERIES (LGDEF.BBS set by v620bbs.js) */
  function lgProblem(f, a) {
   if (f) {
    var p = nameProblem(f);
@@ -408,8 +408,8 @@
    view.grp = 'LEAGUES';
    render();
   }, 'LEAGUES'));
-  GRPS.forEach(function(g) {
-   tabs.appendChild(bt(lgName(g[0]).a + ' (' + idsOf(g[0]).length + ')', view.grp === g[0] ? 'on' : 'd', function() {
+  GRPS.concat(!window.__rl_no609b9bnames && idsOf('BOX').length ? [ [ 'BOX', 'BOX' ] ] : []).forEach(function(g) {   /* 1.6 B9b: BOX tab (box teams registered by v609b9b.js) */
+   tabs.appendChild(bt((g[0] === 'BOX' ? 'BOX' : lgName(g[0]).a) + ' (' + idsOf(g[0]).length + ')', view.grp === g[0] ? 'on' : 'd', function() {
     view.grp = g[0];
     render();
    }, g[1]));

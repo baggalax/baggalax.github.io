@@ -90,9 +90,12 @@ const V34 = (() => {
  }
  const HC = new Map;
  function cardHay(el) {
-  const k = (el.dataset.pid || '') + '|' + (el.dataset.v || '') + '|' + (el.dataset.tid || '') + '|' + el.className;
+  const sh = el.hasAttribute('data-sh607');   // 1.6 B8 v607: a virtual-locker shell searches by its real card's text
+  const k = (el.dataset.pid || '') + '|' + (el.dataset.v || '') + '|' + (el.dataset.tid || '') + '|' + el.className + (sh ? '|sh607' : '');
   if (HC.has(k)) return HC.get(k);
-  const a = [ el.innerText || el.textContent || '', el.getAttribute('aria-label') || '' ];
+  let tx = sh ? '' : el.innerText || el.textContent || '';
+  if (sh) try { const t = document.createElement('template'); t.innerHTML = window.V22 && V22.cardHtml22 ? V22.cardHtml22(el.dataset.v) : ''; tx = t.content.textContent || ''; } catch (e) {}
+  const a = [ tx, el.getAttribute('aria-label') || '' ];
   try {
    const cls = el.className || '', tid = el.dataset.tid, v = el.dataset.v, it = v && window.V17 && V17.BY ? V17.BY[v] : null;
    if (/cc232|dc30/.test(cls)) {

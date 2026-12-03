@@ -315,7 +315,7 @@
  function legPaint(put, name, flip, tape) {
   const P = legPix(name);
   if (!P) return;
-  for (const [ q, r, c, z ] of P.px) put(flip ? P.w - 1 - q : q, r, z === 'T' && tape ? tape : c);
+  for (const [ q, r, c, z ] of P.px) put(flip ? P.w - 1 - q : q, r, z === 'T' && tape ? (window.TAPE612 ? TAPE612.at(tape, q, r) : tape) : c);   // 1.6 B11: striped tape
  }
  // 1.4 (Charlie): tape shows on the Turkey Leg too - the equipped tape's color, like on every other stick
  const tapeOf = gr => { try { return gr && gr.tape && V17.BY[gr.tape] && V17.BY[gr.tape].col || null; } catch (e) { return null; } };

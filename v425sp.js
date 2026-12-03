@@ -422,7 +422,7 @@
   txt('WHEN', x, y + 3, .9, '#9fb3bd'); x += 20;
   for (const [v, l] of WHEN) { const w = l === 'DEAD BALL' ? 44 : l === '10 SEC' ? 34 : l === 'NOW' ? 26 : 30; chip('SP425 W ' + l, x, y, w, 11, l, SP.when === v, () => { SP.when = v; }); x += w + 2; }
   y += 15;
-  const b = bench(G), per = 10, pages = Math.max(1, Math.ceil(b.length / per)); SP.page = Math.min(SP.page, pages - 1);
+  const b = W0.SUB621 ? SUB621.filt(bench(G), X, y, PW) : bench(G) /* B19 v621subs: bench search */, per = 10, pages = Math.max(1, Math.ceil(b.length / per)); SP.page = Math.min(SP.page, pages - 1);
   const st = stam(SP.sel);
   txt('WHO COMES ON FROM THE BENCH' + (st != null ? '   (' + nm(SP.sel) + ' LEGS ' + st + ')' : ''), X + 4, y, .8, '#7dff7a');
   if (pages > 1) chip('SP425 MORE', X + PW - 52, y - 2, 48, 8, 'MORE ' + (SP.page + 1) + '/' + pages, false, () => { SP.page = (SP.page + 1) % pages; });

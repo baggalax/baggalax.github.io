@@ -32,6 +32,7 @@
  R.palette = function(kit, skin) { const p = U0.pal.apply(this, arguments); if (act && kit === act.kit && p) { const j = FIT[act.fit].jersey; p.J = j; p.j = mul(j, .72); } return p; };
 
  function fit(rows, A) {
+  if (!window.__rl_no610fit && FIT[A.fit] && FIT[A.fit].fn) return FIT[A.fit].fn(rows, A);   // 1.6 B10: add-on kit paints itself
   const F = FIT[A.fit], h = rows.length, w = rows[0].length, T = {}, at = (x, y) => y >= 0 && y < h && x >= 0 && x < w ? rows[y][x] : null, set = (x, y, c) => { if (y >= 0 && y < h && x >= 0 && x < w) rows[y][x] = c; };
   const isJ = c => c === 'J' || c === 'j', front = A.view === 'front', back = A.view === 'back', crown = A.fit === 'crown';
   let belt = -1; for (let y = 0; y < h; y++) { let j = 0, J = 0; for (const c of rows[y]) { if (c === 'j') j++; else if (c === 'J') J++; } if (j >= 5 && J <= 1) { belt = y; break; } }
@@ -75,6 +76,10 @@
     }
    }
   }
+  // 1.6 B6 (Charlie): box players (and any frame whose shoe has a WHITE SOLE row under the black upper) lost their flip flops:
+  // the white sole turned into skin / khaki below, so no brown flop was drawn. The sole cells under a shoe become the flop.
+  // Kill switch: window.__rl_no603flop
+  if (!window.__rl_no603flop) for (let y = belt + 1; y < h - 1; y++) for (let x = 0; x < w; x++) if ((rows[y][x] === 'k' || rows[y][x] === 'K') && rows[y + 1][x] === 'W') { rows[y + 1][x] = 'o'; for (let x2 = x - 1; x2 >= 0 && rows[y + 1][x2] === 'W'; x2--) rows[y + 1][x2] = 'o'; for (let x2 = x + 1; x2 < w && rows[y + 1][x2] === 'W'; x2++) rows[y + 1][x2] = 'o'; }
   for (let y = belt + 1; y < h; y++) for (let x = 0; x < w; x++) { const c = rows[y][x];
    if (isJ(c)) T[x + ',' + y] = c === 'J' ? KH : KHs;
    else if (pants && (c === 'S' || c === 'Z' || c === 's' || c === 'W' || c === 'v')) T[x + ',' + y] = (c === 's' || c === 'v') ? KHs : c === 'Z' ? KHz : KH;
@@ -117,7 +122,7 @@
   if (!R.FR[nn]) { const wd = f[3][0].length + 4, rws = []; for (let i = 0; i < 4; i++) rws.push('.'.repeat(wd)); R.FR[nn] = [f[0] + 2, f[1] + 4, f[2], rws.concat(f[3].map(r => '..' + r + '..'))]; }
   return nn;
  }
- const viewOf = n => /^d8N_/.test(n) ? 'back' : /^bench|^lobby|^d8S_/.test(n) ? 'front' : 'side';
+ const viewOf = n0 => { const n = window.__rl_no603flop ? n0 : String(n0).replace(/^bx_/, ''); return /^d8N_/.test(n) ? 'back' : /^bench|^lobby|^d8S_/.test(n) ? 'front' : 'side'; }; // B6: box front frames (bx_lobby / bx_bench / bx_d8S) are front views too
  function bakeFit(name, kit, flip, skin, gr, nostick, nopad) {
   const nn = padFrame(name); if (!nn) return null;
   const g2 = Object.assign({}, gr || {});
@@ -134,7 +139,7 @@
   else gx.drawImage(c, x - ax - pad, y - f[1] - pad);
  }
  const g27x = k => !!(k && k.g27 && (window.__rl_no563fit || !(window.__rl_no598fitall ? /^(gsc[HA]|tk565[HA])$/ : /^(?!rk15)/).test(k.g27))); // 1.5f (Charlie: Whale would not go on): the fit beats every special set kit (Veterans, skeleton, white, collab ...); only a ranked uni blocks it, and wearing the fit already drops the ranked uni (v590uni wornKey)
- const isFit = kit => !!(kit && (kit.fit45 === 'whale' || kit.fit45 === 'crown') && !g27x(kit) && !off());
+ const isFit = kit => !!(kit && (kit.fit45 === 'whale' || kit.fit45 === 'crown' || (!window.__rl_no610fit && FIT[kit.fit45] && FIT[kit.fit45].fn)) && !g27x(kit) && !off()); // 1.6 B10: + add-on kits (UGLY SWEATER, v610xmas)
  const skinOfP = p => { try { return typeof skinOf === 'function' ? skinOf(p && p.pl) : 0; } catch (e) { return 0; } };
 
  const draw0 = R.draw;

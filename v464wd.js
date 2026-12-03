@@ -16,7 +16,7 @@
  const R = RL12, FR = R.FR, MK = 'w464|';
  const ST = window.__rl464wd = { on: true, runs: 0, swaps: 0, named: 0, unmark: 0, err: 0 };
  const off = () => !!window.__rl_no464wd || !!window.__rl_no442anim || !(window.__rl442 && window.__rl442.on) || !F.on();
- const isFit = kit => !!(kit && (kit.fit45 === 'whale' || kit.fit45 === 'crown') && !kit.g27);
+ const isFit = kit => !!(kit && (kit.fit45 === 'whale' || kit.fit45 === 'crown' || (!window.__rl_no610fit && F.FIT && F.FIT[kit.fit45] && F.FIT[kit.fit45].fn)) && !kit.g27); // 1.6 B10: + UGLY SWEATER
  const orig = new WeakMap;   // marked kit -> the real fit kit
  const marked = new Map;     // fit kit -> its marked twin (kept small)
  function markOf(kit) {

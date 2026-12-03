@@ -159,64 +159,85 @@
    const any = P._buf || P.settle || (P.blink && !fit) || (!fit && (P.sdy || P.footL || P.footR));
    if (!any) return L0.apply(this, args);
    // draw the full hero (every wrapper, all gear) into a copy of the frame buffer, then move whole cells
+   // 1.6 B8 v607 (Friday): the buffer is now only the hero's box (6 cells each side, 14 above, 4 below the frame, clipped to
+   // the screen) instead of a full-screen 1950x900 copy, and the settle shift is drawn straight onto the frame in pieces
+   // (no temp copy). Buffer path 12.5 ms -> see notes, at 4x CPU. Same pixels (pixel diff over every pose and hero).
+   // Kill: window.__rl_no607hero -> the old full-screen buffer and copies.
    const main = g, c = main.canvas;
    let ok = false;
    try {
-    const b = bufFor(c), m = main.getTransform();
-    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, buf.width, buf.height);
-    b.setTransform(m); b.globalAlpha = 1; b.imageSmoothingEnabled = main.imageSmoothingEnabled;
-    g = b;
-    try { L0.apply(this, args); } finally { g = main; }
-    b.setTransform(1, 0, 0, 1, 0, 0);
+    const m = main.getTransform();
     const sx = m.a, sy = m.d, K = k * sx, KY = k * sy;
     const geo = lobbyHeroGeo(cx, pos, k, flip, side);
     const x0 = geo.x0, y0 = Math.round(feetY - G.ay * k);
     const DX = c2 => Math.round(m.a * (x0 + (flip ? G.w - 1 - c2 : c2) * k) + m.e), DY = r => Math.round(m.d * (y0 + r * k) + m.f);
     const cellW = Math.round(K), cellH = Math.round(KY);
+    const old = !!W0.__rl_no607hero;
+    let RX = 0, RY = 0, RW = c.width, RH = c.height;
+    if (!old) {
+     const xa = Math.min(DX(-6), DX(G.w + 5)), xb = Math.max(DX(-6), DX(G.w + 5)) + cellW;
+     RX = Math.max(0, xa); RY = Math.max(0, DY(-14)); RW = Math.min(c.width, xb) - RX; RH = Math.min(c.height, DY(G.h + 4) + cellH) - RY;
+     if (!(RW > 0 && RH > 0)) { RX = 0; RY = 0; RW = c.width; RH = c.height; }
+    }
+    const b = bufFor({ width: RW, height: RH });
+    const dX = c2 => DX(c2) - RX, dY = r => DY(r) - RY;   // buffer coordinates
+    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, RW, RH);
+    b.setTransform(m.a, m.b, m.c, m.d, m.e - RX, m.f - RY); b.globalAlpha = 1; b.imageSmoothingEnabled = main.imageSmoothingEnabled;
+    g = b;
+    try { L0.apply(this, args); } finally { g = main; }
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    tcx.setTransform(1, 0, 0, 1, 0, 0);
     if (!fit) {
      // stick slam: lift the stick cells, drop them back with a dust puff
      if (P.sdy && G.stick.length) {
-      tcx.setTransform(1, 0, 0, 1, 0, 0); tcx.clearRect(0, 0, tmp.width, tmp.height);
-      for (const [ r, c2 ] of G.stick) tcx.drawImage(buf, DX(c2), DY(r), cellW, cellH, DX(c2), DY(r), cellW, cellH);
-      for (const [ r, c2 ] of G.stick) b.clearRect(DX(c2), DY(r), cellW, cellH);
+      tcx.clearRect(0, 0, RW, RH);
+      for (const [ r, c2 ] of G.stick) tcx.drawImage(buf, dX(c2), dY(r), cellW, cellH, dX(c2), dY(r), cellW, cellH);
+      for (const [ r, c2 ] of G.stick) b.clearRect(dX(c2), dY(r), cellW, cellH);
       b.drawImage(tmp, 0, Math.round(P.sdy * KY));
       if (P.dust && G.butt >= 0) {
        b.fillStyle = '#c8c8c8';
        const r = G.butt + 1, sc = G.shaftC;
-       for (const dc of P.dust > 1 ? [ -3, 3 ] : [ -2, 2 ]) b.fillRect(DX(sc + dc), DY(r - (P.dust > 1 ? 1 : 0)), cellW, cellH);
-       if (P.dust > 1) { b.fillRect(DX(sc - 2), DY(r), cellW, cellH); b.fillRect(DX(sc + 2), DY(r), cellW, cellH); }
+       for (const dc of P.dust > 1 ? [ -3, 3 ] : [ -2, 2 ]) b.fillRect(dX(sc + dc), dY(r - (P.dust > 1 ? 1 : 0)), cellW, cellH);
+       if (P.dust > 1) { b.fillRect(dX(sc - 2), dY(r), cellW, cellH); b.fillRect(dX(sc + 2), dY(r), cellW, cellH); }
       }
      }
      // foot shuffle: left foot slides 1 px, or right foot lifts 1 px (bottom rows, body columns only)
      if (P.footL || P.footR) {
       const r0 = G.ay - 3, r1 = G.ay, cA = P.footL ? 0 : G.ax + 1, cB = P.footL ? G.ax : Math.min(G.ax + 6, G.shaftC >= 0 ? G.shaftC - 1 : G.ax + 6);
-      const lx = Math.min(DX(cA), DX(cB)), rx = Math.max(DX(cA), DX(cB)) + cellW, ty = DY(r0), by = DY(r1) + cellH;
-      tcx.setTransform(1, 0, 0, 1, 0, 0); tcx.clearRect(0, 0, tmp.width, tmp.height);
+      const lx = Math.min(dX(cA), dX(cB)), rx = Math.max(dX(cA), dX(cB)) + cellW, ty = dY(r0), by = dY(r1) + cellH;
+      tcx.clearRect(0, 0, RW, RH);
       tcx.drawImage(buf, lx, ty, rx - lx, by - ty, lx, ty, rx - lx, by - ty);
       b.clearRect(lx, ty, rx - lx, by - ty);
       const ddx = P.footL ? Math.round(P.footL * K) * (flip ? -1 : 1) : 0, ddy = P.footR ? -cellH : 0;
       b.drawImage(tmp, ddx, ddy);
      }
     }
-    // settle: everything above the game's own breathing cut moves 1 px DOWN (never up)
+    // settle region: everything above the game's own breathing cut moves 1 px DOWN (never up)
+    let S = null;
     if (P.settle) {
-     const cy = DY(G.cut);
-     tcx.setTransform(1, 0, 0, 1, 0, 0); tcx.clearRect(0, 0, tmp.width, tmp.height);
-     tcx.drawImage(buf, 0, 0, buf.width, cy, 0, 0, buf.width, cy);
-     const top = Math.max(0, DY(-12));
-     const xs = Math.max(0, DX(flip ? G.w + 6 : -6)), xe = Math.min(buf.width, DX(flip ? -6 : G.w + 6));
-     const xl = Math.min(xs, xe), xr = Math.max(xs, xe);
+     const cy = dY(G.cut);
+     const top = Math.max(0, DY(-12)) - RY;
+     const xs = Math.max(0, DX(flip ? G.w + 6 : -6)) - RX, xe = Math.min(c.width, DX(flip ? -6 : G.w + 6)) - RX;
+     S = { cy: cy, top: top, xl: Math.min(xs, xe), xr: Math.max(xs, xe) };
+    }
+    const settleOld = () => {
+     if (!S) return;
+     const { cy, top, xl, xr } = S;
+     tcx.clearRect(0, 0, RW, RH);
+     tcx.drawImage(buf, 0, 0, RW, cy, 0, 0, RW, cy);
      b.clearRect(xl, top, xr - xl, cy + cellH - top);
      b.drawImage(tmp, xl, top, xr - xl, cy - top, xl, top + cellH, xr - xl, cy - top);
-    }
+    };
+    if (old) settleOld();
     // blink: BOTH eyes at once, skin taken from the pixel beside each eye; skipped under a visor / covered eyes
+    // (v607: before the settle shift the eyes are still on their own row; they sit above the cut and move with it)
     if (P.blink && !fit && G.eyes && !visorOn(kit)) {
-     const dr = P.settle ? 1 : 0, ex = [];
+     const dr = P.settle && old ? 1 : 0, ex = [];
      let okB = true;
      for (const [ r, c2 ] of G.eyes) {
-      const ix = DX(c2), iy = DY(r + dr) + (P.settle ? 0 : 0);
+      const ix = dX(c2), iy = dY(r + dr);
       const e = b.getImageData(ix + (cellW >> 1), iy + (cellH >> 1), 1, 1).data;
-      const sxp = DX(c2 - 1);
+      const sxp = dX(c2 - 1);
       const s = b.getImageData(sxp + (cellW >> 1), iy + (cellH >> 1), 1, 1).data;
       if (!(e[3] > 200 && s[3] > 200 && lum(e) < 45 && lum(s) > lum(e) + 25)) okB = false;
       ex.push([ ix, iy, 'rgb(' + s[0] + ',' + s[1] + ',' + s[2] + ')' ]);
@@ -227,8 +248,21 @@
     main.setTransform(1, 0, 0, 1, 0, 0);
     main.globalAlpha = 1;
     main.imageSmoothingEnabled = false;
-    main.drawImage(buf, 0, 0);
+    const put = (x, y, w, h, dy) => { x = Math.max(0, x); y = Math.max(0, y); w = Math.min(RW, x + w) - x; h = Math.min(RH, y + h) - y; if (w > 0 && h > 0) main.drawImage(buf, x, y, w, h, x + RX, y + RY + (dy || 0), w, h); };
+    if (S && !old) {
+     // the buffer with the settle applied, drawn without a temp copy: every part outside the moved box as it is,
+     // the box [xl,xr) x [top, cy + one cell) gets rows [top, cy) one cell lower (its top row stays empty)
+     const { cy, top, xl, xr } = S, yb = cy + cellH;
+     if (xr > xl && cy > top) {
+      put(0, 0, RW, top);                       // above the box
+      put(0, yb, RW, RH - yb);                  // below the box
+      put(0, top, xl, yb - top);                // left of the box
+      put(xr, top, RW - xr, yb - top);          // right of the box
+      put(xl, top, xr - xl, cy - top, cellH);   // the box itself, one cell down
+     } else put(0, 0, RW, RH);
+    } else main.drawImage(buf, 0, 0, RW, RH, RX, RY, RW, RH);
     main.restore();
+    LOG.buf = buf; LOG.reg = [ RX, RY, RW, RH ];
     LOG.idleBuf++;
     ok = true;
    } catch (e) { g = main; fail('idle draw', e); }

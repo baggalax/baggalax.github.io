@@ -3,6 +3,10 @@
  * Charlie: the N/A tab only showed the Ghosts roster + legacy cards. Show ALL N/A teams there (and any N/A team added
  * later), each with name + skin editing, the same way the other tabs list teams. Legacy cards = their own "team" in N/A.
  * Your card teams show under PRO (BLL tab), college card teams under COLLEGE.
+ * - 1.6 B30h: the regular box teams (box601 teams, league not N/A; they live in GH_REG too) are left out of N/A - they have the BOX tab
+ *   (kill __rl_no631nabox). Box N/A teams (Gingerbreads, Elves: lg N/A) stay.
+ * - 1.6 B30h: + Gingerbreads / Elves even before they are registered, + BOX CARDS (owned box cards no other tab edits:
+ *   NICHOLAS CLAUSE, legacy box cards) so every box name can be edited (kill __rl_no631naplus).
  * - N/A tab: a team grid built from GH_REG (so a new N/A team shows up by itself) + LEGACY CARDS.
  * - Tap a team: its players with a name box, a skin square (v571) and RESET SKIN TONES.
  * - Saving a name: base / college / legacy / Ghosts players use the normal names save (rl names key, N31);
@@ -40,7 +44,16 @@
  const badge = t => { try { return badgeUrl(t); } catch (e) { return ''; } };
  function naTeams() {
   const out = [];
-  try { for (const id in (typeof GH_REG !== 'undefined' ? GH_REG : {})) { const t = tm(id); if (t && t.id === id && !isCollabT(t) && (t.roster || []).length) out.push({ id: id, name: t.name || id, t: t, roster: t.roster.slice() }); } } catch (e) { fail('na', e); }
+  try { for (const id in (typeof GH_REG !== 'undefined' ? GH_REG : {})) { const t = tm(id); if (t && t.id === id && !isCollabT(t) && !(t.box601 && t.lg !== 'N/A' && !W.__rl_no631nabox) && (t.roster || []).length) out.push({ id: id, name: t.name || id, t: t, roster: t.roster.slice() }); } } catch (e) { fail('na', e); }
+  if (!W.__rl_no631naplus) try {   // 1.6 B30h: box N/A teams (Gingerbreads, Elves) always listed; box cards no tab edits (shop / legacy box cards) = BOX CARDS
+   const have = new Set(out.map(q => q.id)), X = W.X631 && X631.TM || {};
+   for (const id in X) { const t = X[id]; if (!have.has(id) && t && (t.roster || []).length && t.roster.every(pid => P(pid))) { out.push({ id: id, name: t.name || id, t: t, roster: t.roster.slice() }); have.add(id); } }
+   const nn = N(), C = W.V22 && V22.st ? (V22.st().cards || {}) : {}, inT = new Set(), ids = Object.keys(C);
+   out.forEach(q => q.roster.forEach(pid => inT.add(pid)));
+   try { const inv = W.V17 && V17.ST && V17.ST().inv || {}; for (const it of (V17.I || [])) if (it && it.leg20 && (inv[it.id] | 0) > 0 && ids.indexOf(it.leg20) < 0) ids.push(it.leg20); } catch (e) {}
+   const bc = ids.filter(pid => { const p = P(pid); return p && p.box601 && !isCollabP(p) && !inT.has(pid) && !(nn && (nn.DEF.players[pid] || pid in (nn.DEF.legacy || {}))); });
+   if (bc.length) out.push({ id: '__BXC', name: 'BOX CARDS', t: null, roster: bc });
+  } catch (e) { fail('naplus', e); }
   const n = N();
   const leg = n ? (n.DEF.legOrder || []).filter(id => /^LEG-/.test(id) && P(id)) : [];
   if (leg.length) out.push({ id: '__LEG', name: 'LEGACY CARDS', t: null, roster: leg });

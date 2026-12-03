@@ -388,11 +388,12 @@
   const G = game, tw = s => textW(s, 1);
   const cx = W / 2, bw = 92;
   const row1 = G.brave ? 'BRAVEHEART' : perLabel(G) + ' ' + (G.ot ? 'SUDDEN' : fmtClock(G.clock)), row2 = 'SHOT :00';
-  const half = Math.ceil(Math.max(tw(row1), tw(row2)) / 2);
+  let half = Math.ceil(Math.max(tw(row1), tw(row2)) / 2);
+  if (G.box601 && !window.__rl_no615fish) half = Math.max(half, 25);   // B13 (QA): box clock = the 46 px jumbotron (v601rink): keep the level tag (FISH...) clear of it
   let lx0 = bw + 2, rx1 = W - 1 - bw - 2;
   for (const s of uiSpecs || []) {
    if (!s || s.y > 15 || s.y + s.h < 2 || s.h > 20) continue;
-   if (s.x + s.w <= cx - half) lx0 = Math.max(lx0, s.x + s.w); else if (s.x >= cx + half) rx1 = Math.min(rx1, s.x);
+   if (s.x + s.w <= cx - half || (G.box601 && !window.__rl_no615fish && s.x + s.w / 2 < cx)) lx0 = Math.max(lx0, s.x + s.w); else if (s.x >= cx + half || (G.box601 && !window.__rl_no615fish && s.x + s.w / 2 > cx)) rx1 = Math.min(rx1, s.x);   // B13: in box a button reaching under the jumbotron still bounds its side
   }
   const L = {
    x0: lx0 + 2,

@@ -71,7 +71,7 @@
    V17.setMTeam && V17.setMTeam(tid);
    const ids = teamRosterIds(tid, 'real').filter(id => PP(id)).sort((a, b) => curOvr14(b) - curOvr14(a));
    const st = V17.mStore ? V17.mStore() : null;
-   for (const id of ids.slice(0, 20)) { const e = st && st[id] || {}, gear = {}; for (const k in e) if (typeof e[k] === 'string' && V17.BY[e[k]]) gear[k] = e[k]; pl.push(Wn.OPP600 ? OPP600.out(id, { id: id, card: id, gear: gear }) : { id: id, card: id, gear: gear }); } // 1.5 B69: custom card defs (v600opp)
+   for (const id of ids.slice(0, 20)) { const e = st && st[id] || {}, gear = {}; for (const k in e) if (typeof e[k] === 'string' && V17.BY[e[k]]) gear[k] = e[k]; if (!Wn.__rl_no630pubgear) try { const cg = Wn.V28 && V28.cardGear ? V28.cardGear(id) : null; if (cg) for (const k in cg) if (!gear[k] && typeof cg[k] === 'string' && V17.BY[cg[k]]) gear[k] = cg[k]; } catch (x) {} /* 1.6 B29c (Charlie: no items on players on public profiles): the card's own loadout (CARD GEAR) fills any slot the team store leaves empty, the same look the player has in games */ pl.push(Wn.OPP600 ? OPP600.out(id, { id: id, card: id, gear: gear }) : { id: id, card: id, gear: gear }); } // 1.5 B69: custom card defs (v600opp)
   } catch (e) { fail('myPublic', e); }
   let rku = null; try { rku = Wn.RK15U ? (RK15U.pubKey && !Wn.__rl_no591uni ? RK15U.pubKey(tid) : RK15U.wornKey(tid)) : null; } catch (e) {} // 1.5c: exact variant ('k:N') or ranked uni key, in the existing rku field
   return { name: tname(tid), uni: SZ_REG[tid] ? SZ_REG[tid].szBase : '', rku: rku, crew: store.crew || '', pl: pl };
@@ -207,7 +207,7 @@
   try { card = pid && Wn.V22 && V22.cardHtml22 ? V22.cardHtml22(pid) : ''; } catch (e) {}
   try { crew = crewId && Wn.V17 && V17.cardHtml && V17.BY[crewId] ? V17.cardHtml(crewId, {}) : ''; } catch (e) {}
   el.innerHTML = '<div class="c c1">' + card + '</div><div class="c c2">' + (crew || '') + '</div>' + (crew || crewId === null ? '' : '<div class="slot c2e">CREW<br>CARD<br>+</div>');
-  const fit = (cls, hh, left) => { const n = el.querySelector('.' + cls); if (!n) return 0; const r0 = n.firstElementChild ? n.firstElementChild.getBoundingClientRect() : n.getBoundingClientRect(); if (!r0.height) return 0; const kk = hh * s / r0.height; n.style.transform = 'scale(' + kk + ')'; n.style.left = left + 'px'; return r0.width * kk; };
+  const fit = (cls, hh, left) => { const n = el.querySelector('.' + cls); if (!n) return 0; const r0 = n.firstElementChild ? n.firstElementChild.getBoundingClientRect() : n.getBoundingClientRect(); if (!r0.height) return 0; const k630 = !Wn.__rl_no630cardsz && Wn.K604 && !Wn.__rl_no604card && n.firstElementChild && n.firstElementChild.matches && n.firstElementChild.matches('.c17'), hh0 = k630 ? 84 * 84 / 60 : r0.height, ww0 = k630 ? 84 : r0.width; /* 1.6 B29c (Charlie: some profile cards bigger than others): the new card design re-sizes every card to 84 x 117.6 after this measured the old card, so cards scaled by their old height; now scaled by the final size */ const kk = hh * s / hh0; n.style.transform = 'scale(' + kk + ')'; n.style.left = left + 'px'; return ww0 * kk; };
   const w1 = card ? fit('c1', hC, 0) : 0;
   if (crew) fit('c2', hR, w1 ? w1 + 4 : 0); else if (crewId !== null) { const e = el.querySelector('.c2e'); if (e) { e.style.left = (w1 + 4) + 'px'; e.style.width = Math.round(hR * s * .68) + 'px'; e.style.height = Math.round(hR * s) + 'px'; } }
  }
@@ -223,7 +223,7 @@
  function cardSpots(L, tid) {
   const cy = Wn.__rl_no597prof ? 147 : 145, ch = Math.max(26, H - cy - 1), c = { x: L - 46 + Math.max(0, Math.round((44 - ch * .68) / 2)), y: cy, h: ch };
   let p = null;
-  if (!Wn.__rl_no598lob) return { p: { x: L - 46, y: 28, h: 31 }, c: { x: L - 23, y: 102, h: 31 } }; // 1.5f spec: player card left of STICK, crew card under CELLY (20 x 31, nothing below y 170)
+  if (!Wn.__rl_no598lob) return { p: { x: L - 46, y: 28, h: 31 }, c: Wn.__rl_no615llcrew ? { x: L - 23, y: 102, h: 31 } : { x: 33, y: 41, h: 26 } };   // B13 (Charlie): crew card top left (next to the HELMET column, under AUTO BEST / TAKE OFF) like the other lobbies; kill __rl_no615llcrew // 1.5f spec: player card left of STICK, crew card under CELLY (20 x 31, nothing below y 170)
   if (!Wn.__rl_no597card) { // 1.5e (Charlie): the player card sits TOP RIGHT, directly left of the STICK slot (L-23, y17..54),
    // under the YARD SALE / WEEKLY cluster and above the hero's right arrow (y 62) - the whole card shows, nothing on the floor
    const ph = 34, pw = Math.round(ph * .68); p = { x: L - 25 - pw, y: 26, h: ph };
@@ -535,7 +535,7 @@
  function iconImg(id) { if (!icn[id]) { icn[id] = new Image(); try { icn[id].src = V17.iconUrl(id); } catch (e) {} } return icn[id]; }
  function drawViewGear(L, pid) {
   const gr = remoteGear(pid) || {}, left = [['helmet', 'HELMET'], ['collar', 'COLLAR'], ['chest', 'CHEST'], ['legs', 'SHORTS'], ['cleats', 'CLEATS']], right = [['stick', 'STICK'], ['tape', 'TAPE'], ['celly', 'CELLY']];
-  const box = (k, lab, x, y, w, h) => { rect(x, y, w, h, 'rgba(11,26,32,.88)'); rect(x, y, w, 1, gr[k] ? '#ffe14d' : '#2c4452'); const id = gr[k]; if (id) { const im = iconImg(id); if (im.complete && im.naturalWidth) { g.imageSmoothingEnabled = false; const s = Math.min((w - 4) / im.naturalWidth, (h - 8) / im.naturalHeight); g.drawImage(im, Math.round(x + w / 2 - im.naturalWidth * s / 2), y + 2, im.naturalWidth * s, im.naturalHeight * s); } } textMini(lab, x + w / 2, y + h - 5, gr[k] ? '#ffffff' : '#7f8f99', .6); };
+  const box = (k, lab, x, y, w, h) => { if (Wn.SLOTS609 && SLOTS609.TILES && SLOTS609.TILES[k] && !Wn.__rl_no609slots) { /* 1.6 B9: multi boxes show every item (v609slots) */ rect(x, y, w, h, 'rgba(11,26,32,.88)'); let hk = null; try { hk = SLOTS609.box(k, x, y, w, h - 2, gr, { rarC: () => '#ffe14d', drawIcon: (id, a, b, s) => { const im = iconImg(id); if (im.complete && im.naturalWidth) { g.imageSmoothingEnabled = false; g.drawImage(im, Math.round(a), Math.round(b), s, s); } } }); } catch (e) {} rect(x, y, w, 1, hk && hk.any ? '#ffe14d' : '#2c4452'); textMini(k === 'chest' ? 'BADGE/PADS' : lab, x + w / 2, y + h - 5, hk && hk.any ? '#ffffff' : '#7f8f99', Math.min(.6, hk && hk.k || .6)); return; } rect(x, y, w, h, 'rgba(11,26,32,.88)'); rect(x, y, w, 1, gr[k] ? '#ffe14d' : '#2c4452'); const id = gr[k]; if (id) { const im = iconImg(id); if (im.complete && im.naturalWidth) { g.imageSmoothingEnabled = false; const s = Math.min((w - 4) / im.naturalWidth, (h - 8) / im.naturalHeight); g.drawImage(im, Math.round(x + w / 2 - im.naturalWidth * s / 2), y + 2, im.naturalWidth * s, im.naturalHeight * s); } } textMini(lab, x + w / 2, y + h - 5, gr[k] ? '#ffffff' : '#7f8f99', .6); };
   left.forEach((s, i) => box(s[0], s[1], 2, 16 + i * 21, 24, 19));
   right.forEach((s, i) => box(s[0], s[1], L - 26, 34 + i * 21, 24, 19));
  }
@@ -783,7 +783,7 @@
  // plate, card and label is drawn AFTER the hero (the stick only peeks through gaps). Cards on the OUTER edge (y 16 / 54),
  // team plate y 14, uni plate y 25, name y 123, number tag y 134, profile panel y 147..170, VS badge r 15 at (W/2, 74),
  // mode label y 92. No STATS button and no stray square here. Kill switch: window.__rl_no598vs (the old scaled-lobby VS).
- function uniName598(tid) { try { const w = Wn.RK15U && RK15U.wornKey(tid); if (w) return RK15U.K[w].nm; } catch (e) {} try { if (!Wn.__rl_no600fitname) { const k = UNI21.heroKit(0, tid); if (k && k.fit45) return k.fit45 === 'crown' ? 'THE CROWN' : 'THE WHALE'; } } catch (e) {} /* 1.5f: the plate said BASIC under a Whale */ try { return String(UNI21.label(0, tid)).replace(/ \(LOCKED\)$/, ''); } catch (e) { return ''; } }
+ function uniName598(tid) { try { const w = Wn.RK15U && RK15U.wornKey(tid); if (w) return RK15U.K[w].nm; } catch (e) {} try { if (!Wn.__rl_no600fitname) { const k = UNI21.heroKit(0, tid); if (k && k.fit45) return k.fit45 === 'crown' ? 'THE CROWN' : (k.fit45 === 'sweater' && !Wn.__rl_no622swon) ? 'UGLY SWEATER' : 'THE WHALE'; } } catch (e) {} /* 1.5f: the plate said BASIC under a Whale */ try { return String(UNI21.label(0, tid)).replace(/ \(LOCKED\)$/, ''); } catch (e) { return ''; } }
  function vsHalf598(x0, w, side, v, info) {
   const t = TT(), cx = Math.round(w / 2), feetY = 120, k = 4, opp = side === 'opp', srch = side === 'search';
   let kit = LOBBY_GRAY, gray = true, pid = null, pos = 'A', tid = null;

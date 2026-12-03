@@ -406,7 +406,8 @@
    let out = '', i = 0, j;
    while ((j = h.indexOf(a, i)) >= 0) {
     const back = h.slice(Math.max(0, j - 900), j), pc = back.lastIndexOf(CEL.chop.id), pf = back.lastIndexOf(CEL.fw.id);
-    const id = pc < 0 && pf < 0 ? null : pc > pf ? CEL.chop.id : CEL.fw.id;
+    let id = pc < 0 && pf < 0 ? null : pc > pf ? CEL.chop.id : CEL.fw.id;
+    if (id && !window.__rl_no602cel) { const lv = back.lastIndexOf('data-v="'), lid = lv >= 0 ? back.slice(lv + 8, back.indexOf('"', lv + 8)) : null; if (lid && lid !== CEL.chop.id && lid !== CEL.fw.id) id = null; }   // 1.6 B5: the img belongs to the nearest tile only (WALK THE PLANK showed FIREWORKS)
     out += h.slice(i, j) + (id ? iconFor(id, sil) : a);
     i = j + a.length;
    }

@@ -526,7 +526,7 @@
    return r;
   });
  }
- const SLOTS28 = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'celly' ];
+ const SLOTS28 = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'celly', 'throat', 'pads', 'gloves' ]; // 1.6 B9: + pads, gloves // 1.6 B8: throat guard slot
  const owns = pid => !!(window.V22 && V22.on() && V22.owned(pid)) || !!(window.V361 && V361.legOwns(pid));
  function known35(pid) {
   if (PP(pid)) return true;

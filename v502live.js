@@ -66,6 +66,9 @@
   { id: 'gift_wood565', kind: 'mode', name: 'GIFT: 1 WOODEN STICK FOR EVERYONE', past: true, text: 'Thanksgiving gift. Every player gets 1 Wooden Stick once while this id is in the specials list.' },
   { id: 'gift_starter598', kind: 'mode', name: 'STARTER GIFT (1.5)', past: true, text: '10 random BASIC custom player cards + 1 random BASIC coach card, once per account AND once per device, shown with the pack reveal. Always on in 1.5 (v598new.js, kill switch __rl_no598gift).' },
   { id: 'tut_welcome598', kind: 'mode', name: 'WELCOME TUTORIAL (1.5)', past: true, text: "Show-only tour: WHAT'S NEW, ONLINE, MAKING A CARD TEAM. BACK / NEXT / SKIP on every step, once per account (v598new.js, kill switch __rl_no598tut)." },
+  { id: 'tut_b16618', kind: 'mode', name: 'TUTORIALS (1.6 B16)', past: true, text: "UI, MAIN, BOX and WHAT'S NEW tutorials (animated hand, SKIP on every step), replay from HELP (?). Brand-new players: UI + MAIN, BOX before the first box game. Existing players: WHAT'S NEW offered once (v618tut.js, kill switch __rl_no618tut)." },
+  { id: 'mode_box601', kind: 'mode', name: 'BOX LAX (1.6)', past: true, text: 'Always in PLAY (BOX LAX button). 14 NLL-city teams, 5v5 box rink. Listed so it can be featured under Special Games.' },
+  { id: 'mode_winter601', kind: 'mode', name: 'WINTER PASS (1.6)', price: 120, past: true, text: 'Always on in 1.6, no end date: 100 levels from Box Lax games only (+9 win, +3 loss), 120 dimes. Winter items, Box Player Packs, Johnny Tally at 100. Listed so it can be featured.' },
   { id: 'mode_ultimate', kind: 'mode', name: 'ULTIMATE TOURNAMENT', past: true, text: 'Always in PLAY. Listed so it can be featured under Special Games.' },
   { id: 'mode_world', kind: 'mode', name: 'WORLD GAMES', past: true, text: 'Always in PLAY. Listed so it can be featured under Special Games.' },
   { id: 'mode_college', kind: 'mode', name: 'COLLEGE TOURNAMENT', past: true, text: 'Always in PLAY. Listed so it can be featured under Special Games.' }
@@ -246,9 +249,12 @@
   const dropped = shop.length - cfg.shop.length + (specials.length - cfg.specials.length);
   if (dropped) note('ignored ' + dropped);
   V.src = src;
+  // 1.6 B8 perf: the 20 s re-accept rebuilt every open panel (a 2,500-card locker = 2 s freeze mid-scroll) even when
+  // nothing changed. Now only a real change redraws. Kill: __rl_no606live
+  let same = false; try { const j = JSON.stringify(cfg); same = !W.__rl_no606live && j === V.__j606; V.__j606 = j; } catch (e) {}
   V.cfg = cfg;
   try { if (W.GSC501 && GSC501.applyRoster) GSC501.applyRoster(); } catch (e) {}
-  try { if (typeof panelDirty === 'function') panelDirty(); } catch (e) {}
+  try { if (!same && typeof panelDirty === 'function') panelDirty(); } catch (e) {}
   return true;
  }
  function validateStore(raw) {
@@ -279,7 +285,16 @@
   pack_halloween: [ 'HALLOWEEN PACK', 15, 'Orange stick, Spooky stick, tape, cleats, Waterdogs and Archers Halloween uniforms, White Ghost and Skeleton. 72 hours from the first open, then it leaves. Owned pieces stay.' ],
   pack_vets489: [ 'VETERANS DAY HONOR PACK', 10, 'Six service teams, their uniforms (camo, fighter pilot, astronaut, galaxy), honor sticks, and the Veterans tournament. 96 hours from the first open.' ]
  };
+ // 1.6 B8 v607 (Friday): PLAY called catalog() several times per frame (~3 ms at 4x CPU). Inside one frame the list is now
+ // built once (a fresh copy is handed out each call); outside a frame (taps, panel, export) it is always rebuilt. Kill: __rl_no607cat
+ let CATF = -1, CATM = null;
  function catalog() {
+  const P7 = W.PERF607;
+  if (P7 && P7.inF && !W.__rl_no607cat) { if (CATF === P7.fid && CATM) return CATM.slice(); CATM = catalog0(); CATF = P7.fid; return CATM.slice(); }
+  CATF = -1; CATM = null;
+  return catalog0();
+ }
+ function catalog0() {
   const out = [];
   const seen = new Set();
   const push = row => { if (!row || !row.id || seen.has(row.id)) return; seen.add(row.id); out.push(row); };

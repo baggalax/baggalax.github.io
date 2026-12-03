@@ -199,11 +199,13 @@
    side: !!O
   });
   best.top = Math.max(y0, Math.round(y0 + (y1 - foot - y0 - best.h) / 2));
+  try { if (window.INTRO31 && INTRO31.ok()) best.a31 = 1; } catch (e) {}
   return best;
  }
  let L = null;
  function draw(p) {
   if (!L) return;
+  try { if (!L.a31 && window.INTRO31 && INTRO31.ok()) L = layout(); } catch (e) {}
   const {vw: vw, vh: vh, dpr: dpr, d: d, td: td, nd: nd, lines: lines, nl: nl, x0: x0, x1: x1, top: top} = L, ph = p;
   p = ST.skipOnly ? ph : Math.min(1, ph);
   const W = Math.round(vw * dpr), H = Math.round(vh * dpr);
@@ -211,11 +213,21 @@
   if (cv.height !== H) cv.height = H;
   cv.style.width = vw + 'px';
   cv.style.height = vh + 'px';
-  g.fillStyle = '#0b1a20';
-  g.fillRect(0, 0, W, H);
-  const sw = Math.max(8, Math.round(24 * dpr));
-  g.fillStyle = '#0e2129';
-  for (let x = 0; x < W; x += sw * 2) g.fillRect(x, 0, sw, H);
+  let a31 = false;
+  try { if (L.a31 && window.INTRO31) a31 = INTRO31.bg(g, W, H, dpr, L); } catch (e) { a31 = false; }
+  if (a31 === 'full') {
+   sk.style.right = L.I.r + 10 + 'px';
+   sk.style.bottom = L.I.b + 10 + 'px';
+   ST.lay = { full31: 1, side: !!L.side, hint: '', vw: vw, vh: vh, insets: L.I };
+   return;
+  }
+  {
+   g.fillStyle = '#0b1a20';
+   g.fillRect(0, 0, W, H);
+   const sw = Math.max(8, Math.round(24 * dpr));
+   g.fillStyle = '#0e2129';
+   for (let x = 0; x < W; x += sw * 2) g.fillRect(x, 0, sw, H);
+  }
   const cx = Math.round((x0 + x1) / 2 * dpr);
   let y = Math.round(top * dpr);
   const full = tw('BAGGA LAX', td), tx = Math.round(cx - full / 2), so = Math.max(1, Math.round(td / 3)), bob = Math.round(Math.sin(p * 6.28 * 1.5) * td * .25);
@@ -293,12 +305,17 @@
   cancelAnimationFrame(raf);
   clearTimeout(ST.tm);
   for (const [t, f] of HL) window.removeEventListener(t, f, true);
-  el.classList.add('out');
-  setTimeout(() => {
-   try {
-    el.remove();
-   } catch (e) {}
-  }, 320);
+  const fin = () => {
+   el.classList.add('out');
+   setTimeout(() => {
+    try {
+     el.remove();
+    } catch (e) {}
+   }, 320);
+  };
+  let sp = false;
+  try { if ((why === 'skip' || why === 'tap' || why === 'key') && L && L.a31 && window.INTRO31) { sk.style.display = 'none'; sp = INTRO31.splat(el, cv, g, L, fin); } } catch (e) { sp = false; }
+  if (!sp) fin();
  }
  const HL = [];
  if (ST.pass) {

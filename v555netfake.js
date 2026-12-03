@@ -1,4 +1,10 @@
 /* v555netfake.js - BAGGA LAX 1.3.1: CREASE FAKES + SHOOTING FIXES ONLINE (Charlie, Nov 12 9:28 AM: "port them now. Online should be the same.").
+ * 1.6 B11 (Charlie): FAKE shows ALL THE TIME while you have the ball on offense (not only near the crease), as a big button in
+ *  v609's stacked column behind the net (HUD609.rect / HUD609.draw). Far from the crease it is a plain shot fake: tap FAKE ->
+ *  slight slow-mo + the 4 circles go red -> tap one -> pump fake, the goalie bites. The crease-finish odds still apply only to
+ *  shots released inside the crease circles (circOn), so a shot after a far fake is the game's own shot (odds by distance).
+ *  One fake per crease chance as before; away from the crease it comes back once the fake's 2 s window is over. FAKE and
+ *  BTB arm one at a time. Kill: __rl_no609alw (old near-the-cage FAKE), __rl_no609big (old round button).
  * Before: crease fakes (v507fake FAKE button, v547fakeread "HE READ IT" / recovery DIVING SAVE), v506goalie (an open, quick, fully
  *  pulled-back shot from range can beat the goalie) and part 2 of v544shotturn (a pull-back that starts just outside the cage target
  *  is a shot, not a backward split dodge) were all switched off in online matches (game.online / RLNET.inGame gates).
@@ -70,22 +76,26 @@
  const V7 = () => W0.V507FAKE || null;
  const K = (V7() && V7().K) ? V7().K : { base: [ .55, .50, .45 ], opp: [ .95, .93, .90 ], same: [ .15, .12, .10 ], near: [ .35, .30, .25 ],
   gkK: .04, gkMax: .08, finK: .02, finMax: .04, lowConv: .35, win: 2.0, biteSpd: 400, preR: 10, noFakeNormalBelow: 1 };
- const F = { armed: false, used: false, fake: null, offT: 0, car: null };
+ const F = { armed: false, used: false, fake: null, offT: 0, car: null, armT: 0, nc: 0 };
  function tier() { try { const l = DF && DF.level; return l === 3 ? 0 : l === 4 ? 1 : l === 5 ? 2 : -1; } catch (e) { return -1; } }
  function fakeOn(G) { return act(G) && !W0.__rl_no507fake && tier() >= 0; }
  function car() { const G = G0(); return G && G.carrier && G.ball && G.ball.state === 'held' && G.carrier.team === 'O' ? G.carrier : null; }
  function circOn() { try { return SCR() === 'live' && canShoot() && !SH.S.aim && SH.circlesOn() && SH.inTap(); } catch (e) { return false; } }
- function nearOn() {
+ function alw() { try { const G = G0(); return !!(W0.HUD609 && HUD609.always && HUD609.always()) && !!G; } catch (e) { return false; } }   // 1.6 B11
+ function circAny() { try { return circOn() || alw() && SCR() === 'live' && canShoot() && !SH.S.aim && !!car(); } catch (e) { return false; } }   // B11: circles for a fake from anywhere
+ function nearOn() { if (alw()) { const c = car(); try { return !!c && SCR() === 'live' && canShoot(); } catch (e) { return false; } } return nearOld(); }   // B11: anywhere on offense
+ function nearOld() {
   const c = car(); if (!c || SCR() !== 'live') return false;
   try { if (!canShoot()) return false; } catch (e) { return false; }
   return c.x < GX && Math.hypot(GX - c.x, CY - c.y) <= SH.CFG.tapR + (W0.__rl_no582fake ? K.preR : 0);   // v582 (fix 7): FAKE shows with the circles (kill: __rl_no582fake)
  }
  function btnShown() { const G = G0(); return !!G && fakeOn(G) && !F.used && (F.armed || nearOn()); }
  const BR = 12;
- function btnPos() { return { x: W - BR - 6, y: 42 }; }
+ function btnPos() { try { const q = window.HUD609 && HUD609.pos('fake'); if (q) return q; } catch (e) {} return { x: W - BR - 6, y: 42 }; }   // 1.6 B9 (v609): behind the net on the right (kill: __rl_no609hud)
  function arm(src) {
   if (!btnShown() || F.armed) return false;
-  F.armed = true; ST.arms++;
+  F.armed = true; F.armT = rt(); F.nc = 0; ST.arms++;
+  try { if (W0.HUD609 && HUD609.disarmBtb) HUD609.disarmBtb(); } catch (e) {}   // B11: one aim mode at a time
   try { SH.S.slowUntil = rt() + 1.6; } catch (e) {}
   try { SFX.tap && SFX.tap(); } catch (e) {}
   ST.lastArm = src || 'tap';
@@ -95,6 +105,7 @@
  const BTNR = { x: 0, y: 0, w: 0, h: 0, t: -9 };
  function drawBtn() {
   if (!btnShown()) return;
+  if (drawBig()) return;
   const p = btnPos(), live = circOn(), t = rt();
   const pulse = F.armed ? 1 : .5 + .5 * Math.sin(t * 8);
   g.save();
@@ -109,10 +120,18 @@
   text('FAKE', p.x + 1, p.y - 2, 1, '#ffffff', 'center', '#5a0000');
   g.restore();
   if (!F.armed) hit('fake555', p.x - BR - 3, p.y - BR - 3, 2 * BR + 6, 2 * BR + 6, () => arm('tap'), 'FAKE');
-  BTNR.x = p.x - BR - 3; BTNR.y = p.y - BR - 3; BTNR.w = 2 * BR + 6; BTNR.h = 2 * BR + 6; BTNR.t = rt();
+  BTNR.x = p.x - BR - 3; BTNR.y = p.y - BR - 3; BTNR.w = 2 * BR + 6; BTNR.h = 2 * BR + 6; BTNR.t = rt(); BTNR.big = 0;
+ }
+ function drawBig() {   // 1.6 B11: big pill in v609's column
+  const r0 = W0.HUD609 && HUD609.rect ? HUD609.rect('fake') : null; if (!r0) return false;
+  const live = circAny(), t = rt(), pulse = .5 + .5 * Math.sin(t * 8);
+  const r = HUD609.draw('fake', { a: F.armed ? .92 : live ? .85 : .5, on: F.armed, ring: F.armed ? '#ffe14d' : 'rgba(255,255,255,' + (.45 + .35 * pulse).toFixed(2) + ')' }); if (!r) return false;
+  if (!F.armed) hit('fake555', r.x, r.y, r.w, r.h, () => arm('tap'), 'FAKE');
+  BTNR.x = r.x; BTNR.y = r.y; BTNR.w = r.w; BTNR.h = r.h; BTNR.t = rt(); BTNR.big = 1;
+  return true;
  }
  function drawRed() {
-  if (!F.armed || !circOn()) return;
+  if (!F.armed || !circAny()) return;
   const t = rt();
   for (const q of SH.circles()) {
    const R = SH.CFG.circR;
@@ -161,7 +180,7 @@
   try {
    const G = G0();
    if (G && F.armed && fakeOn(G) && SCR() === 'live' && car()) {
-    const wx = p.x + Math.round(camX), wy = p.y, tq = circOn() ? SH.quad(wx, wy, true) : null;
+    const wx = p.x + Math.round(camX), wy = p.y, tq = circAny() ? SH.quad(wx, wy, true) : null;
     if (tq) { doFake(tq, 'tap'); pt.role = 'shot26'; pt.f555 = true; return true; }
    }
   } catch (e) { err(e, 'down'); }
@@ -374,10 +393,14 @@
    if (el < 1.2) { const m = K.biteSpd * dt; gk.y += cl(ty - gk.y, -m, m); gk.ty = gk.y; gk.tx = gk.x; }
   }
   if (c && c.shot20 && c.shot20.f507 && menuT - c.shot20.t0 > .45) c.shot20 = null;
-  const zone = c && nearOn();
+  const zone = c && nearOld();
   if (c !== F.car) { F.car = c; if (c) { F.used = false; F.armed = false; } }
-  if (zone) F.offT = 0; else { F.offT += dt; if (F.offT > .5 && !(G.ball && G.ball.state === 'shot')) { F.armed = false; F.used = false; if (!G.ball || G.ball.state !== 'shot') F.fake = null; } }
-  if (F.armed && !circOn() && F.offT > .3) F.armed = false;
+  if (zone) F.offT = 0; else { F.offT += dt; if (F.offT > .5 && !alw() && !(G.ball && G.ball.state === 'shot')) { F.armed = false; F.used = false; if (!G.ball || G.ball.state !== 'shot') F.fake = null; } }
+  if (alw()) {   // B11: armed anywhere; away from the crease FAKE comes back once the fake's window is over
+   if (zone) F.offT = 0;
+   if (F.armed) { F.nc = circAny() ? 0 : F.nc + dt; if (F.nc > .3 || rt() - F.armT > 3.2) F.armed = false; }
+   if (!zone && F.used && !F.armed && (!F.fake || rt() - F.fake.t > K.win) && !(G.ball && G.ball.state === 'shot')) { F.used = false; F.fake = null; }
+  } else if (F.armed && !circOn() && F.offT > .3) F.armed = false;
   if (!fakeOn(G)) F.armed = false;
   padPoll();
  }
@@ -390,7 +413,7 @@
  };
  const DP0 = W0.drawPlayers;
  W0.drawPlayers = function () {
-  if (F.armed && circOn() && !SH.S.aim && fakeOn(G0())) {
+  if (F.armed && circAny() && !SH.S.aim && fakeOn(G0())) {
    const S = SH.S;
    try { drawRed(); } catch (e) { err(e, 'red'); }
    S.aim = { f507: true, f555: true, id: -555, ax: 0, ay: 0, tx: 0, ty: 0, t0: 1e12, hist: [] };   // SHOT26 draws no yellow circles while an aim is live
@@ -403,7 +426,7 @@
   const r = RD0.apply(this, arguments);
   if (SCR() !== 'live' || !btnShown()) return r;
   g.save();
-  try { g.setTransform(RR, 0, 0, RR, 0, 0); g.globalAlpha = 1; drawBtn(); } catch (e) { err(e, 'btn'); } finally { g.restore(); }
+  try { g.setTransform(RR, 0, 0, RR, 0, 0); g.globalAlpha = 1; if (!(W0.HUD614 && HUD614.own())) drawBtn(); }   /* 1.6 B12: v614btns draws the column */ catch (e) { err(e, 'btn'); } finally { g.restore(); }
   return r;
  };
  // FAKE tap answered on pointerdown (a tap made while the run thumb is down sends no click - v507b)
@@ -415,7 +438,7 @@
    const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return false;
    const lx = (e.clientX - r.left) / r.width * W, ly = (e.clientY - r.top) / r.height * H;
    let by = BTNR.y; try { if (typeof SA2403B !== 'undefined' && SA2403B && typeof sa2403By === 'function') by = sa2403By(by); } catch (x) {}
-   const s = 4;
+   const s = BTNR.big ? 1 : 4;
    return lx >= BTNR.x - s && lx <= BTNR.x + BTNR.w + s && ly >= by - s && ly <= by + BTNR.h + s;
   } catch (x) { return false; }
  }
@@ -448,12 +471,13 @@
   if (!ps.length) { PD.prev = false; return; }
   const p = ps[0], b = p.buttons && p.buttons[3], down = !!(b && (typeof b === 'object' ? b.pressed || b.value > .5 : b > .5));
   if (down && !PD.prev) {
-   if (F.armed && circOn()) { const ly = p.axes && p.axes[1] || 0, top = !(ly > .35); doFake(SH.circles().find(c => c.top === top && c.high), 'pad'); }
+   if (F.armed && circAny()) { const ly = p.axes && p.axes[1] || 0, top = !(ly > .35); doFake(SH.circles().find(c => c.top === top && c.high), 'pad'); }
    else arm('pad');
   }
   PD.prev = down;
  }
  W0.V555NF = { on: () => !killed(), act: () => act(G0()), fakeOn: () => fakeOn(G0()), cap: () => C.peer, C: C, F: F, K: K, K6: K6, ST: ST,
+  avail: () => fakeOn(G0()), disarm: () => { F.armed = false; }, circAny: circAny,
   arm: arm, btnShown: btnShown, circOn: circOn, nearOn: nearOn, tier: tier,
   test: { fake: (name) => { if (!arm('test')) return false; const q = SH.circles().find(c => c.name === name); return doFake(q, 'test'); } } };
 })();

@@ -95,6 +95,34 @@
        if (!(nb && dark)) d[i + 3] = 0;
       } });
      }
+     // 1.6 B31 (Friday, kill __rl_no633hh): HELMET HOLE BY THE STICK. In the front / back / diagonal frames (lobby hero +
+     // bench bench_idle, d8S / d8N / d8SE / d8NE, bx_*, shoot / hit ...) the old head's M/m/n cells sit ON the helmet's right
+     // edge (outline + rim). Clearing them left the edge empty and the new head (other shape / angle) does not cover it, so the
+     // background showed through. Those cells get the helmet back: each cleared head cell whose mirror twin across the helmet
+     // (helmets are symmetric, same rule as v631gfix12) is a helmet / outline cell, with head on its inner side, takes that
+     // twin's baked colour (so team kits, helmet items, box helmets, Clause / elf gear all match). The new head then covers only
+     // what it really covers. Cells that are not helmet edge stay cleared as before.
+     if (!offH() && !Wn.__rl_no633hh) try {
+      const HLc = k => k === 'o' || k === 'H' || k === 'h' || k === 'w', STc = k => 'MmnXY'.includes(k);
+      let chin = -1; for (let r = 0; r < Hd && chin < 0; r++) for (let q = 0; q < Wd; q++) if (ch(q, r) === 'C') { chin = r; break; }
+      if (chin < 0) chin = Math.min(Hd, 12);
+      let top = -1; for (let r = 0; r < chin && top < 0; r++) for (let q = 0; q < Wd; q++) if (HLc(ch(q, r))) { top = r; break; }
+      if (top >= 0) {
+       const xs = []; for (let q = 0; q < Wd; q++) if (HLc(ch(q, top))) xs.push(q);
+       const c2 = Math.min(...xs) + Math.max(...xs); let n633 = 0;
+       for (let r = top; r < chin; r++) for (let q = 0; q < Wd; q++) {
+        const k = ch(q, r); if (!HLc(k)) continue;
+        const mq = c2 - q; if (mq === q || mq < 0 || mq >= Wd || !'Mmn'.includes(ch(mq, r))) continue;
+        const iq = mq + (mq > q ? -1 : 1), inr = iq >= 0 && iq < Wd ? ch(iq, r) : '.';
+        if (inr === '.' || STc(inr)) continue;                 // the cell toward the head must be head (no floating pixel)
+        let sq = q;                                             // a rim highlight 'w' mirrors as plain helmet colour
+        if (k === 'w') { for (let e = 1; e < 4; e++) { if (q + e < Wd && ch(q + e, r) === 'H') { sq = q + e; break; } if (q - e >= 0 && ch(q - e, r) === 'H') { sq = q - e; break; } } }
+        const si = I4(sq, r), di = I4(mq, r); if (d[si + 3] < 200) continue;
+        d[di] = d[si]; d[di + 1] = d[si + 1]; d[di + 2] = d[si + 2]; d[di + 3] = 255; n633++;
+       }
+       if (n633) { S.hh633 = (S.hh633 || 0) + n633; S.hh633n = (S.hh633n || 0) + 1; }
+      }
+     } catch (e633) { S.hh633err = String(e633).slice(0, 120); }
      if (!offH() && !Wn.__rl_no597crisp && (c.__glow597 || off)) { // strip the baked 1-sprite-px glow ring round the shaft (see glowRing)
       const xs = []; for (let r = 0; r < Hd; r++) for (let q = 0; q < Wd; q++) if (ch(q, r) === 'X') xs.push([q, r]);
       xs.forEach(([q, r]) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const qq = q + a, rr = r + b; if (qq < -off || rr < -off || qq > Wd - 1 + off || rr > Hd - 1 + off) continue; const inR = qq >= 0 && rr >= 0 && qq < Wd && rr < Hd; if (inR && ch(qq, rr) !== '.') continue; const i = I4(qq, rr); if (d[i + 3] > 0 && d[i + 3] < 200) d[i + 3] = 0; } });
@@ -140,22 +168,40 @@
  // 1.5e (Charlie: 'a huge soft blurry cloud'): the baked glow was a whole SPRITE pixel round the shaft (5 screen-px in the
  // lobby) plus a 3-half-px ring round the head, both see-through and stacked. The baked ring is stripped once (analyse) and
  // a crisp 1 HALF-pixel ring is drawn round the shaft at the target scale, under the sprite; the head gets the same ring.
- const GRING = new WeakMap();
- function glowRing(img, I) {
-  let G = GRING.get(img); if (G !== undefined) return G; G = null;
+ const GRING = new WeakMap(), GRINGB = new WeakMap();
+ // 1.6 B9b (Charlie, box lobby hero: 'stick is huge + blurry'): on the BIG hero (>= 8 screen px per sprite px) a glow
+ // stick drew pale see-through rings on every half-pixel edge: no edge anywhere, so the head + shaft read as a soft blob.
+ // There the shaft gets a crisp dark half-px outline (like every other stick) and the head a dark outline + ONE tight solid
+ // glow ring. Smaller draws (game, cards, slots) unchanged. Kill: window.__rl_no609hero
+ const bigOn = () => !Wn.__rl_no609hero && !Wn.__rl_v124gb;
+ // 1.6 B22 (v622bxstk + v622fldstk, Charlie: 'the black outline should NEVER be on the stick' + 'the glow must be see-through'):
+ // every lobby hero (field + box) and every other hero-scale (B9b 'big') draw: no dark shaft outline, no dark head ring, and a
+ // glow stick gets a see-through glow (the item's own glow colour, 2 half-px rings fading outward, alpha .5 / .22). Kill: __rl_no622fldstk.
+ const hero622 = () => !!((Wn.__box622hero && !Wn.__rl_no622bxstk) || (Wn.__fld622hero && !Wn.__rl_no622fldstk));
+ const fade622 = () => !Wn.__rl_no622fldstk;
+ const FADE622 = [.5, .22];
+ const rgb622 = c => { const m = String(c).match(/[\d.]+/g); return m && m.length >= 3 ? m.slice(0, 3).join(',') : '255,255,255'; };
+ function fadeRings622(x, on, W, H, glow, ox, oy) { const lv = new Map(); on.forEach(k => { const [X, Y] = k.split(',').map(Number); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const kk = (X + a) + ',' + (Y + b); if (on.has(kk)) continue; const d = Math.max(Math.abs(a), Math.abs(b)) + (Math.abs(a) + Math.abs(b) > 3 ? 1 : 0); if (d > 2) continue; const o = lv.get(kk); if (!o || d < o) lv.set(kk, d); } }); const c = rgb622(glow); lv.forEach((d, k) => { const [X, Y] = k.split(',').map(Number); if (X + ox < 0 || Y + oy < 0 || X + ox >= W || Y + oy >= H) return; x.fillStyle = 'rgba(' + c + ',' + FADE622[d - 1] + ')'; x.fillRect(X + ox, Y + oy, 1, 1); }); }
+ function drawScale(ctx, img, a) { try { const m = ctx.getTransform(), k = Math.hypot(m.a, m.b), n = a.length, sc = n === 5 ? a[3] / img.width : n === 9 ? a[7] / a[3] : 1; return k * sc; } catch (e) { return 1; } }
+ const GRINGF = new WeakMap();
+ function glowRing(img, I, big) {
+  const GR = big === 'f' ? GRINGF : big ? GRINGB : GRING;
+  let G = GR.get(img); if (G !== undefined) return G; G = null;
   try {
    const rows = RL12.FR[I.name][3], off = I.off | 0, ch = (q, r) => { const row = rows[r]; return row ? row[I.flip ? I.wd - 1 - q : q] : undefined; };
    const on = new Set(); for (let r = 0; r < I.hd; r++) for (let q = 0; q < I.wd; q++) if (ch(q, r) === 'X') for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) on.add(((q + off) * 2 + a) + ',' + ((r + off) * 2 + b));
    if (!on.size) { GRING.set(img, null); return null; }
-   G = document.createElement('canvas'); G.width = img.width * 2; G.height = img.height * 2; const x = G.getContext('2d'); x.fillStyle = glowSolid(I.glow);
+   if (big === 'f') { G = document.createElement('canvas'); G.width = img.width * 2; G.height = img.height * 2; fadeRings622(G.getContext('2d'), on, G.width, G.height, I.glow, 0, 0); GR.set(img, G); return G; } /* 1.6 B22 see-through glow (v622fldstk) */
+   G = document.createElement('canvas'); G.width = img.width * 2; G.height = img.height * 2; const x = G.getContext('2d'); x.fillStyle = big ? '#0d0d0d' : glowSolid(I.glow); /* 1.6 B9b (v609hero): hero-scale draws get a crisp dark outline on the shaft, no see-through halo */
    const ring = new Set(); on.forEach(k => { const [X, Y] = k.split(',').map(Number); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const kk = (X + a) + ',' + (Y + b); if (!on.has(kk)) ring.add(kk); } });
    ring.forEach(k => { const [X, Y] = k.split(',').map(Number); if (X >= 0 && Y >= 0 && X < G.width && Y < G.height) x.fillRect(X, Y, 1, 1); });
   } catch (e) { S.err = String(e); G = null; }
-  GRING.set(img, G); return G;
+  GR.set(img, G); return G;
  }
  function glowDraw(ctx, orig, img, a) {
   if (Wn.__rl_no597crisp || !img || img.tagName !== 'CANVAS' || !(img.width <= 64 && img.height <= 64)) return;
-  const I = analyse(img); if (!I || !I.glow) return; const G = glowRing(img, I); if (!G) return; const n = a.length;
+  if (hero622() && !fade622()) return;   /* 1.6 B22: box lobby hero = no dark shaft outline (v622bxstk) */
+  const I = analyse(img); if (!I || !I.glow) return; const big = bigOn() && drawScale(ctx, img, a) >= 8; const G = glowRing(img, I, fade622() && (big || hero622()) ? 'f' : big); if (!G) return; const n = a.length; /* 1.6 B22 (v622fldstk): hero-scale + lobby heroes = see-through fading glow, never the dark outline */
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   if (n === 3) orig.call(ctx, G, a[1], a[2], img.width, img.height);
   else if (n === 5) orig.call(ctx, G, a[1], a[2], a[3], a[4]);
@@ -164,17 +210,25 @@
  }
  const HC = new Map;
  const shade = (rgb, k) => { const v = rgb.match(/\d+/g).map(Number); return 'rgb(' + v.map(x => Math.round(x * k)).join(',') + ')'; };
- function headCanvas(I) {
-  const key = I.M + I.m + I.n + (I.glow || ''); let c = HC.get(key); if (c) return c;
+ function headCanvas(I, big) {
+  big = !!(big && I.glow && bigOn());
+  const key = I.M + I.m + I.n + (I.glow || '') + (Wn.GLOW609 && Wn.GLOW609(I.glow) ? '|t609' : '') + (big ? '|big' : '') + (hero622() ? '|bx622' : '') + (fade622() ? '|f622' : ''); let c = HC.get(key); if (c) return c;
+  const fade = !!(I.glow && fade622() && (big || hero622())); /* 1.6 B22 (v622fldstk): see-through glow fading outward, no dark ring */
   const v = I.M.match(/\d+/g).map(Number), grayish = Math.max(...v) - Math.min(...v) < 28;
   const P = grayish ? { W: '#f4f4f4', w: '#e1e4e6', g: '#b0b0b0', m: '#a9b2b8', n: '#848b90' } : { W: I.M, w: shade(I.M, .93), g: shade(I.M, .72), m: I.m, n: I.n };
   const O = 3; c = document.createElement('canvas'); c.width = 10 + O * 2; c.height = 14 + O * 2; const x = c.getContext('2d');
   if (I.glow) { // same 1 sprite-px (= 2 half-px) ring and the same alpha as the shaft's glow
    const on = new Set(); HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') { const R = Wn.__rl_no597crisp ? 3 : 1; for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) on.add((q + a) + ',' + (r + b)); } });
-   x.fillStyle = Wn.__rl_no597crisp ? I.glow : glowSolid(I.glow); /* 1.5e: crisp 1 half-px ring, one even layer (no soft cloud) */ on.forEach(k => { const [q, r] = k.split(',').map(Number); x.fillRect(q + O, r + O, 1, 1); });
+   x.fillStyle = Wn.__rl_no597crisp ? I.glow : (Wn.GLOW609 && Wn.GLOW609(I.glow)) || glowSolid(I.glow); /* 1.6 B9: v609items tight opaque ring (kill __rl_no609itemsglow) */ /* 1.5e: crisp 1 half-px ring, one even layer (no soft cloud) */ on.forEach(k => { const [q, r] = k.split(',').map(Number); x.fillRect(q + O, r + O, 1, 1); });
    x.clearRect(O - 1, O - 1, 0, 0);
   }
-  if (!I.glow || Wn.__rl_no595glow) { // 1.5c: glow sticks have no black outline - the glow wraps the head on every side (top too)
+  if (fade) { x.clearRect(0, 0, c.width, c.height); const on = new Set(); HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') on.add(q + ',' + r); }); fadeRings622(x, on, c.width, c.height, I.glow, O, O); }
+  else if (big) { // 1.6 B9b hero: tight solid glow ring (2 half-px out), then the dark 1 half-px outline, then the head
+   const gc = (Wn.GLOW609 && Wn.GLOW609(I.glow)) || glowSolid(I.glow); x.clearRect(0, 0, c.width, c.height);
+   const on = new Set(); HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) <= 3) on.add((q + a) + ',' + (r + b)); });
+   x.fillStyle = gc; on.forEach(k => { const [q, r] = k.split(',').map(Number); x.fillRect(q + O, r + O, 1, 1); });
+  }
+  if ((!I.glow || Wn.__rl_no595glow || big) && !hero622() && !fade) { // 1.6 B22: no dark head ring on the box lobby hero (v622bxstk). 1.5c: glow sticks have no black outline - the glow wraps the head on every side (top too)
    x.fillStyle = '#0d0d0d'; HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') { x.clearRect(q + O - 1, r + O - 1, 3, 3); } });
    HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') x.fillRect(q + O - 1, r + O - 1, 3, 3); });
   }
@@ -205,7 +259,8 @@
  function drawHead(ctx, I, ox, oy, s) {
   try { if (s >= 4 && ctx.getTransform) { const m = ctx.getTransform(); if (m.a * s >= 8) S.hero = (typeof g !== 'undefined' && ctx !== g && !Wn.__rl_no597slam) ? null : { I, ox, oy, s, m, t: performance.now() }; } } catch (e) {} // 1.5e: a hero drawn into the idle-animation buffer (moved 1px after) is not redrawn on top - that drew a 2nd head
   try { const m = ctx.getTransform ? ctx.getTransform() : null, k = m ? Math.hypot(m.a, m.b) : 2; if (!Wn.__rl_no595low && k * s < 1.5) return drawHeadLow(ctx, I, ox, oy, s); } catch (e) {}
-  const hc = headCanvas(I), hp = s / 2;
+  let big = false; try { const m = ctx.getTransform ? ctx.getTransform() : null; big = !!(m && Math.hypot(m.a, m.b) * s >= 8); } catch (e) {}
+  const hc = headCanvas(I, big), hp = s / 2;
   ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(ox + I.hx * s, oy + I.hy * s); if (I.ang) ctx.rotate(I.ang);
   di0.call(ctx, hc, -(3 + 5) * hp, -(3 + 14) * hp, 16 * hp, 20 * hp);
   try { if (ctx.getTransform) { const P = ctx.getTransform().transformPoint(new DOMPoint(0, -4.3 * s)); S.pk = { x: P.x, y: P.y, ctx: ctx }; } } catch (e) {} // 1.5f: where this head's mesh centre landed (v600pocket puts a dodging carrier's ball there) // throat (art col 5, bottom row) on the anchor
@@ -275,7 +330,19 @@
   const cr = m.crown; if (cr && cr.length >= 3) {
    const X0 = 2 * cr[0], X1 = 2 * cr[1] + 1, Y0 = 2 * cr[2], hy = Y0 + 8;
    x.clearRect(X0, Y0, X1 - X0 + 1, 8);
-   if (hy + 1 < c.height) { const d = x.getImageData(X0, hy, X1 - X0 + 1, 2); for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) { d.data[i] = 13; d.data[i + 1] = 13; d.data[i + 2] = 13; d.data[i + 3] = 255; } x.putImageData(d, X0, hy); }
+   if (hy + 1 < c.height && Wn.__rl_no78jade) { const d = x.getImageData(X0, hy, X1 - X0 + 1, 2); for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) { d.data[i] = 13; d.data[i + 1] = 13; d.data[i + 2] = 13; d.data[i + 3] = 255; } x.putImageData(d, X0, hy); }
+   // 1.5 B78 (Charlie: 'a strange black patch / top on his head'): the crown base rows were filled black (a black dome). Now
+   // they take the jade helmet colour from just below (column by column) and only a 1 half-px dark line closes the top.
+   else if (hy + 1 < c.height) {
+    const w = X1 - X0 + 1, top = Math.max(0, hy - 1), d = x.getImageData(X0, top, w, 6), D = d.data, row = r => r * w * 4, dark = i => D[i] + D[i + 1] + D[i + 2] < 90;
+    const yo = hy - top; // rows yo, yo+1 = the old crown base; yo+2.. = helmet
+    for (let q = 0; q < w; q++) {
+     let src = -1; for (let r = yo + 2; r < 6; r++) { const i = row(r) + q * 4; if (D[i + 3] > 200 && !dark(i)) { src = i; break; } }
+     for (const r of [yo, yo + 1]) { const i = row(r) + q * 4; if (!D[i + 3]) continue; if (src >= 0 && !dark(i)) { D[i] = D[src]; D[i + 1] = D[src + 1]; D[i + 2] = D[src + 2]; D[i + 3] = 255; } else if (src >= 0) { D[i] = D[src]; D[i + 1] = D[src + 1]; D[i + 2] = D[src + 2]; D[i + 3] = 255; } }
+     const it = row(yo) + q * 4; if (D[it + 3] && yo > 0) { const io = row(yo - 1) + q * 4; D[io] = 13; D[io + 1] = 13; D[io + 2] = 13; D[io + 3] = 255; }
+    }
+    x.putImageData(d, X0, top);
+   }
   }
   return (JDP[name] = c);
  }
@@ -402,6 +469,9 @@
   DJA.set(img, A); return A;
  }
  function davyDraw(ctx, orig, img, a) {
+  // 1.5 B78 (Charlie: 'the Jade King crown is completely missing in game'): match sprites drawn by RL12.draw come from its own
+  // bake cache (never tagged with the uni), so the per-frame Jade Crown / Davy art never ran there. RL12.draw's kit tells us.
+  try { if (!Wn.__rl_no78jc && img && img.__rk15k == null && curKit && curKit.rk15 && img.tagName === 'CANVAS' && img.width <= 64) img.__rk15k = curKit.rk15; } catch (e) {}
   if (Wn.__rl_no597davy || offC() || !img || !(img.__rk15k === 'davy' || (img.__rk15k === 'jadecrown' && !Wn.__rl_no600jc) || (img.__rk15k === 'jade' && jadeOn())) || !(img.width <= 64)) return false;
   const I = analyse(img), jcf = !!(I && (img.__rk15k === 'jadecrown' || img.__rk15k === 'jade') && !Wn.__rl_no600jcf && JCM.meta && JCM.meta[I.name]); if (!I || (!DAVYF.has(I.name) && !jcf)) { S.dv = 'name ' + (I && I.name); return false; }
   const n = a.length, sc = n === 5 ? a[3] / img.width : n === 9 ? a[7] / a[3] : 1; if (sc < 2 && !jcf) { S.dv = 'sc ' + sc; return false; } // only big draws (lobby hero x5, bench x2); Jade Crown frame art at every size (field too)

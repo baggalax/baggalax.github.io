@@ -389,6 +389,7 @@ V33.regAll();
   D: 'DEFENSE',
   G: 'GOALIE'
  }, PORD = [ 'A', 'M', 'FO', 'LSM', 'D', 'G' ];
+ window.__POSN33 = POSN;   // 1.6 B29c: v629bxpos shows box names here when it is the BOX card team
  const tst = (s, c) => {
   try {
    if (typeof toast === 'function') toast(s, c || '#ffd23a');
@@ -443,7 +444,7 @@ V33.regAll();
    const cand = pool.filter(x => !taken.has(x) || x === id);
    const opts = (id ? V33.MINR < V33.ROSTER ? opt('', '- EMPTY SLOT -', false) : '' : opt('', '- PICK A PLAYER -', true)) + PORD.map(ps => {
     const a = cand.filter(x => PP(x).pos === ps);
-    return a.length ? '<optgroup label="' + POSN[ps] + '">' + a.map(x => opt(x, PP(x).pos + '  ' + PP(x).n + '  ' + PP(x).ovr, x === id)).join('') + '</optgroup>' : '';
+    return a.length ? '<optgroup label="' + POSN[ps] + '">' + a.map(x => opt(x, ((window.BXPOS629 && BXPOS629.SH && BXPOS629.inBox()) ? (BXPOS629.SH[PP(x).pos] || PP(x).pos) : PP(x).pos) + '  ' + PP(x).n + '  ' + PP(x).ovr, x === id)).join('') + '</optgroup>' : '';
    }).join('');
    return '<tr><td>' + (p ? posTag(p) : '') + '</td><td class="n"><select data-ct33="slot" data-i="' + i + '" aria-label="PLAYER ' + (i + 1) + '">' + opts + '</select></td><td class="' + (p ? rc(p.ovr) : '') + '">' + (p ? p.ovr : '') + '</td></tr>';
   }).join('');

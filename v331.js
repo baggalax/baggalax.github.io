@@ -1136,6 +1136,7 @@ window.V331 = V331;
   SSDM: 'SSDM',
   G: 'GOALIE'
  };
+ try { window.__POSN331 = POSN; } catch (e) {}   // 1.6 B29: v629bxpos shows box names in box
  function tile(pid) {
   let h = '';
   try {

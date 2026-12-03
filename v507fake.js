@@ -1,4 +1,10 @@
 /* v507fake.js - BAGGA LAX 1.3: CREASE FAKES (GROSS / NASTY / BAGGATWAAN only).
+ * 1.6 B11 (Charlie): FAKE shows ALL THE TIME while you have the ball on offense (not only near the crease), as a big button in
+ *  v609's stacked column behind the net (HUD609.rect / HUD609.draw). Far from the crease it is a plain shot fake: tap FAKE ->
+ *  slight slow-mo + the 4 circles go red -> tap one -> pump fake, the goalie bites. The crease-finish odds still apply only to
+ *  shots released inside the crease circles (circOn), so a shot after a far fake is the game's own shot (odds by distance).
+ *  One fake per crease chance as before; away from the crease it comes back once the fake's 2 s window is over. FAKE and
+ *  BTB arm one at a time. Kill: __rl_no609alw (old near-the-cage FAKE), __rl_no609big (old round button).
  * Charlie (Nov 11, 6:55 PM): "for on crease i wanna add a fake button when you get close to the goal right before the yellow
  *  circles pop up a red circle that says fake should pop up as well in the top right area of your screen right off the field
  *  ... you click it and the circles turn red you can then click a circle and it fakes it to that spot then they turn yellow
@@ -52,16 +58,23 @@
   preR: 10,                  // FAKE shows this many px before the circles do
   noFakeNormalBelow: 1       // v518: tiers below this (0 = GROSS) roll no-fake crease shots as the game's own finish (no extra saves); NASTY / BAGGATWAAN keep K.base
  };
- const F = { armed: false, used: false, fake: null, offT: 0, car: null, pressT: 0 };
- function tier() { try { const l = DF && DF.level; return l === 3 ? 0 : l === 4 ? 1 : l === 5 ? 2 : -1; } catch (e) { return -1; } }
+ const F = { armed: false, used: false, fake: null, offT: 0, car: null, armT: 0, nc: 0, pressT: 0 };
+ function tier() { try { const l = DF && DF.level; if (l < 3 && !W0.__rl_no602sc && G0() && G0().box601) return 0; return l === 3 ? 0 : l === 4 ? 1 : l === 5 ? 2 : -1; } catch (e) { return -1; } }   // 1.6 B5: box = FAKE button at every level
  function tutGame(G) { return !!(G && G.practice && G.practice.fake507); }
  function okG(G) {
   return !!G && !OFF() && !G.online && !(G.meta && G.meta.online) && !(W0.RLNET && RLNET.inGame) && !G.tutorial && !G.practice && !G.brave;
  }
- function fakeMode(G) { return tutGame(G) ? T.active : okG(G) && tier() >= 0; }
+ // 1.6 B30 (Friday, v634 kill __rl_no634fake): FIELD games below GROSS (SQUID / FISH / BEGINNER) had no fakes at all - the FAKE
+ // button armed but the crease circles never went red and a circle tap was a plain shot (box got every level in B5, field never).
+ // Now a fake works on field at every level; a faked shot below GROSS is settled on GROSS's fake table (the easiest one), unfaked shots unchanged.
+ function lowF(G) { try { return !W0.__rl_no634fake && !!G && !G.box601 && DF && DF.level >= 0 && DF.level < 3; } catch (e) { return false; } }
+ function fakeMode(G) { return tutGame(G) ? T.active : okG(G) && (tier() >= 0 || lowF(G)); }
  function car() { const G = G0(); return G && G.carrier && G.ball && G.ball.state === 'held' && G.carrier.team === 'O' ? G.carrier : null; }
  function circOn() { try { return SCR() === 'live' && canShoot() && !SH.S.aim && SH.circlesOn() && SH.inTap(); } catch (e) { return false; } }
- function nearOn() {
+ function alw() { try { const G = G0(); return !!(W0.HUD609 && HUD609.always && HUD609.always()) && !!G && !tutGame(G); } catch (e) { return false; } }   // 1.6 B11
+ function circAny() { try { return circOn() || alw() && SCR() === 'live' && canShoot() && !SH.S.aim && !!car(); } catch (e) { return false; } }   // B11: circles for a fake from anywhere
+ function nearOn() { if (alw()) { const c = car(); try { return !!c && SCR() === 'live' && canShoot(); } catch (e) { return false; } } return nearOld(); }   // B11: anywhere on offense
+ function nearOld() {
   const c = car(); if (!c || SCR() !== 'live') return false;
   try { if (!canShoot()) return false; } catch (e) { return false; }
   return c.x < GX && Math.hypot(GX - c.x, CY - c.y) <= SH.CFG.tapR + (W0.__rl_no582fake ? K.preR : 0);   // v582 (fix 7): FAKE shows with the circles, not 10 px before (kill: __rl_no582fake)
@@ -71,10 +84,11 @@
  function opp(name) { return name.indexOf('TOP') === 0 ? name.replace('TOP', 'BOTTOM') : name.replace('BOTTOM', 'TOP'); }
  // ---------------- the button (drawn on the canvas, tapped through the game's own #ui hit buttons) ----------------
  const BR = 12;
- function btnPos() { return { x: W - BR - 6, y: 42 }; }   // v518 (Nov 11, Charlie 10:54 PM): a bit lower (was y 30)  // top right, just under the score bar / timeout pips, in front of the boards
+ function btnPos() { try { const q = window.HUD609 && HUD609.pos('fake'); if (q) return q; } catch (e) {} return { x: W - BR - 6, y: 42 }; }   // 1.6 B9 (v609): behind the net on the right (kill: __rl_no609hud)   // v518 (Nov 11, Charlie 10:54 PM): a bit lower (was y 30)  // top right, just under the score bar / timeout pips, in front of the boards
  function arm(src) {
   if (!btnShown() || F.armed) return false;   // v507b (Nov 11): a tap counts as soon as the button shows (it shows a moment before the circles), not only once they are up
-  F.armed = true; ST.arms++;
+  F.armed = true; F.armT = rt(); F.nc = 0; ST.arms++;
+  try { if (W0.HUD609 && HUD609.disarmBtb) HUD609.disarmBtb(); } catch (e) {}   // B11: one aim mode at a time
   try { SH.S.slowUntil = rt() + 1.6; } catch (e) {}
   try { SFX.tap && SFX.tap(); } catch (e) {}
   if (T.active && T.step === 'arm') { T.step = 'fake'; say('NOW TAP A RED CIRCLE', '#ff6a5a'); }
@@ -86,6 +100,7 @@
  }
  function drawBtn() {
   if (!btnShown()) return;
+  if (drawBig()) return;
   const p = btnPos(), live = circOn(), t = rt();
   const pulse = F.armed ? 1 : .5 + .5 * Math.sin(t * 8);
   g.save();
@@ -105,11 +120,20 @@
    rect(p.x - BR - 6 + a, p.y, 3, 1, '#ffe14d');
   }
   if (!F.armed) hit('fake507', p.x - BR - 3, p.y - BR - 3, 2 * BR + 6, 2 * BR + 6, () => arm('tap'), 'FAKE');   // v507b: tappable whenever it shows
-  BTNR.x = p.x - BR - 3; BTNR.y = p.y - BR - 3; BTNR.w = 2 * BR + 6; BTNR.h = 2 * BR + 6; BTNR.t = rt();
+  BTNR.x = p.x - BR - 3; BTNR.y = p.y - BR - 3; BTNR.w = 2 * BR + 6; BTNR.h = 2 * BR + 6; BTNR.t = rt(); BTNR.big = 0;
+ }
+ function drawBig() {   // 1.6 B11: big pill in v609's column
+  const r0 = W0.HUD609 && HUD609.rect ? HUD609.rect('fake') : null; if (!r0) return false;
+  const live = circAny(), t = rt(), pulse = .5 + .5 * Math.sin(t * 8);
+  const r = HUD609.draw('fake', { a: F.armed ? .92 : live ? .85 : .5, on: F.armed, ring: F.armed ? '#ffe14d' : 'rgba(255,255,255,' + (.45 + .35 * pulse).toFixed(2) + ')' }); if (!r) return false;
+  if (T.active && T.step === 'arm') { const a = Math.round(4 * Math.sin(t * 7)), cy = r.y + Math.round(r.h / 2); text('TAP', r.x - 11 + a, cy - 3, 1, '#ffe14d', 'center', '#000'); rect(r.x - 4 + a, cy - 1, 3, 1, '#ffe14d'); }
+  if (!F.armed) hit('fake507', r.x, r.y, r.w, r.h, () => arm('tap'), 'FAKE');
+  BTNR.x = r.x; BTNR.y = r.y; BTNR.w = r.w; BTNR.h = r.h; BTNR.t = rt(); BTNR.big = 1;
+  return true;
  }
  // red circles: while armed SHOT26's yellow ones are hidden (it skips them while an aim is live) and these are drawn instead
  function drawRed() {
-  if (!F.armed || !circOn()) return;
+  if (!F.armed || !circAny()) return;
   const t = rt();
   for (const q of SH.circles()) {
    const R = SH.CFG.circR;
@@ -147,7 +171,7 @@
   try {
    const G = G0();
    if (G && fakeMode(G) && SCR() === 'live' && car()) {
-    const wx = p.x + Math.round(camX), wy = p.y, tq = circOn() ? SH.quad(wx, wy, true) : null;
+    const wx = p.x + Math.round(camX), wy = p.y, tq = (F.armed ? circAny() : circOn()) ? SH.quad(wx, wy, true) : null;
     const swallow = () => { pt.role = 'shot26'; pt.f507 = true; return true; };
     if (F.armed) {
      if (tq) { doFake(tq, 'tap'); return swallow(); }
@@ -191,8 +215,8 @@
   if (P.k === 9) {   // tutorial
    kind = P.fake ? (P.fake.top !== top ? 'opp' : 'same') : 'none';
    p = kind === 'opp' ? 1 : 0;
-  } else if (P.k >= 0) {
-   const k = P.k, fk = P.fake;
+  } else if (P.k >= 0 || P.fake && P.k === -1 && !W0.__rl_no634fake) {   // v634: a fake below GROSS on field = GROSS's fake table
+   const k = Math.max(0, P.k), fk = P.fake;
    if (fk && fk.top !== top) { kind = 'opp'; p = K.opp[k]; }
    else if (fk && fk.high === hi) { kind = 'same'; p = K.same[k]; }
    else if (fk) { kind = 'near'; p = K.near[k]; }
@@ -254,10 +278,14 @@
   }
   if (c && c.shot20 && c.shot20.f507 && menuT - c.shot20.t0 > .45) c.shot20 = null;
   // a new crease chance resets the button
-  const zone = c && nearOn();
+  const zone = c && nearOld();
   if (c !== F.car) { F.car = c; if (c) { F.used = false; F.armed = false; } }
-  if (zone) F.offT = 0; else { F.offT += dt; if (F.offT > .5 && !(G.ball && G.ball.state === 'shot')) { F.armed = false; F.used = false; if (!G.ball || G.ball.state !== 'shot') F.fake = null; } }
-  if (F.armed && !circOn() && F.offT > .3) F.armed = false;
+  if (zone) F.offT = 0; else { F.offT += dt; if (F.offT > .5 && !alw() && !(G.ball && G.ball.state === 'shot')) { F.armed = false; F.used = false; if (!G.ball || G.ball.state !== 'shot') F.fake = null; } }
+  if (alw()) {   // B11: armed anywhere; away from the crease FAKE comes back once the fake's window is over
+   if (zone) F.offT = 0;
+   if (F.armed) { F.nc = circAny() ? 0 : F.nc + dt; if (F.nc > .3 || rt() - F.armT > 3.2) F.armed = false; }
+   if (!zone && F.used && !F.armed && (!F.fake || rt() - F.fake.t > K.win) && !(G.ball && G.ball.state === 'shot')) { F.used = false; F.fake = null; }
+  } else if (F.armed && !circOn() && F.offT > .3) F.armed = false;
   if (!fakeMode(G)) { F.armed = false; }
   padPoll();
   if (T.active) tutTick(dt);
@@ -272,7 +300,7 @@
  };
  const DP0 = W0.drawPlayers;
  W0.drawPlayers = function () {
-  if (F.armed && circOn() && !SH.S.aim) {
+  if (F.armed && circAny() && !SH.S.aim) {
    const S = SH.S;
    try { drawRed(); } catch (e) { err(e, 'red'); }
    S.aim = { f507: true, id: -507, ax: 0, ay: 0, tx: 0, ty: 0, t0: 1e12, hist: [] };   // SHOT26 draws no yellow circles while an aim is live
@@ -292,7 +320,7 @@
    g.setTransform(RR, 0, 0, RR, 0, 0); g.globalAlpha = 1;   // the HUD's base transform (v473safe shifts this exact call into the safe box)
    try { drawFakeTxt(); } catch (e) { err(e, 'ftxt'); }
    try { if (T.active) drawTut(); } catch (e) { err(e, 'tutdraw'); }
-   try { drawBtn(); } catch (e) { err(e, 'btn'); }
+   try { if (!(W0.HUD614 && HUD614.own())) drawBtn(); } catch (e) { err(e, 'btn'); }   // 1.6 B12: v614btns draws the column
   } finally { g.restore(); }
   return r;
  };
@@ -318,7 +346,7 @@
    const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return false;
    const lx = (e.clientX - r.left) / r.width * W, ly = (e.clientY - r.top) / r.height * H;
    let by = BTNR.y; try { if (typeof SA2403B !== 'undefined' && SA2403B && typeof sa2403By === 'function') by = sa2403By(by); } catch (x) {}   // same shift hit() applies
-   const s = 4;   // a little forgiveness around the drawn disc
+   const s = BTNR.big ? 1 : 4;   // a little forgiveness around the drawn disc (B11 big column: 1, the buttons are 3 apart)
    return lx >= BTNR.x - s && lx <= BTNR.x + BTNR.w + s && ly >= by - s && ly <= by + BTNR.h + s;
   } catch (x) { return false; }
  }
@@ -355,7 +383,7 @@
   const p = ps[0], b = p.buttons && p.buttons[3], down = !!(b && (typeof b === 'object' ? b.pressed || b.value > .5 : b > .5));
   if (down && !PP.prev) {
    ST.pad++;
-   if (F.armed && circOn()) {
+   if (F.armed && circAny()) {
     const ly = p.axes && p.axes[1] || 0, top = !(ly > .35);
     const q = SH.circles().find(c => c.top === top && c.high);
     doFake(q, 'pad');
@@ -482,6 +510,7 @@
  W0.render = function () { try { menuTick(); } catch (e) { err(e, 'menu'); } return RD1.apply(this, arguments); };
  W0.V507FAKE = {
   on: () => !OFF(), K: K, F: F, T: T, ST: ST, tier: tier, opp: opp, need: need, start: start, finish: finish,
+  avail: () => { const G = G0(); return !!G && fakeMode(G) && !OFF(); }, disarm: () => { F.armed = false; }, circAny: circAny,
   arm: arm, doFake: doFake, btnShown: btnShown, btnLive: btnLive, btnPos: btnPos, KEY: KEY,
   test: { fake: (name) => { if (!arm('test')) return false; const q = SH.circles().find(c => c.name === name); return doFake(q, 'test'); } }
  };

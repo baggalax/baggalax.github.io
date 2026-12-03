@@ -72,35 +72,37 @@
  const ageOf = id => { const F = FM.world(), e = F && F.pl[FM.wid(id)]; return e ? e.a : null; };
  const clsOf = a => a == null ? '' : a <= 18 ? 'FR' : a === 19 ? 'SO' : a === 20 ? 'JR' : 'SR';
 
+ // 1.6 B29c: FIELD / BOX franchise switch (like quick play); box = box teams, PRO level only
+ const modeRow = () => (window.__rl_no630fmbox || !window.BOX601 || !FM.setBox) ? '' : '<div class="row" id="fm630mode"><span class="lab">FRANCHISE</span>' + b6('FIELD', 'mode:field', FM.isBox() ? 'd' : 'y') + b6('BOX', 'mode:box', FM.isBox() ? 'y' : 'd') + '<span class="note">' + (FM.isBox() ? 'BOX LAX: COACH A BOX TEAM (PRO BOX LEAGUE). YOUR FIELD FRANCHISE STAYS SAVED.' : 'FIELD LAX: COLLEGE, PRO AND WORLD GAMES. YOUR BOX FRANCHISE STAYS SAVED.') + '</span></div>';
  // ---------- START: continue or new ----------
  function rStart() {
   const M = FM.get();
   if (!M) return rNew();
   const st = M.stage === 'season' ? (M.L ? (function () { const t = M.L.table[M.team] || { w: 0, l: 0 }; return yearLine(M) + ' - ' + t.w + '-' + t.l; })() : yearLine(M)) : M.stage === 'end' ? M.yr + ' SEASON OVER - JOB OFFERS' : M.stage === 'recruit' ? 'RECRUITING' : 'OFFSEASON';
-  return head('FRANCHISE MODE', "YOU'RE THE COACH. WIN TO GET BIGGER JOBS.") +
+  return head('FRANCHISE MODE', "YOU'RE THE COACH. WIN TO GET BIGGER JOBS.") + modeRow() +
    sentence('YOU HAVE A FRANCHISE SAVED. TAP <b>CONTINUE</b> TO PICK UP WHERE YOU LEFT OFF.') +
    '<div class="fm6cont"><img alt="" src="' + badge(M.team) + '"><div style="flex:1 1 auto"><div class="t">COACH ' + E(M.coach.n) + ' - ' + E(FM.tname(M.team)) + '</div><div class="d">' + E(LVN[M.lvl]) + ' - ' + E(st) + ' - ' + M.seasons.length + ' SEASON' + (M.seasons.length === 1 ? '' : 'S') + ' COACHED - ' + M.titles.length + ' TITLE' + (M.titles.length === 1 ? '' : 'S') + '</div><div class="d">' + starsH(FM.stars()) + ' COACH RATING - ' + E(FM.DIFFN(M.diff)) + '</div></div>' + b6('CONTINUE', 'cont', 'y fm6main') + '</div>' +
    '<div class="sp"></div><div class="row">' + b6('NEW FRANCHISE', 'newask', 'd') + '<span class="note">STARTS A NEW COACH. YOUR SAVED FRANCHISE WILL BE DELETED (WE ASK FIRST).</span></div>' + pop();
  }
  // ---------- NEW: coach name, difficulty, where to start ----------
- function fDraft() { return U.f || (U.f = { n: '', diff: 2, lvl: 'col' }); }
+ function fDraft() { return U.f || (U.f = { n: '', diff: 2, lvl: FM.isBox && FM.isBox() ? 'pro' : 'col' }); }
  function rNew() {
   const f = fDraft();
   const df = [ 0, 1, 2, 3, 4, 5 ].map(i => '<button type="button" data-a="fm460" data-v="diff:' + i + '" class="' + (f.diff === i ? 'on' : 'd') + '" style="' + (f.diff === i ? '' : 'color:' + DCOL[i]) + '" aria-label="DIFFICULTY ' + E(FM.DIFFN(i)) + '">' + E(FM.DIFFN(i)) + '</button>').join('');
   const ch = (k, t, d) => '<button type="button" data-a="fm460" data-v="lvl:' + k + '" class="fm6ch' + (f.lvl === k ? ' on' : '') + '" aria-label="START AT ' + t + '"><b>' + t + '</b><small>' + d + '</small></button>';
   return head('NEW FRANCHISE', "YOU'RE THE COACH. WIN TO GET BIGGER JOBS.", FM.get() ? b6('BACK', 'back', 'g') : '') +
-   '<div class="fm6form">' +
+   '<div class="fm6form">' + modeRow() +
    '<div class="row"><span class="lab">COACH NAME</span><input id="fm6name" maxlength="18" autocomplete="off" placeholder="TYPE YOUR NAME" value="' + E(f.n) + '" aria-label="COACH NAME"></div>' +
    '<div class="row"><span class="lab">DIFFICULTY</span>' + df + '</div>' +
    '<div class="row"><span class="lab">WHERE TO START</span><span class="note">PICK ONE. YOU CAN MOVE UP LATER BY WINNING.</span></div>' +
-   '<div class="fm6choices">' + ch('col', 'COLLEGE', 'START SMALL. WIN GAMES AND TITLES TO GET PRO JOB OFFERS.') + ch('pro', 'PRO', 'COACH A REAL PRO TEAM RIGHT AWAY. WIN TO GET A WORLD GAMES OFFER.') + ch('world', 'WORLD', 'COACH A COUNTRY IN THE WORLD GAMES RIGHT AWAY.') + '</div>' +
+   '<div class="fm6choices">' + (FM.isBox && FM.isBox() ? ch('pro', 'BOX PRO', 'COACH A BOX TEAM. WIN TO GET BIGGER BOX JOBS. (NO BOX COLLEGE OR WORLD YET.)') + '</div>' + '<div style="display:none">' : '') + ch('col', 'COLLEGE', 'START SMALL. WIN GAMES AND TITLES TO GET PRO JOB OFFERS.') + ch('pro', 'PRO', 'COACH A REAL PRO TEAM RIGHT AWAY. WIN TO GET A WORLD GAMES OFFER.') + ch('world', 'WORLD', 'COACH A COUNTRY IN THE WORLD GAMES RIGHT AWAY.') + '</div>' +
    msg() + '<div class="row">' + b6('NEXT: PICK YOUR TEAM', 'topick', 'y fm6main') + '</div>' +
-   '<div class="box fm6sub">HOW IT WORKS: <b>1</b> COACH YOUR TEAM: PLAY OR SIM EACH GAME. <b>2</b> AFTER EACH SEASON: STAY, OR TAKE A NEW JOB OFFER. <b>3</b> WIN BIG TO GET PRO OFFERS, THEN A WORLD GAMES OFFER.</div></div>';
+   '<div class="box fm6sub">HOW IT WORKS: <b>1</b> COACH YOUR TEAM: PLAY OR SIM EACH GAME. <b>2</b> AFTER EACH SEASON: STAY, OR TAKE A NEW JOB OFFER. <b>3</b> ' + (FM.isBox && FM.isBox() ? 'WIN BIG TO GET OFFERS FROM BETTER BOX TEAMS.' : 'WIN BIG TO GET PRO OFFERS, THEN A WORLD GAMES OFFER.') + '</div></div>';
  }
  // ---------- PICK A TEAM ----------
  function rPick() {
   const f = fDraft(), lv = f.lvl, ids = FM.rankBy(lv === 'col' ? FM.colIds() : lv === 'pro' ? FM.proIds() : FM.wIds());
-  const lab = lv === 'col' ? 'COLLEGE' : lv === 'pro' ? 'PRO' : 'WORLD GAMES';
+  const lab = lv === 'col' ? 'COLLEGE' : lv === 'pro' ? (FM.isBox && FM.isBox() ? 'BOX' : 'PRO') : 'WORLD GAMES';
   const tiles = ids.map(id => { const t = T(id); return '<button type="button" data-a="fm460" data-v="team:' + id + '" class="fm6tm' + (U.pick === id ? ' on' : '') + '" aria-label="' + E(t.name) + '"><img alt="" src="' + badge(id) + '"><span><b>' + E(t.name) + '</b><small>OVR ' + FM.tOvr(id) + '</small></span></button>'; }).join('');
   const go = U.pick ? b6('START: COACH ' + T(U.pick).name, 'create', 'y fm6main') : b6('TAP A TEAM FIRST', 'none', 'd fm6main', true);
   return head('PICK YOUR ' + lab + ' TEAM', 'COACH ' + (f.n || '?') + ' - ' + FM.DIFFN(f.diff), b6('BACK', 'toNew', 'g')) +
@@ -269,6 +271,7 @@
   if (k === 'menu') { U.conf = null; screen = 'menu'; return; }
   if (k === 'none') return;
   if (k === 'confno') { U.conf = null; return; }
+  if (k === 'mode' && FM.setBox) { FM.setBox(a === 'box'); U.f = null; U.pick = null; U.conf = null; U.v = FM.get() ? 'start' : 'new'; if (FM.isBox()) fDraft().lvl = 'pro'; return; }
   if (k === 'confyes') { const c = U.conf; U.conf = null; if (c && c.k === 'new') { FM.startOver(); U.f = null; U.v = 'new'; } else if (c && c.k === 'over') { FM.startOver(); U.f = null; U.v = 'new'; } return; }
   // new coach
   if (U.cur === 'new' || U.cur === 'pick') {

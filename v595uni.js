@@ -33,7 +33,12 @@
  }
  setInterval(() => { try { if (typeof screen === 'undefined') return; if (screen === 'locker17') { if (prev !== 'in') { ctx = ctxFrom(prev); prev = 'in'; RK15U.lockCtx = ctx; grpFor(); } } else { prev = snap(); } } catch (e) {} }, 120);
  // open on the group that holds the context team
+ const LOG607 = Wn.GRP607 = { skip: 0 };
  function grpFor() {
+  // 1.6 B8 v607 (Friday): the loop below renders the WHOLE locker up to 4 times (~1.2 s each at 4x CPU with a big collection).
+  // Only the UNIFORMS tab prints uniform sections (data-t), so on any other tab every render misses and the loop always ends
+  // on 'na' (+ a re-render that cannot change anything on this tab): group 'na' is now set straight away, no renders. Kill: window.__rl_no607grp
+  try { if (ctx && !Wn.__rl_no607grp && typeof PANEL_ACT.v17unig === 'function') { const P = document.getElementById('panel'), on = P && P.dataset.scr === 'locker17' && P.querySelector('[data-a="v17sec"].on'); if (on && on.getAttribute('data-v') !== 'uni') { PANEL_ACT.v17unig('na'); LOG607.skip++; return; } } } catch (e) {}
   try { if (!ctx || typeof PANEL_ACT.v17unig !== 'function') return; for (const g of ['pro', 'col', 'world', 'na']) { PANEL_ACT.v17unig(g); const h = PANEL_RENDER.locker17(); if (typeof h === 'string' && h.indexOf('data-t="' + ctx.tid + '"') >= 0) { panelDirty(); return; } } panelDirty(); } catch (e) {}
  }
  const WHERE = { r: 'CARD TEAMS + ONLINE', fit: 'ANY TEAM, ANY MODE' };

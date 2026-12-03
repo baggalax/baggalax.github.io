@@ -28,7 +28,7 @@
  // build number on the version label ("V1.5 B53"), read from sw.js's cache name so it always matches the bundle
  Wn.RL_BUILD = Wn.RL_BUILD || null;
  try { fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /retrolax-[a-z0-9-]*?-v(\d+)['"]/.exec(t); if (m) Wn.RL_BUILD = +m[1]; }).catch(() => {}); } catch (e) {}
- try { const t0 = Wn.text; if (typeof t0 === 'function' && !t0.__b598) { const t1 = function (s) { if (s === 'V1.5' && Wn.RL_BUILD && !Wn.__rl_no598build) { const a = Array.prototype.slice.call(arguments); a[0] = 'V1.5 B' + Wn.RL_BUILD; return t0.apply(this, a); } return t0.apply(this, arguments); }; t1.__b598 = 1; Wn.text = t1; } } catch (e) {}
+ try { const t0 = Wn.text; if (typeof t0 === 'function' && !t0.__b598) { const t1 = function (s) { if (s === 'V1.6' && Wn.RL_BUILD && !Wn.__rl_no598build) { const a = Array.prototype.slice.call(arguments); a[0] = 'V1.6 B' + Wn.RL_BUILD; return t0.apply(this, a); } return t0.apply(this, arguments); }; t1.__b598 = 1; Wn.text = t1; } } catch (e) {}
  // Lobby toasts (AUTO BEST, TAKE OFF, equip, sales bar, achievements ...) are drawn on the canvas, so the DOM player / crew
  // cards covered them. In a lobby they are now a DOM layer above everything, centred over the player (left stage), not
  // under a card. Elsewhere they stay on the canvas as before. Kill switch: window.__rl_no598toast
@@ -87,7 +87,7 @@
  const panelOn = () => { try { if (typeof screen !== 'undefined' && /^pack/.test(screen)) return true; const p = document.getElementById('panel'); return !!p && p.style.display !== 'none' && p.offsetWidth > 0; } catch (e) { return false; } }; // pack opening counts too
  function replay(el0) { try { const el = el0.cloneNode(true); busy = Date.now() + 3400; el.classList.remove('on'); (document.getElementById('stage') || document.body).appendChild(el); setTimeout(() => el.classList.add('on'), 30); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { try { el.remove(); } catch (e) {} }, 400); }, 2800); } catch (e) {} }
  try {
-  new MutationObserver(ms => { if (Wn.__rl_no600banpos || !panelOn()) return; for (const m of ms) for (const n of m.addedNodes) if (n && n.classList && n.classList.contains('ban17') && !n.__held600) { n.__held600 = 1; held.push(n); try { n.remove(); } catch (e) {} } })
+  new MutationObserver(ms => { if (Wn.__rl_no600banpos) return; let on = null; for (const m of ms) for (const n of m.addedNodes) if (n && n.classList && n.classList.contains('ban17') && !n.__held600) { if (on === null) on = panelOn(); if (!on) return; n.__held600 = 1; held.push(n); try { n.remove(); } catch (e) {} } })   // 1.6 B8 perf: panelOn (forces layout) only when a banner arrives
    .observe(document.body, { childList: true, subtree: true });
  } catch (e) {}
  setInterval(() => { try { if (held.length && !panelOn() && Date.now() > busy) { const el = held.shift(); replay(el); } } catch (e) {} }, 700);

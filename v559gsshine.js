@@ -96,7 +96,9 @@
    const f = RL12.FR[name], rows = f && f[3];
    if (rows && rows.length) {
     const w = rows[0].length, pts = [];
-    for (let r = 0; r < rows.length; r++) { const row = rows[r]; for (let q = 0; q < row.length; q++) { const ch = row[q]; if (isStk(ch)) pts.push(flip ? w - 1 - q : q, r, ch === 'X' ? 0 : ch === 'M' ? 1 : 2); } }
+    const gk605 = !W.__rl_no605shine && /goalie|^g_/.test(String(name).split('~')[0]), tp605 = W.SPR605 && SPR605.isTape; // 1.6 B8: goalies keep their own head (v590 never replaces it) - the shine runs over the whole visible stick: head + tape + shaft
+    const stk605 = ch => isStk(ch) || (gk605 && (ch === 'M' || ch === 'm' || ch === 'n' || (tp605 && tp605(ch))));
+    for (let r = 0; r < rows.length; r++) { const row = rows[r]; for (let q = 0; q < row.length; q++) { const ch = row[q]; if (stk605(ch)) pts.push(flip ? w - 1 - q : q, r, ch === 'X' || (tp605 && tp605(ch)) ? 0 : ch === 'M' ? 1 : 2); } }
     G = geo(pts);
    }
   } catch (e) { fail('frame', e); }

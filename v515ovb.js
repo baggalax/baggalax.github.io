@@ -25,17 +25,17 @@
  const off = () => !!WIN.__rl_no515ovb;
  const err = (e, w) => { V.err = (w || '') + ': ' + String(e && e.message || e).slice(0, 160); try { console.warn('[v515ovb]', w, e); } catch (_) {} };
  const scr = () => { try { return screen; } catch (e) { return ''; } };
- let gMID = 260, gRLR = 334, gRLL = 186;
- try { gMID = MIDX; gRLR = RL_R; gRLL = RL_L; } catch (e) {}
+ // 1.6: read the field lines live (the Box Lax rink changes them during a box game; every other mode = 260/334/186 as before)
+ const LV = (n, d) => { try { return n === 'M' ? MIDX : n === 'R' ? RL_R : RL_L; } catch (e) { return d; } };
 
  function chkU(G, S) {
   if (G.possCount !== S.pc) { S.pc = G.possCount; S.estU = false; }
   const b = G.ball, c = G.carrier;
-  if (!S.estU && scr() === 'live' && b && b.state === 'held' && c && c.team === 'O' && b.x > gRLR + 2) { S.estU = true; V.est.u++; }
+  if (!S.estU && scr() === 'live' && b && b.state === 'held' && c && c.team === 'O' && b.x > LV('R', 334) + 2) { S.estU = true; V.est.u++; }
  }
  function chkC(G, S) {
   const b = G.ball, c = G.dcar;
-  if (!S.estC && scr() === 'defense' && b && b.state === 'held' && c && b.x < gRLL - 2) { S.estC = true; V.est.c++; }
+  if (!S.estC && scr() === 'defense' && b && b.state === 'held' && c && b.x < LV('L', 186) - 2) { S.estC = true; V.est.c++; }
  }
  function inst(G) {
   if (!G || typeof G !== 'object' || G.__ovb515) return G && G.__ovb515;
@@ -73,7 +73,7 @@
   const r = oLive.apply(this, arguments);
   if (pre) try {
    const b = G.ball, c = G.carrier;
-   if (game === G && scr() === 'live' && !G.over && G.ruleCall === rc0 && b && b.state === 'held' && c && c.team === 'O' && Math.min(c.x, b.x) < gMID - 1) {
+   if (game === G && scr() === 'live' && !G.over && G.ruleCall === rc0 && b && b.state === 'held' && c && c.team === 'O' && Math.min(c.x, b.x) < LV('M', 260) - 1) {
     G.userCause = true; V.calls.upass++; V.lastPass = { from: Math.round(b.fromX || 0), caught: Math.round(c.x), t: +(+G.t || 0).toFixed(1) };
     WIN.ruleCall('OVER AND BACK', 'BACK OVER MIDFIELD - TURNOVER', 'uturn');
    }

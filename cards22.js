@@ -474,6 +474,19 @@ const V22 = (() => {
   }
   return u;
  }
+ // 1.6 B8 perf: the locker grid gets a short blob: URL for the same art (the 1 KB data: URL per card made the 2,500-card
+ // locker HTML ~4 MB, parsed again by every wrapper layer). Exported V22.artUrl is unchanged. Kill: __rl_no606blob
+ const blobOf = new Map, TINY606 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBAAA=';
+ function artSrc(pid, tid) {
+  // New card design on (v604card.js lays its own face over every grid card and hides this img): skip drawing + encoding
+  // 2,500 old-design sprites at open; v604 draws the faces it needs, visible cards first. Kill: __rl_no606lazy
+  if (window.K604 && window.PERF606 && !window.__rl_no606lazy && !window.__rl_no604card && !window.__rl_v124gb) return TINY606;
+  const u = artUrl(pid, tid);
+  if (window.__rl_no606blob || !window.PERF606 || !PERF606.blob) return u;
+  let b = blobOf.get(u);
+  if (!b) { b = PERF606.blob(u); blobOf.set(u, b); }
+  return b;
+ }
  function legIcon(it, sil) {
   return on() && it && it.leg20 && PP(it.leg20) ? artCanvas(it.leg20, null, sil) : null;
  }
@@ -484,9 +497,23 @@ const V22 = (() => {
   const p = PP(pid), c = S.cards[pid] || {};
   return p && realTeam(p.team) ? p.team : c.t || p && p.team;
  };
+ function open22(pid, p, r) {   // the card's outer tag without its closing '>' (shared with the v607 locker shells)
+  return '<div class="c17 r' + r + (gh16(pid) ? ' gh16' : '') + (pop === pid ? ' sel' : '') + '" data-a="v22card" data-v="' + esc(pid) + '" data-pid="' + esc(pid) + '" aria-label="' + esc(p.n + ' - ' + RARN[r] + ' ' + p.ovr) + '"';
+ }
  function cardHtml22(pid) {
   const p = PP(pid), c = S.cards[pid] || {}, r = rarOf(pid), tid = teamOfCard(pid), t = T(tid);
-  return '<div class="c17 r' + r + (gh16(pid) ? ' gh16' : '') + (pop === pid ? ' sel' : '') + '" data-a="v22card" data-v="' + esc(pid) + '" data-pid="' + esc(pid) + '" aria-label="' + esc(p.n + ' - ' + RARN[r] + ' ' + p.ovr) + '">' + '<div class="art' + (gh16(pid) && window.GHO16 && GHO16.on() ? ' gfa16"><img alt="" src="' + artUrl(pid, tid) + '"><i class="gfl16"></i>' : '"><img alt="" src="' + artUrl(pid, tid) + '">') + '</div><div class="nm">' + esc(p.n.toUpperCase()) + '</div><div class="rr">' + RARN[r] + ' - ' + p.ovr + '</div><div class="role17">' + esc(p.pos + ' - ' + (t.abbr || t.name || '')) + '</div>' + (traded34(c) ? '<div class="tr34">TRADED</div>' : '') + '</div>';
+  return open22(pid, p, r) + '>' + '<div class="art' + (gh16(pid) && window.GHO16 && GHO16.on() ? ' gfa16"><img alt="" src="' + artSrc(pid, tid) + '"><i class="gfl16"></i>' : '"><img alt="" src="' + artSrc(pid, tid) + '">') + '</div><div class="nm">' + esc(p.n.toUpperCase()) + '</div><div class="rr">' + RARN[r] + ' - ' + p.ovr + '</div><div class="role17">' + esc(p.pos + ' - ' + (t.abbr || t.name || '')) + '</div>' + (traded34(c) ? '<div class="tr34">TRADED</div>' : '') + '</div>';
+ }
+ // 1.6 B8 v607 (Friday) LOCKER VIRTUAL GRID: with 2,500+ cards the locker HTML (~1 MB, ~20,000 nodes) was parsed by 8 wrapper
+ // layers and every card got laid out and post-processed at open (8-25 s at 4x CPU). Now the first 18 cards of each rarity row
+ // are real and the rest are SHELLS: the card's own outer tag (same classes, data-*, aria-label, tap target) + data-sh607,
+ // empty inside. Sorting / sections / counts work on the same tags. v607perf.js fills a shell with the real card
+ // (cardHtml22, the exact same HTML) when it scrolls near the screen. Only in the locker, only with the new card design.
+ // Kill: window.__rl_no607virt
+ const on607 = () => !window.__rl_no607virt && !window.__rl_v124gb && !!window.K604 && !window.__rl_no604card && !!window.PERF607 && typeof screen !== 'undefined' && screen === 'locker17';
+ function tile607(pid, i) {
+  if (i < 18 || !on607()) return cardHtml22(pid);
+  return open22(pid, PP(pid), rarOf(pid)) + ' data-sh607="1"></div>';
  }
  function traded34(c) {
   return !window.__rl_v124gb && !window.__rl_no34trd && !!c && /^TRADE/.test(String(c.w || ''));
@@ -503,7 +530,7 @@ const V22 = (() => {
   let h = (window.V28 && V28.playersHint ? V28.playersHint() : '') + (own332 ? row('LEGACY', '#f5dd8f', legHave + cw('L').un + ' OWNED', legCards + cw('L').cards + (cw('L').crew34 || '') || '<div class="note">NONE YET - LEGACY CARDS LAND HERE WHEN YOU GET ONE</div>') : row('LEGACY', '#f5dd8f', legHave + cw('L').un + ' / ' + (legTot + cw('L').tot), legCards + cw('L').cards + (cw('L').crew34 || '')));
   for (const r of [ 2, 1, 0 ]) {
    const l = mine.filter(id => rarOf(id) === r), c = cw(r);
-   h += row(RARN[r], RCOLS[r], l.length + c.un + ' OWNED', (l.length ? l.map(cardHtml22).join('') : '<div class="note' + (c.cards || c.crew34 ? ' n2311' : '') + '">' + (flipOn() ? 'NONE YET - WIN A TITLE AND FLIP CARDS: YOUR ' + RARN[r] + ' PLAYER CARDS LAND HERE' : 'NONE YET - WIN A TITLE (SEASON OR WORLD GAMES) AND EVERY ' + RARN[r] + ' PLAYER ON THAT ROSTER LANDS HERE') + '</div>') + c.cards + (c.crew34 || ''));
+   h += row(RARN[r], RCOLS[r], l.length + c.un + ' OWNED', (l.length ? l.map(tile607).join('') : '<div class="note' + (c.cards || c.crew34 ? ' n2311' : '') + '">' + (flipOn() ? 'NONE YET - WIN A TITLE AND FLIP CARDS: YOUR ' + RARN[r] + ' PLAYER CARDS LAND HERE' : 'NONE YET - WIN A TITLE (SEASON OR WORLD GAMES) AND EVERY ' + RARN[r] + ' PLAYER ON THAT ROSTER LANDS HERE') + '</div>') + c.cards + (c.crew34 || ''));
   }
   return h;
  }

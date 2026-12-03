@@ -16,7 +16,7 @@
   legOn: legOn,
   LOG: LOG
  };
- const SL = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape' ];
+ const SL = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves' ]; // 1.6 B9: + pads, gloves // 1.6 B8: throat guard slot
  const BY = () => window.V17 && V17.BY || {};
  function cleanG(e) {
   if (!e || typeof e !== 'object') return null;

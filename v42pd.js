@@ -26,7 +26,9 @@
   };
   window.pmGhosts.mu42 = 1;
  }
- const H7 = () => !window.__rl_no427pm && window.PM427 || null; // V42.7 hooks (v427pm.js): subs on the field in PLAY + PREVIEW
+ const H7 = () => !window.__rl_no427pm && window.PM427 || null;
+ const H78 = () => !window.__rl_no78pick && window.PK78 || null; // B78 (v600play78.js): PICK button + pick mode in stages. Kill: window.__rl_no78pick
+ const X78 = () => ({ D: D, shownPos: shownPos, pieceAt: pieceAt, finishRec: finishRec, lg: lg, LOG: LOG, catOf: catOf, CLRP: CLRP, NOBALL: NOBALL, SHAPE: SHAPE, usedStages: usedStages, startsOf: startsOf, stageDur: stageDur }); // V42.7 hooks (v427pm.js): subs on the field in PLAY + PREVIEW
 const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run : 22) * 1.05, PASS_SPD = 170, SAMPLE = .1, MAX_STAGE_T = 20, MAX_PLAY_T = 30, MAX_STAGES = 6, REJOIN = 1.3;
  const STAGE_COL = [ '#ffffff', '#8fe3f0', '#ff9a4a', '#c08cff', '#7dff7a', '#ff8ad8' ];
  const LOG = {
@@ -69,6 +71,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
    d.car0 = s.car0 != null ? s.car0 : pl.car;
    d.play = s.play ? JSON.parse(JSON.stringify(s.play)) : null;
    d.stage = Math.max(1, d.stages.length);
+   try { if (Array.isArray(s.pk78)) d.pk78 = JSON.parse(JSON.stringify(s.pk78)); } catch (e) {}
    d.phase = d.play ? 'done' : d.car0 != null ? 'ball' : 'stage';
    d.msg = 'EDITING ' + (pl.name || 'PLAY');
    d.flash = 1.4;
@@ -660,6 +663,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
    car0: d.car0,
    play: P ? JSON.parse(JSON.stringify(P)) : null
   };
+  try { if (H78() && d.pk78 && d.pk78.length) pl.pd42.pk78 = JSON.parse(JSON.stringify(d.pk78)); } catch (e) {}
   return pl;
  }
  function pvAt(d, t) {
@@ -776,6 +780,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
    return;
   }
   if (d.phase === 'stage') {
+   try { if (H78() && H78().undo(d, X78())) return; } catch (e) {}
    if (d.rec) {
     d.rec = null;
     d.msg = 'CANCELLED';
@@ -885,6 +890,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
    return;
   }
   if (d.phase === 'stage') {
+   try { if (H78() && H78().down(d, pt, w, X78())) return; } catch (e) {}
    const pos = shownPos(d), i = pieceAt(w, pos);
    if (i >= 0 && i !== d.sel) {
     pt.pd = {
@@ -988,6 +994,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
   pt.pd = null;
   if (d.joy && d.joy.id === pt.id) d.joy = null;
   if (!P || cancel) return;
+  if (P.k === 'pk78') { try { H78() && H78().up(d, pt, P, X78()); } catch (e) {} return; }
   if (P.k === 'drag') {
    if (P.at) {
     PM.play.start[P.i] = P.at.slice();
@@ -1170,6 +1177,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
    if (car === i && !ball) ballOn(q);
   }
   if (ball) ballAt(ball[0], ball[1]);
+  try { H78() && H78().draw(d, pos, X78()); } catch (e) {}
   if (d.phase === 'play' && d.live && !d.pv && d.live.car >= 0 && !d.live.fly) for (let i = 0; i < pos.length; i++) if (i !== d.live.car) {
    const q = pos[i];
    ringPx(q[0], q[1] - 6, 11, 1, 'rgba(125,255,122,.5)');
@@ -1279,6 +1287,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
  }
  function hintOf(d) {
   if (d.pv) return 'WATCHING YOUR PLAY...';
+  try { const h = H78() && H78().hint(d, X78()); if (h) return h; } catch (e) {}
   if (SHP() && d.mode !== 'sets') return catOf() === 'CLEAR' ? 'DRAG YOUR GUYS INTO YOUR CLEAR SHAPE, THEN SAVE. IN GAMES THEY FLOW INTO IT WHEN YOU CLEAR' : catOf() === 'RIDES' ? 'DRAG YOUR RIDERS INTO A SHAPE. MAN = EACH TAKES THE CLOSEST GUY, ZONE = HOLD YOUR AREA. SAVE' : 'DRAG YOUR D INTO A SHAPE. PICK MAN OR ZONE' + (d.dk === 'zone' ? '' : ' + THE SLIDE') + ', THEN SAVE';
   if (d.mode === 'sets') return 'DRAG YOUR 6 GUYS INTO A SHAPE, THEN SAVE SET. IT BECOMES AN OFFENSE SET';
   if (CLRP() && (d.phase === 'set' || d.phase === 'stage' && !d.rec && d.sel == null)) return 'CLEAR: DRAG GUYS TO SPOTS, HOLD A GUY + MOVE HIM = HIS RUN, ADD BALL = WHO HAS IT. SAVE ANY TIME';
@@ -1333,6 +1342,7 @@ const IDLE_END = 1.5, HOLD = .35, SPD = (typeof PACE !== 'undefined' ? PACE.run 
   } else if (d.phase === 'stage') {
    const has = Object.keys(d.stages[d.stage - 1]).length > 0 || !!d.rec;
    if (d.stage < MAX_STAGES) mk('GO TO STAGE ' + (d.stage + 1), () => goStage(d, d.stage + 1), has ? '#8fe3f0' : '#56606a');
+   try { H78() && H78().btns(d, mk, X78()); } catch (e) {}
    if (nb) mk('DONE', () => noBallDone(d), '#ffe14d'); else mk('ADD BALL', () => addBall(d), '#ffe14d');
    if (CLRP()) mk('SAVE', () => save(d), '#8fe3f0');
   } else if (d.phase === 'ball') { mk('START PLAY', () => startPlay(d), d.car0 != null ? '#7dff7a' : '#56606a'); if (CLRP()) mk('SAVE', () => save(d), '#8fe3f0'); } else {

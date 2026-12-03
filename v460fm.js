@@ -8,7 +8,8 @@
 (function () {
  const OFF = () => !!window.__rl_no460fm || !!window.__rl_v124gb;
  if (OFF()) return;
- const KEY = 'fm460', WKEY = 'fm460fr', PFX = 'FM6-', GPX = 'FM6G-';
+ let KEY = 'fm460', WKEY = 'fm460fr'; const PFX = 'FM6-', GPX = 'FM6G-';
+ let BX = false;   // 1.6 B29c: BOX franchise (own saves rl_fm460bx / rl_fm460bxfr; box teams only, PRO level only - no box world / college yet)
  const SK = () => (typeof SKILLS !== 'undefined' ? SKILLS : [ 'spd', 'pow', 'acc', 'fin', 'stk', 'str', 'def', 'gb', 'fo', 'sav' ]);
  const POSL = [ 'A', 'M', 'FO', 'LSM', 'D', 'G' ];
  const P = id => (typeof PP === 'function' ? PP(id) : PLAYERS[id]);
@@ -103,9 +104,10 @@
  // ---------- teams ----------
  const tobj = id => T(id);
  const tname = id => { const t = T(id); return t ? t.name : String(id); };
- const proIds = () => TEAMS.map(t => t.id);
- const colIds = () => (window.COL25 && COL25.TEAMS || []).map(t => t.id);
- const wIds = () => (typeof wtList2318 === 'function' ? wtList2318() : WTEAMS).map(t => t.id);
+ const boxIds = () => { try { BOX601.build(); return BOX601.TEAMS.map(t => t.id); } catch (e) { return []; } };
+ const proIds = () => BX ? boxIds() : TEAMS.map(t => t.id);
+ const colIds = () => BX ? [] : (window.COL25 && COL25.TEAMS || []).map(t => t.id);
+ const wIds = () => BX ? [] : (typeof wtList2318 === 'function' ? wtList2318() : WTEAMS).map(t => t.id);
  const lvlOf = id => colIds().includes(id) ? 'col' : wIds().includes(id) ? 'world' : 'pro';
  function rosterOf(id) {
   const F = world(), lv = lvlOf(id);
@@ -286,7 +288,7 @@
    newLeague('col', { nm: M.yr + ' COLLEGE SEASON', teams: ids, rounds: rounds(ids, 12, t), poN: 8, poNames: [ 'QUARTERFINAL', 'SEMIFINAL', 'NATIONAL CHAMPIONSHIP' ] });
   } else if (lv === 'pro') {
    const ids = proIds();
-   newLeague('pro', { nm: M.yr + ' PRO SEASON', teams: ids, rounds: rounds(ids, 10, t), poN: 8, poNames: [ 'QUARTERFINAL', 'SEMIFINAL', 'CHAMPIONSHIP' ] });
+   newLeague('pro', { nm: M.yr + (BX ? ' BOX SEASON' : ' PRO SEASON'), teams: ids, rounds: rounds(ids, 10, t), poN: 8, poNames: [ 'QUARTERFINAL', 'SEMIFINAL', 'CHAMPIONSHIP' ] });
   } else {
    const all = rankBy(wIds()), field = [ t ].concat(all.filter(x => x !== t).slice(0, 7)), srt = rankBy(field);
    const gA = [ srt[0], srt[3], srt[4], srt[7] ], gB = [ srt[1], srt[2], srt[5], srt[6] ];
@@ -611,6 +613,7 @@
   regGame(L.team, nx.opp);
   try { localStorage.removeItem('rl_lu_FM6O'); if (M.luTeam !== L.team) { localStorage.removeItem('rl_lu_FM6U'); M.luTeam = L.team; } } catch (e) {}
   const meta = { label: LVN[L.lvl] + ' - ' + nx.label, night: R() < .3, fm460: { id: M.id, opp: nx.opp, label: nx.label } };
+  if (BX) { meta.box601 = 1; try { BOX601.reg(true); } catch (e) {} }   // 1.6 B29c: a box franchise game is a box game
   newGame('FM6U', 'FM6O', 'career', nx.home, meta);
   const G = game; if (!G) return false;
   G.fm460 = { id: M.id, opp: nx.opp, real: L.team };
@@ -625,6 +628,19 @@
   return record(G.score[0], G.score[1], true);
  }
 
+ // ---------- 1.6 B29c: FIELD / BOX franchise (each its own save; switching keeps both) ----------
+ function setBox(b) {
+  b = !!b && !Wn630off();
+  if (b === BX) return BX;
+  try { save(); } catch (e) {}
+  unregAll(); M = null; W = null; for (const k in PW) delete PW[k];
+  BX = b; KEY = BX ? 'fm460bx' : 'fm460'; WKEY = BX ? 'fm460bxfr' : 'fm460fr';
+  LVN.pro = BX ? 'BOX' : 'PRO';
+  try { localStorage.setItem('rl_fm630mode', BX ? 'box' : 'field'); } catch (e) {}
+  try { load(); } catch (e) { console.error(e); }
+  return BX;
+ }
+ function Wn630off() { return !!window.__rl_no630fmbox || !window.BOX601; }
  // ---------- START OVER ----------
  function startOver() { clear(); return true; }
 
@@ -636,7 +652,8 @@
   myGame: () => myGame(), simMine: simMine, simSeason: simSeason, stand: (ids) => stand(M.L, ids), finText: finText, isFinal: isFinal,
   seasonOver: seasonOver, choose: choose, recruitPool: recruitPool, recruitToggle: recruitToggle, recruitCut: recruitCut, recruitInfo: recruitInfo, recruitDone: recruitDone,
   resignSet: resignSet, resignNext: resignNext, draftState: draftState, draftPick: draftPick, teamDone: teamDone,
-  play: play, gameOver: gameOver, unregGame: unregGame, curJob: curJob
+  play: play, gameOver: gameOver, unregGame: unregGame, curJob: curJob,
+  setBox: setBox, isBox: () => BX
  };
- try { load(); } catch (e) { console.error(e); }
+ try { let m = null; try { m = localStorage.getItem('rl_fm630mode'); } catch (e) {} if (m === 'box' && !Wn630off()) setBox(true); else load(); } catch (e) { console.error(e); }
 })();

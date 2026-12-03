@@ -38,7 +38,7 @@
   if (!V17.BY[ID]) { const it = { id: ID, n: 'TOP 10 LOCKER BADGE', sec: 'chest', slot: 'chest', rar: 2, art: 'b35', b35: 't10', col: '#3dff8a', d: 'A SHINY GREEN LOCKER ON HIS BACK ARM - ONLY VISIBLE ON ARM SIDE VIEW. WON BY A TOP 10 LOCKER, YOURS FOREVER. ANY PLAYER ON YOUR CARD TEAM CAN WEAR ONE. STYLE ONLY.' }; V17.I.push(it); V17.BY[ID] = it; }
   return true;
  }
- function inv() { try { if (!Wn.V17 || !V17.ST) return; const ST = V17.ST(); if (!ST || !ST.inv) return; const want = !off() && owned() ? 99 : 0; if ((ST.inv[ID] | 0) !== want) { if (want) { ST.inv[ID] = want; if (ST.seen) ST.seen[ID] = true; } else delete ST.inv[ID]; try { V17.save(); } catch (e) {} } } catch (e) {} }
+ function inv() { try { if (!Wn.V17 || !V17.ST) return; const ST = V17.ST(); if (!ST || !ST.inv) return; const want = !off() && owned() ? (Wn.T10B601 && !Wn.__rl_no601t10b ? Math.max(1, T10B601.total()) : 99) : 0; /* 1.6 B4: one per card-team player (v601t10b) */ if ((ST.inv[ID] | 0) !== want) { if (want) { ST.inv[ID] = want; if (ST.seen) ST.seen[ID] = true; } else delete ST.inv[ID]; try { V17.save(); } catch (e) {} } } catch (e) {} }
  // ---- the b35 path (items17 asks V35.b35 for any item with a b35 flag) ----
  function wrapB() {
   const B = Wn.V35 && V35.b35; if (!B || B.__t10) return !!B;

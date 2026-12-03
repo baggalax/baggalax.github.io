@@ -62,7 +62,17 @@
   } catch (e) { S.env = { l: 0, r: 0 }; }
   return S.env;
  }
- function dims() {   // the same viewport read as game.js resize()
+ // 1.6 B8 v607 (Friday): dims() ran every frame and the viewport read forced a full page layout each time (the 2,500-card
+ // locker: ~120 ms per second at 4x CPU). The answer only changes with the viewport, so it is kept until a resize /
+ // orientationchange / visualViewport resize event (and re-read at least once a second anyway). Kill: window.__rl_no607dims
+ var DC607 = null, DT607 = 0;
+ var dropDC = function () { DC607 = null; };
+ try { WIN.addEventListener('resize', dropDC); WIN.addEventListener('orientationchange', dropDC); if (WIN.visualViewport) WIN.visualViewport.addEventListener('resize', dropDC); } catch (e) {}
+ function dims() {
+  if (!WIN.__rl_no607dims && DC607 && Date.now() - DT607 < 1000) return DC607.slice();
+  var d = dims0(); DC607 = d; DT607 = Date.now(); return d.slice();
+ }
+ function dims0() {   // the same viewport read as game.js resize()
   var vv = WIN.visualViewport, q = typeof vp2318 === 'function' ? vp2318() : null;
   var iw = q ? q[0] : Math.round(vv ? Math.min(WIN.innerWidth, vv.width * vv.scale) : WIN.innerWidth);
   var ih = q ? q[1] : Math.round(vv ? Math.min(WIN.innerHeight, vv.height * vv.scale) : WIN.innerHeight);

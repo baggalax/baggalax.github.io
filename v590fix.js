@@ -314,7 +314,7 @@
   };
  }
  // ---------- 10: Turkey Trotters base team: the kit always carries its turkey look (tail fan + gobble) on the first render ----------
- const tkFix = (tid, k) => { try { if (tid !== 'TKT' || !k || k.g27 || !Wn.UNI21X) return k; const x = UNI21X.kitOf('TKT', k.k21 != null ? k.k21 : UNI21.savedK('TKT')); return x && x.g27 ? Object.assign({}, x, k.k21 != null ? { k21: k.k21 } : {}) : k; } catch (e) { return k; } };
+ const tkFix = (tid, k) => { try { if (tid !== 'TKT' || !k || k.g27 || (k.fit45 && !Wn.__rl_no622tkfit) || !Wn.UNI21X) return k; /* 1.6 B22: a worn WHALE / CROWN / SWEATER (fit45) stays on (kill __rl_no622tkfit) */ const x = UNI21X.kitOf('TKT', k.k21 != null ? k.k21 : UNI21.savedK('TKT')); return x && x.g27 ? Object.assign({}, x, k.k21 != null ? { k21: k.k21 } : {}) : k; } catch (e) { return k; } };
  if (Wn.UNI21) {
   const hk = UNI21.heroKit; UNI21.heroKit = function (side, tid) { const k = hk.apply(this, arguments); return offF(10) ? k : tkFix(tid, k); };
   const gk = UNI21.gameKits; UNI21.gameKits = function (user, opp) { const r = gk.apply(this, arguments); try { if (!offF(10) && Array.isArray(r)) { r[0] = tkFix(user, r[0]); r[1] = tkFix(opp, r[1]); } } catch (e) {} return r; };

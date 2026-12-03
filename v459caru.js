@@ -217,7 +217,7 @@
   return L.po.rounds.map(R0 => '<tr><th colspan="3" class="n">' + E(R0.nm) + '</th></tr>' + R0.games.map(g => { const m = g.a === C.team || g.b === C.team; return '<tr class="' + (m ? 'sel' : '') + '"><td class="n">' + E(CA.tname(g.a)) + '</td><td>' + (g.s ? g.s[0] + '-' + g.s[1] : 'VS') + '</td><td class="n">' + E(CA.tname(g.b)) + '</td></tr>'; }).join('')).join('');
  }
  const DONE_FN = { hs: 'hsDone', col: 'colDone', pro: 'proDone', world: 'worldDone', ult: 'ultDone' };
- const LEVEL_SUB = { hs: 'HIGH SCHOOL', col: 'COLLEGE', pro: 'PRO', world: 'WORLD GAMES', ult: 'FINAL BRACKET' };
+ const LEVEL_SUB = { hs: 'HIGH SCHOOL', col: 'COLLEGE', pro: 'PRO', world: 'WORLD GAMES', ult: 'FINAL BRACKET', box: 'BOX (WINTER)' };
  function rHub() {
   const C = CA.get(), L = C.L, nx = CA.myGame();
   const sub = LEVEL_SUB[C.lvl] + ' - ' + L.nm + ' - ' + L.yr + ' - ' + CA.DIFFN(C.diff);
@@ -435,7 +435,7 @@
   if (k === 'sim') { CA.simMine(); return; }
   if (k === 'simall') { CA.simSeason(); return; }
   if (k === 'rest') { CA.simRest(); return; }
-  if (k === 'done') { const fn = { hs: 'hsDone', col: 'colDone', pro: 'proDone', world: 'worldDone', ult: 'ultDone' }[C.stage]; if (fn) CA[fn](); U.cty = false; if (CA.flipPending()) goFlip(); return; }
+  if (k === 'done') { const fn = { hs: 'hsDone', col: 'colDone', pro: 'proDone', world: 'worldDone', ult: 'ultDone', box: 'boxDone' }[C.stage]; if (fn && CA[fn]) CA[fn](); U.cty = false; if (CA.flipPending()) goFlip(); return; }
   if (k === 'flip') { if (CA.flipPending()) goFlip(); return; }
   if (k === 'hsren') { U.v = 'hsren'; return; }
   if (k === 'hsback') { U.v = null; return; }

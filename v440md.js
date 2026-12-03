@@ -52,7 +52,7 @@
   };
  }
  function want(G, s) {
-  return 9 - (G.pen && G.pen.side === s && !G.penPending ? 1 : 0);
+  return (G.box601 ? 5 : 9) - (G.pen && G.pen.side === s && !G.penPending ? 1 : 0); // 1.6: Box Lax = 5 skaters a side
  }
  const idOf = x => x && x.pl ? String(x.pl.id) : null;
  function outIds(G) {
@@ -123,7 +123,7 @@
   }
   const pl = PP(id), bx = BOX(s), idx = freeIdx(G, t);
   let p = null, where = '';
-  if (idx != null && c.near.length < 6) {
+  if (idx != null && c.near.length < (G.box601 ? 5 : 6)) {
    if (attacking) {
     p = mkPlayer(t, idx, live ? Math.max(bx[0], MIDX + 6) : Math.min(bx[0], MIDX - 6), bx[1]);
     p.pl = pl;

@@ -29,7 +29,7 @@
  const ST = () => { try { return V17.ST(); } catch (e) { return null; } };
  const BY = id => { try { return V17.BY[id]; } catch (e) { return null; } };
  const P = pid => { try { return PP(pid); } catch (e) { return null; } };
- const GEAR = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape' ];
+ const GEAR = [ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves' ]; // 1.6 B9: + pads, gloves (BADGE/PADS box) // 1.6 B8: throat guard slot
  const ALL = GEAR.concat([ 'celly' ]);
  const bound = id => { const it = BY(id); return !!(it && (it.b35 || it.tew25)); };   // card-bound honours stay
  const toast = (s, c) => { try { V17.toast(s, c || '#7dff7a'); } catch (e) {} };

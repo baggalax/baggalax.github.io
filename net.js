@@ -1930,6 +1930,27 @@
   N.lcWhy = screen === 'live' ? 'ok' : 'scr:' + screen;
   return screen === 'live';
  }
+ // 1.6 B29c: after setupPossession (ball at rx, ry), every player goes back to the spot he had before the turnover (matched by
+ // player id; the set spots stay his targets), and the player nearest the ball has it where it was won.
+ function keep630(prev, rx, ry) {
+  const G = game; if (!G || !G.players) return false;
+  let n = 0;
+  for (const q of G.players) {
+   if (q.far || !q.pl || (q.team !== 'O' && q.team !== 'D')) continue;
+   const o = prev.find(e => e.id === q.pl.id); if (!o) continue;
+   q.x = clamp(o.x, 4, FL - 4); q.y = clamp(o.y, FT + 4, FB - 4); q.anim = o.anim; n++;
+  }
+  if (n < 4) return false;
+  let c = null, best = 1e9;
+  for (const q of G.players) if (q.team === 'O' && !q.far) { const d = Math.hypot(q.x - rx, q.y - ry); if (d < best) { best = d; c = q; } }
+  if (!c) return false;
+  c.x = rx; c.y = ry;
+  G.carrier = c;
+  G.ball = { x: c.x + BX, y: c.y + BY, state: 'held', vx: 0, vy: 0 };
+  N.keep630n = (N.keep630n || 0) + 1;
+  return true;
+ }
+ N.keep630 = keep630;
  function becomeAuthority(x, y, why, lc) {
   N.rin = null;
   N.pred = null;
@@ -1950,11 +1971,33 @@
    N.snapT = 0;
    return;
   }
+  // 1.6 B29c (Charlie: online, after PICKED OFF! etc. the game restarted with the ball on the other side instead of
+  // carrying on): a LIVE turnover (pick, ground ball, block, strip) now continues where it happened, like offline:
+  //  - won in my defensive half: the same live clear as a lc handoff (everyone where they stood, I clear it);
+  //  - won in my offensive half: the ball stays where it was won and everyone keeps his spot (was: everyone reset to set
+  //    spots). Dead balls (out of bounds, shot clock, flags...) restart as before. Kill: window.__rl_no630onl
+  const btx630 = String(game.banner && game.banner.txt || ''), live630 = !window.__rl_no630onl && !game.tutorial && !game.penPending && /PICKED OFF|GROUND BALL|BLOCKED|STRIP|CHECKED|CAUSED/.test(btx630);
+  if (live630 && x > MIDX + 4) {
+   let ok630 = false;
+   try { ok630 = lc2318(x, y, why, false); } catch (e) { console.error(e); N.applying = false; }
+   N.lc630 = (N.lc630 || 0) + (ok630 ? 1 : 0);
+   if (ok630) {
+    N.auth = true;
+    N.view = null;
+    game.checkT = -1;
+    game.ruleGrace = Math.max(game.ruleGrace || 0, 1);
+    SFX.whistle();
+    N.snapT = 0;
+    return;
+   }
+  }
+  const prev630 = live630 && x <= MIDX + 4 ? (game.players || []).filter(p => !p.far && p.pl && (p.team === 'O' || p.team === 'D')).map(p => ({ id: p.pl.id, team: p.team, x: p.x, y: p.y, anim: p.anim || 0 })) : null;
   N.auth = true;
   N.view = null;
   const rx = x > MIDX ? MIDX + 12 : clamp(FL - x, MIDX + 6, GX - 60), ry = clamp(y, FT + 16, FB - 10);
   game.carrier = null;
   setupPossession(rx, ry);
+  if (prev630 && prev630.length >= 4) try { keep630(prev630, rx, ry); } catch (e) { console.error(e); }
   game.checkT = -1;
   game.ruleGrace = Math.max(game.ruleGrace || 0, 1);
   addFx('cue', 0, 0, {

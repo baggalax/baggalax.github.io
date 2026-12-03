@@ -67,6 +67,18 @@ const V35 = (() => {
    bn: G.banner ? G.banner.kind || '' : ''
   };
  }
+ function safe629(v, seen, d) {
+  if (v === null || typeof v !== 'object') return typeof v === 'function' || typeof v === 'symbol' ? undefined : v;
+  if (seen.has(v)) return seen.get(v);
+  if (d > 12) return undefined;
+  const tag = Object.prototype.toString.call(v);
+  if (/Context|Element|Image|Canvas|Window|Document|Node|Audio|Video|Worker|Socket|Promise|WeakMap|WeakSet/.test(tag)) return undefined;
+  if (tag !== '[object Object]' && tag !== '[object Array]') { try { return structuredClone(v); } catch (e) { return undefined; } }
+  const out = Array.isArray(v) ? [] : {};
+  seen.set(v, out);
+  for (const k of Object.keys(v)) { try { const c = safe629(v[k], seen, d + 1); if (c !== undefined || Array.isArray(v)) out[k] = c; } catch (e) {} }
+  return out;
+ }
  function cloneNow(G) {
   const sub = {};
   for (const k in G) if (!exKey(k)) sub[k] = G[k];
@@ -103,9 +115,16 @@ const V35 = (() => {
     try {
      structuredClone(sub[k]);
     } catch (e2) {
-     CAP.bad.add(k);
-     LOG.bad.push(k);
-     delete sub[k];
+     // 1.6 B29 (Charlie: box clips had no players again): a value that can't be cloned (a canvas context, image, DOM
+     // node, function... hung on a player by some add-on) used to drop the WHOLE key (players) for the session. Now the key
+     // is copied without just those values; only if even that fails is the key dropped.
+     let ok = false;
+     if (!window.__rl_no629cap) try { const c = safe629(sub[k], new WeakMap(), 0); structuredClone(c); sub[k] = c; ok = true; LOG.safe629 = (LOG.safe629 || 0) + 1; } catch (e4) {}
+     if (!ok) {
+      CAP.bad.add(k);
+      LOG.bad.push(k);
+      delete sub[k];
+     }
     }
    }
    try {
@@ -992,6 +1011,10 @@ const V35 = (() => {
    paused = false;
    menuT = F.mt;
    W = F.W;
+   try {   // 1.6 B29 (Charlie: box clips drawn on the field, goal off screen, faceoff not centred): draw a box clip with the
+    const R = window.RINK601, bx = !!G.box601;   // rink geometry (FL / GX / CREASE ...) and a field clip with the field's, then put them back
+    if (R && R.geo && !window.__rl_no629bxclip && bx !== R.isOn()) { R.geo(bx); S.geo629 = !bx; }
+   } catch (e) { err(e, 'geo629'); }
    uiSpecs = [];
    muted = true;
    g = x;
@@ -1046,6 +1069,7 @@ const V35 = (() => {
    menuT = S.menuT;
    g = S.g;
    W = S.W;
+   try { if (S.geo629 != null) window.RINK601.geo(S.geo629); } catch (e) { err(e, 'geo629r'); }
    uiSpecs = S.uiSpecs;
    tagQ = S.tagQ;
    ballQ = S.ballQ;
