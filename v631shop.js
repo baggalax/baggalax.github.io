@@ -37,13 +37,13 @@
    chips: ['NICHOLAS CLAUSE', 'COOKIES + MILK', 'BEARD GUARD'], d: 'NICHOLAS CLAUSE (BOX GOALIE CARD) + COOKIES & MILK (LEGENDARY GOALIE STICK) + BEARD GUARD (LEGENDARY GOALIE THROAT GUARD)',
    items: () => [cardId(), I.COOKIE, I.BEARD], own: () => { try { return !!(Wn.V22 && V22.owned && V22.owned(I.CLAUSE)) && has(I.COOKIE) && has(I.BEARD); } catch (e) { return false; } } },
   gb631: { n: 'THE GINGERBREAD PACK', cost: 45, col: '#a0561f', lab: 'GINGER', sub: '4 ITEMS', rb: ['NEW', 'green'], bd: '#ffb14d',
-   chips: ['BOX TEAM', 'EPIC STICK', 'RARE CELLY'], d: 'GARDEN CITY GINGERBREADS (BOX TEAM, 2 UNIFORMS) + GINGERBREAD STICK (EPIC) + CAN\'T CATCH ME (RARE CELLY) + 1 OF 3 PLAYER CARDS',
+   chips: ['BOX TEAM', 'LEGENDARY STICK', 'RARE CELLY'], d: 'GARDEN CITY GINGERBREADS (BOX TEAM, 2 UNIFORMS) + GINGERBREAD STICK (LEGENDARY) + CAN\'T CATCH ME (RARE CELLY) + 1 OF 3 PLAYER CARDS',
    items: () => [I.TGB, I.GINGER, I.CELLY], tid: 'BXGCG', own: () => X.owned('BXGCG') },
   el631: { n: 'THE SANTA FE ELVES PACK', cost: 70, col: '#1fa046', lab: 'ELVES', sub: '4 ITEMS', rb: ['NEW', 'green'], bd: '#3dff7a',
    chips: ['BOX TEAM', 'ELF HAT', 'ELF SHOES'], d: 'SANTA FE ELVES (BOX TEAM, 2 UNIFORMS, POINTY EARS ON ANY TEAM) + ELF HAT + ELF SHOES + 1 OF 3 PLAYER CARDS',
    items: () => [I.TEL, 'helm_w610elf', 'cleats_w610elf'].filter(id => V17.BY[id]), tid: 'BXSFE', own: () => X.owned('BXSFE') },
   cw631: { n: 'BOX COLOR WAY PACK', cost: 40, col: '#5b2c8f', lab: 'COLOR', sub: 'UNIFORMS', rb: ['RARE', 'violet'], bd: '#b48aff',
-   chips: ['6 BOX UNIFORMS', 'RARE'], d: 'ALTERNATE UNIFORMS IN THE REAL COLOURS: BUFFALO, HALIFAX, ROCHESTER, VANCOUVER, SAN DIEGO, LAS VEGAS',
+   chips: ['6 BOX UNIFORMS', 'RARE'], d: '6 ALTERNATE BOX UNIFORMS: BUFFALO, HALIFAX, ROCHESTER, VANCOUVER, SAN DIEGO, LAS VEGAS',
    items: () => cwLeft(), own: () => !cwLeft().length }
  };
  const ORDER = ['cl631', 'gb631', 'el631', 'cw631'];
@@ -220,7 +220,7 @@
   D.head.appendChild(s);
  }
  const RAR = ['COMMON', 'RARE', 'LEGENDARY'];
- const rarTxt = it => it.sec === 'x631team' ? 'BOX TEAM' : it.pc27 ? (it.pc27 === I.CLAUSE ? 'N/A - BOX GOALIE' : '1 OF 3 CARDS') : it.id === I.GINGER ? 'EPIC' : RAR[Math.max(0, Math.min(2, it.rar | 0))] || '';
+ const rarTxt = it => it.sec === 'x631team' ? 'BOX TEAM' : it.pc27 ? (it.pc27 === I.CLAUSE ? 'N/A - BOX GOALIE' : '1 OF 3 CARDS') : RAR[Math.max(0, Math.min(2, it.rar | 0))] || '';
  function see(k) {
   const P = PK[k]; if (!P) return;
   css(); const old = D.querySelector('.x631pop'); if (old) old.remove();

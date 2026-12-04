@@ -636,12 +636,17 @@
   if (pend.size) work();
  }
  // face painter: a few faces per frame, on-screen / near-screen cards first, then pre-warms the rest
- let wq = false;
+ let wq = false, pauseT = 0, wt = 0;
  function work() { if (wq) return; wq = true; requestAnimationFrame(workStep); }
  let scrT = 0; try { document.addEventListener('scroll', () => { scrT = performance.now(); }, { capture: true, passive: true }); } catch (e) {}
  function workStep() {
   wq = false;
   if (OFF() || !pend.size) return;
+  // B32 (iPhone: after opening a pack nothing can be tapped): when canvas memory is full every face fails; B30h retried it
+  // EVERY frame (a new canvas + a failed context + memory relief each frame = the main thread never rests, iOS drops taps).
+  // Now a failed face waits (0.4 s, 0.8 s ... up to 8 s) before the painter tries again, and gives up after 6 tries (the
+  // tile keeps its placeholder; a new render queues it again). Kill: window.__rl_no636back (read live) = B30h behaviour.
+  if (!Wn.__rl_no636back && performance.now() < pauseT) { if (!wt) wt = setTimeout(() => { wt = 0; work(); }, Math.max(16, pauseT - performance.now())); return; }
   const t0 = performance.now(), B = Wn.__rl604budget || 5;
   // 1.6 B8 perf: faces queued for cards that are no longer on the page (panel closed / rebuilt) are dropped instead of
   // painted in the background for seconds (5 ms of every lobby / game frame). A new render queues them again. Kill: __rl_no606drop
@@ -654,12 +659,17 @@
   // off-screen faces are pre-painted in bigger batches (up to 400 queued, 10 ms a frame instead of 64 / 5 ms), so the
   // scroll itself has far fewer faces to paint. 1x, 5 runs each: worst scroll frame median 70 -> 20 ms. Kill: __rl_no608pre
   const idle608 = !Wn.__rl_no608pre && performance.now() - scrT > 300;
-  if (order.length < 8) for (const k of pend.keys()) { if (order.length >= (idle608 ? 400 : 64)) break; if (!order.includes(k)) order.push(k); }
+  // B32 (Charlie: "only load them as you look at them"): faces are painted only for cards on screen or about to scroll on
+  // (the observer's 240 px margin), never pre-painted in the background - far less canvas work + memory on big collections.
+  // A card off screen keeps its placeholder until you scroll to it. Kill: window.__rl_no636lazy (read live) = pre-paint again.
+  const lazy636 = !Wn.__rl_no636lazy;
+  if (order.length < 8 && !lazy636) for (const k of pend.keys()) { if (order.length >= (idle608 ? 400 : 64)) break; if (!order.includes(k)) order.push(k); }
+  if (lazy636 && !order.length) { LOG.warm = (LOG.warm || 0) + 1; return; }   // nothing on screen needs a face: rest (the observer wakes us on scroll)
   for (const k of order) {
    const q = pend.get(k); pend.delete(k);
-   let u; try { u = urls.get(k) || paint(k, q.s); } catch (e) { if (!Wn.__rl_no631cvf) { pend.set(k, q); break; } fail('paint', e); continue; }   // B30h: a face that failed is painted again next round
+   let u; try { u = urls.get(k) || paint(k, q.s); } catch (e) { if (!Wn.__rl_no631cvf) { if (Wn.__rl_no636back) { pend.set(k, q); break; } q.f636 = (q.f636 | 0) + 1; LOG.back = (LOG.back | 0) + 1; if (q.f636 <= 6) pend.set(k, q); else LOG.gaveUp = (LOG.gaveUp | 0) + 1; pauseT = performance.now() + Math.min(8000, 200 * Math.pow(2, q.f636)); break; } fail('paint', e); continue; }   // B30h: a face that failed is painted again (B32: after a wait)
    for (const el of q.els) { const im = el.querySelector(':scope > img.k604i'); if (im && im.getAttribute('src') !== u) im.src = u; }
-   if (performance.now() - t0 > (vis && !Wn.__rl_no606lazy && order.indexOf(k) < vis ? Math.max(B, 10) : idle608 ? Math.max(B, 10) : B)) break;
+   if (performance.now() - t0 > (vis && !Wn.__rl_no606lazy && order.indexOf(k) < vis ? Math.max(B, lazy636 ? 14 : 10) : idle608 ? Math.max(B, 10) : B)) break;
   }
   LOG.warm = (LOG.warm || 0) + 1;
   if (pend.size) work();

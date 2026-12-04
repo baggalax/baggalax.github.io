@@ -43,7 +43,7 @@
   add({ id: IDS.BEARD, n: 'BEARD GUARD', sec: 'collar', slot: Wn.__rl_no631bgthr ? 'collar' : 'throat', rar: 2, art: 'collar', col: '#f6f7f9', gscGk: !Wn.__rl_no631bgthr, throat601: Wn.__rl_no631bgthr ? undefined : .85, eff: { conc: 0 }, beard631: 1,
    d: Wn.__rl_no631bgthr ? 'A BIG WHITE BEARD OVER THE CHIN GUARD. ANY PLAYER, ANY UNIFORM, BOX + FIELD. THE CLAUSE PACK. LOOKS ONLY.' : 'GOALIES ONLY. A THROAT GUARD UNDER A BIG WHITE BEARD: CUTS THE NECK-SHOT INJURY CHANCE BY 85% (NOTHING STOPS IT FULLY). BOX + FIELD. THE CLAUSE PACK.' });
   add({ id: IDS.GINGER, n: 'GINGERBREAD STICK', sec: 'stick', slot: 'stick', rar: 2, epic631: 1, art: 'cstick', col: '#a0561f', col2: '#f4f4f4', swirl: '#ffffff', brk: .01,
-   d: 'EPIC. A GINGERBREAD MAN HEAD WITH WHITE ICING, RED + GREEN GUMDROP BUTTONS. THE GINGERBREAD PACK. LOOKS ONLY.' });
+   d: 'LEGENDARY. A GINGERBREAD MAN HEAD WITH WHITE ICING, RED + GREEN GUMDROP BUTTONS. THE GINGERBREAD PACK. LOOKS ONLY.' });
   add({ id: IDS.CELLY, n: "CAN'T CATCH ME", sec: 'celly', slot: 'celly', rar: 1, art: 'celly', ck: 'x631run',
    d: "THE GINGERBREAD PACK. RUN, RUN, AS FAST AS YOU CAN - THE SCORER LAPS THE FLOOR AND EVERYONE CHASES HIM. COSMETIC ONLY." });
   add({ id: IDS.TGB, n: 'GARDEN CITY GINGERBREADS TEAM', sec: 'x631team', rar: 2,
@@ -493,6 +493,7 @@
  /* ================= EPIC label: the game has 3 tiers (COMMON / RARE / LEGENDARY); the GINGERBREAD STICK is a legendary-tier
   item whose tiles say EPIC (Charlie) in purple. Text only - value, odds and sell price stay the legendary tier's. ================= */
  function epic(root) {
+  return; // B32: LEGENDARY everywhere (no EPIC tier in the game - Charlie)
   try { for (const el of (root || document).querySelectorAll('.c17[data-v="' + IDS.GINGER + '"] .rr, .c17[aria-label^="GINGERBREAD STICK"] .rr')) if (/LEGENDARY/.test(el.textContent) && !el.dataset.x631) { el.textContent = el.textContent.replace('LEGENDARY', 'EPIC'); el.style.color = '#c77dff'; el.dataset.x631 = '1'; } } catch (e) {}
  }
  // locker UNIFORMS: a box team's section shows BASIC, WHITE + its COLOR WAY only (box teams have no other uniform items)

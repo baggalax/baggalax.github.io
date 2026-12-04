@@ -50,6 +50,16 @@
  // the game cancels an aim whose finger it does not know (shot26 tick): this finger is known while it aims
  try { const PH = pointers.has; pointers.has = function (id) { if (id === ID) return !!(R.P && R.P.aiming && mine()); return PH.call(this, id); }; } catch (e) { err('ph', e); }
 
+ // B32 (Charlie: pulling FAKE / BTB from range only said READY - "maybe down, try all"): a pull in ANY direction away from the
+ //  button counts. Left (back toward midfield) aims exactly as before; any other direction is turned into a straight pull-back
+ //  of the same length (aim at the middle of the cage). Kill: window.__rl_no636pull (read live) = left only, as before.
+ function vp(P, p) {
+  if (W0.__rl_no636pull || !p) return p;
+  const dx = p.x - P.p0.x, dy = p.y - P.p0.y;
+  if (dx <= -Math.abs(dy) * .5) return p;                // already a pull back (left): unchanged
+  const d = Math.hypot(dx, dy);
+  return Object.assign({}, p, { x: P.p0.x - d, y: P.p0.y });
+ }
  function down(id, cx, cy) {
   if (off() || R.P) return;
   const p = toLogical({ clientX: cx, clientY: cy });
@@ -60,7 +70,7 @@
  }
  function move(id, cx, cy) {
   const P = R.P; if (!P || P.id !== id || off()) return;
-  const p = toLogical({ clientX: cx, clientY: cy }), pull = (P.p0.x - p.x) * p.k;
+  const p = vp(P, toLogical({ clientX: cx, clientY: cy })), pull = (P.p0.x - p.x) * p.k;
   if (!P.aiming) {
    if (pull < SH.CFG.pullMin || !range() || SH.S.aim) return;
    const G = G0();
@@ -76,10 +86,10 @@
   R.P = null;
   if (!P.aiming) { ST.tap++; return; }                    // plain tap: v614's tap already ran (READY for passes)
   if (!mine()) return;                                   // the game dropped the aim (ball lost ...)
-  const p = cx == null ? null : toLogical({ clientX: cx, clientY: cy });
+  const p0r = cx == null ? null : toLogical({ clientX: cx, clientY: cy }), p = p0r ? vp(P, p0r) : null;
   if (p) try { SH.move({ id: ID, x: p.x, y: p.y, moved: 99, k: p.k }); } catch (e) { err('mv2', e); }
   const pull = p ? (P.p0.x - p.x) * p.k : 0;
-  if (off() || cancelled || !p || inBtn(P.k, p) || pull < SH.CFG.pullMin || !range() || G0().carrier !== P.c) {
+  if (off() || cancelled || !p || inBtn(P.k, p0r) || pull < SH.CFG.pullMin || !range() || G0().carrier !== P.c) {
    SH.S.aim = null; disarmAll(); ST.cancel++; return;
   }
   const n0 = P.k === 'btb' ? H14.ST.btbShot : H14.ST.fakeShot, f615 = W0.__rl_no615far;
