@@ -60,6 +60,10 @@
     },
     {
       "id": "pack_cu38"
+    },
+    {
+      "id": "pack_fit45",
+      "enabled": false
     }
   ],
   "specials": [],
