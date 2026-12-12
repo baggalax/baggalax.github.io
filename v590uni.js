@@ -50,8 +50,8 @@
   chestA.set(rows, a); return a;
  }
  const onShirt = ch => ch === 'J' || ch === 'j' || ch === 'T' || ch === 't';
- const FRONT597 = n => Wn.__rl_no597front || n == null || /^(d8S_|bench_|lobby_|coach_)/.test(String(n)); // 1.5e (Charlie): the badge is on the FRONT only - side views get none, back views get the number
- function badgePx(g, ch, q, r, rows, name) { if (!g || !onShirt(ch) || !FRONT597(name)) return null; const A = chestAt(rows); if (!A) return null; const gy = r - A.y, gx = q - A.x; return gy >= 0 && gy < g.length && gx >= 0 && gx < g[0].length ? g[gy][gx] : null; }
+ const FRONT597 = n => Wn.__rl_no597front || n == null || /^(d8S_|bench_|lobby_|coach_)/.test(String(n)) || (!Wn.__rl_no642bxf && /^bx_(d8S_|bench_|lobby)/.test(String(n))); // 1.6.2 (Charlie: DAVY JONES / JADE on a box player had no chest anchor / 1): box FRONT frames count as front. Kill __rl_no642bxf // 1.5e (Charlie): the badge is on the FRONT only - side views get none, back views get the number
+ function badgePx(g, ch, q, r, rows, name) { if (!g || !onShirt(ch) || !FRONT597(name)) return null; const A0 = chestAt(rows); if (!A0) return null; const A = !Wn.__rl_no642bxf && /^bx_/.test(String(name || '')) ? { x: A0.x, y: A0.y - 1 } : A0; /* 1.6.2: box bodies have a shorter chest - badge 1 row higher */ const gy = r - A.y, gx = q - A.x; return gy >= 0 && gy < g.length && gx >= 0 && gx < g[0].length ? g[gy][gx] : null; }
  // DAVY JONES on every body + pose (field, long pole, goalie, faceoff, lobby, cards): a per-pixel look from the approved art
  // (djF / djS / djR palette): tattered sea-green coat, gold trim, black tricorn with a gold rim, chain belt, one glowing
  // green eye + an eye patch (on the cage, never the face), fading boots. Skin / face / hands are NEVER touched, so ghost

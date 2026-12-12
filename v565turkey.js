@@ -246,7 +246,8 @@
   const P = tkPix(name, kit);
   if (!P) return;
   const X = q => flip ? P.w - 1 - q : q;
-  for (const [ q, r, c ] of P.tail) put(X(q), r, c);
+  // 1.6.2: no feather fan on the BOX GOALIE body (it has no side/front tail spot - it stuck out to his side). Kill: __rl_no643tk
+  if (!(/^bxgoalie/.test(name) && !win.__rl_no643tk)) for (const [ q, r, c ] of P.tail) put(X(q), r, c);
   for (const [ q, r, c ] of P.gob) put(X(q), r, c);
  }
  V.deco = deco;

@@ -194,8 +194,15 @@
   if (typeof LH0 === 'function') Wn.lobbyHero = function () {
    const pid = Wn.__v17hp;
    if (offLg() || !pid) return LH0.apply(this, arguments);
+   // 1.6.2 (Charlie, Dec 9): on his own card's TAP TO EQUIP ITEMS screen a portaled player is FULLY his new league - a field
+   //  goalie sent to box shows as a box goalie there (box items rules too, v631gfix2 / v612stk). Kill: __rl_no643card
    let mode = null;
-   try { const bb = PT612.baseBox(pid), pt = PT612.isPt(pid); if (bb && !pt) mode = 'box'; else if (!bb && pt) mode = 'box'; else if (bb && pt) mode = 'field'; } catch (e) {}
+   let bxs = false; try { const G = typeof game !== 'undefined' ? game : null; bxs = !!((G && G.box601 && !G.over) || (Wn.BOX601 && BOX601.lobby && BOX601.lobby())); } catch (e) {}
+   try { const bb = PT612.baseBox(pid), pt = PT612.isPt(pid); if (bb && !pt) mode = 'box'; else if (!bb && pt) mode = (bxs || Wn.__rl_no637ptfield || (!Wn.__rl_no643card && typeof screen !== 'undefined' && screen === 'card28')) ? 'box' : 'field'; else if (bb && pt) mode = 'field'; } catch (e) {}   // 1.7 (Charlie): a portaled player shows in FIELD format outside box (lobby, gear); box look only in box
+   // 1.6.2 (Charlie: DAVY JONES looked weird on Johnny Tally; check JADE / JADE CROWN on box players): those Locker League unis
+   // have their own full-body art (tricorn, crown, coat) made for the field body - a box card wearing one in a FIELD lobby is
+   // shown on the field body like in the game itself (field games draw him on the field body). Kill: __rl_no642rku
+   try { if (mode === 'box' && !bxs && !Wn.__rl_no642rku && typeof GEAR17 !== 'undefined' && GEAR17 && GEAR17.ll15 && Wn.RK15U && /^(davy|jade|jadecrown)$/.test(String(RK15U.wornKey(GEAR17.tid) || ''))) mode = null; } catch (e) {}
    if (!mode) return LH0.apply(this, arguments);
    const k1 = Wn.__box601spr, k2 = Wn.__rl_no601spr;
    if (mode === 'box') { Wn.__box601spr = true; Wn.__rl_no601spr = false; } else { Wn.__rl_no601spr = true; }

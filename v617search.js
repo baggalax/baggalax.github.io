@@ -26,13 +26,14 @@
   '.sr617 input{flex:1 1 auto;min-width:0;font:bold 16px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.5px;color:#ffe14d;background:#0b1a20;border:2px solid #2c4452;padding:3px 8px;height:30px;box-sizing:border-box;border-radius:0;-webkit-appearance:none;appearance:none;outline:none}' +
   '.sr617 input:focus{border-color:#ffe14d}.sr617 input::placeholder{color:#5f7a88}' +
   '.sr617 .x{flex:0 0 auto;min-width:34px;height:30px;font:bold 14px ui-monospace,Menlo,monospace;color:#0b1a20;background:#c9d6d9;border:2px solid #0b1a20;box-shadow:0 2px 0 #000;padding:0 8px}' +
-  '.sr617 .n{flex:0 0 auto;font:bold 10px ui-monospace,Menlo,monospace;color:#9fb8c4;white-space:nowrap}.sr617h{display:none!important}';
+  '.sr617 .n{flex:0 0 auto;font:bold 10px ui-monospace,Menlo,monospace;color:#9fb8c4;white-space:nowrap}.sr617h,.sr638h{display:none!important}';
  D.head.appendChild(css);
  const TILE = '.c17';
  const POS = { G: 'GOALIE GOALIES GK', A: 'ATTACK ATTACKMAN', M: 'MIDFIELD MIDDIE MID', D: 'DEFENSE DEFENDER POLE D', LSM: 'LSM POLE LONG STICK', FO: 'FACEOFF FOGO FACE OFF', SSDM: 'SHORTIE SSDM DEFENSIVE MIDDIE', F: 'FORWARD', T: 'TRANSITION' };
  const RAR = ['COMMON', 'RARE', 'LEGENDARY', 'LEGENDARY'];
  const Q = new Map();   // list key -> query
  function keyOf(root) {
+  try { if (!Wn.__rl_no638srch && typeof screen !== 'undefined' && screen === 'locker17' && root.closest && root.closest('#panel')) return 'locker17|locker17'; } catch (e) {}
   let k = root.id || ''; if (!k) { const p = root.closest('[id]'); k = (p ? p.id : 'x') + '>' + (root.className || '').toString().split(' ')[0]; }
   try { k += '|' + (typeof screen !== 'undefined' ? screen : ''); } catch (e) {}
   return k;
@@ -50,7 +51,42 @@
     if (p) s += ' ' + (p.n || '') + ' ' + (POS[p.pos] || p.pos || '') + ' ' + (p.team || p.t || '') + (p.box601 ? ' BOX' : ' FIELD');
    }
   } catch (e) {}
+  try { if (!Wn.__rl_no638srch) s += ' ' + secWords(t); } catch (e) {}
   return (t.__s617 = s.toUpperCase());
+ }
+ // 1.7 (Charlie: search COLLAB missed Greg Beast): a tile also matches the rows it sits under (CAREER, LEGACY, FIELD / BOX,
+ //  LEGENDARY ...) and a collab player's card matches COLLAB. Kill __rl_no638srch
+ const COLT = new Set(['GSC', 'BXWMB']);
+ function isCollab(id) {
+  try {
+   const p = typeof PP === 'function' ? PP(id) : null; if (!p) return false;
+   if (id === 'FOA-32' || p.collab638 || p.gsc || COLT.has(p.team)) return true;
+   const T0 = Wn.X631 && X631.TM && X631.TM[p.team]; if (T0 && T0.collab) return true;
+  } catch (e) {}
+  return false;
+ }
+ function secWords(t) {
+  let w = '';
+  const sec = t.closest && t.closest('.sec17'); if (sec) { const h = sec.querySelector('.sh17'); if (h) w += ' ' + h.textContent.replace(/\d+\s*(OWNED|\/\s*\d+)/g, ''); }
+  for (let n = sec && sec.previousElementSibling; n; n = n.previousElementSibling) if (n.classList && n.classList.contains('bc601')) { w += ' ' + n.textContent; break; }
+  for (const id of [t.dataset.v, t.dataset.pid, t.dataset.id].filter(Boolean)) if (isCollab(id)) { w += ' COLLAB'; break; }
+  return w;
+ }
+ // with text in the bar only matching cards show: rows, headers and notes with nothing matching under them go too
+ function tidy(root, on) {
+  for (const n of root.querySelectorAll('.sec17, .note')) {
+   if (n.closest('.sr617')) continue;
+   if (!on) { n.classList.remove('sr638h'); continue; }
+   if (n.classList.contains('note')) { n.classList.add('sr638h'); continue; }
+   if (n.querySelector(TILE) || n.querySelector('.grid17, .grid, .sh17 span, .note')) { n.classList.toggle('sr638h', !n.querySelector(TILE + ':not(.sr617h)')); continue; }
+   let any = false;   // a header-only row (FIELD / BOX / CARDS): shown when a matching tile comes before the next header of its kind
+   for (let m = n.nextElementSibling; m; m = m.nextElementSibling) {
+    if (!Wn.__rl_no638srch2 && m.classList && m.classList.contains('sec17') && !m.classList.contains('row22') && m.querySelector('.grid17, .grid')) break;   // 1.7: an item section (sticks, helmets...) isn't under a card header
+    if (m.classList && m.classList.contains('sec17') && !m.querySelector('.grid17, .grid, .sh17 span, .note') && !m.querySelector(TILE) && (Wn.__rl_no638srch2 ? m.className.replace(' sr638h', '') === n.className.replace(' sr638h', '') : (m.classList.contains('bc601') ? 2 : 1) <= (n.classList.contains('bc601') ? 2 : 1))) break;   // 1.7: stop at the next header of the same or a higher level (BOX no longer shows for a CREW match)
+    if (m.querySelector && m.querySelector(TILE + ':not(.sr617h)')) { any = true; break; }
+   }
+   n.classList.toggle('sr638h', !any);
+  }
  }
  function apply(root, bar) {
   const q = (bar.querySelector('input').value || '').toUpperCase().trim(), ws = q.split(/\s+/).filter(Boolean);
@@ -64,6 +100,7 @@
    g.classList.toggle('sr617h', !any);
    const h = g.previousElementSibling; if (h && /(^|\s)(sh17|sec|sh)(\s|$)/.test(h.className || '')) h.classList.toggle('sr617h', !any);
   }
+  try { if (!Wn.__rl_no638srch) tidy(root, !!ws.length); } catch (e) { fail('tidy', e); }
   const n = bar.querySelector('.n'); if (n) n.textContent = ws.length ? shown + '/' + tiles.length : '';
   L.runs++;
  }
@@ -98,8 +135,11 @@
  }
  let tmr = 0;
  const kick = () => { if (tmr) return; tmr = setTimeout(() => { tmr = 0; scan(); }, 120); };
- try { new MutationObserver(ms => { for (const m of ms) { if (m.target && m.target.closest && m.target.closest('.sr617')) continue; kick(); return; } }).observe(D.body, { childList: true, subtree: true }); } catch (e) { fail('mo', e); }
+ const live = () => { for (const v of Q.values()) if (v && String(v).trim()) return true; return false; };
+ try { new MutationObserver(ms => { for (const m of ms) { if (m.target && m.target.closest && m.target.closest('.sr617')) continue; if (!Wn.__rl_no638srch && live()) { scan(); return; } kick(); return; } }).observe(D.body, { childList: true, subtree: true }); } catch (e) { fail('mo', e); }
  setInterval(kick, 1500);
  // a list that closed forgets its text
- setInterval(() => { try { for (const k of [...Q.keys()]) if (!D.querySelector('.sr617')) Q.delete(k); } catch (e) {} }, 3000);
+ // 1.7 (Charlie: the search 'stops' after a second): it was forgotten whenever the list was being rebuilt at that moment.
+ //  Now a search goes only when its screen is left (the key ends with the screen it was typed on). Kill __rl_no638srch
+ setInterval(() => { try { const sc = typeof screen !== 'undefined' ? screen : ''; for (const k of [...Q.keys()]) { if (Wn.__rl_no638srch ? !D.querySelector('.sr617') : k.split('|').pop() !== sc) Q.delete(k); } } catch (e) {} }, 3000);
 })();

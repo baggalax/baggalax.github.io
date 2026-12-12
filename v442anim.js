@@ -76,6 +76,8 @@
  }
  /* ---------- front / back views (d8): legs as two columns with foot lift ---------- */
  const D8LIFT = [ [ 0, 0 ], [ 1, 0 ], [ 2, 0 ], [ 1, 0 ], [ 0, 0 ], [ 0, 1 ], [ 0, 2 ], [ 0, 1 ] ];
+ ST.d8F = (b, ph, h) => d8Frame(b, ph, h);   // test hook
+ const D8LIFT641 = [ [ 0, 0 ], [ 1, 0 ], [ 3, 0 ], [ 2, 0 ], [ 0, 0 ], [ 0, 1 ], [ 0, 3 ], [ 0, 2 ] ];
  function d8Legs(rows, ls, ph, liftOverride, q3) {
   const top = rows[ls], runs = [];
   let s = -1;
@@ -91,7 +93,8 @@
   if (runs.length !== 2) return null;
   const tall = ph === 2 || ph === 6 ? 1 : 0, H = 5 + tall, W2 = top.length, out = [];
   for (let i = 0; i <= H; i++) out.push(Array(W2).fill('.'));
-  const lift = liftOverride || D8LIFT[ph];
+  const k641 = !window.__rl_no641run;   // 1.6.2 (v641run): real knee drive on the front / back / 3/4 run
+  const lift = liftOverride || (k641 ? D8LIFT641 : D8LIFT)[ph];
   const put = (y, q, c) => {
    if (y >= 0 && y <= H && q >= 0 && q < W2) out[y][q] = c;
   };
@@ -105,6 +108,18 @@
     for (let q = a; q <= b; q++) put(y, q, top[q] === 'j' ? 'j' : 'J');
     ol(y, a - 1);
     ol(y, b + 1);
+   }
+   if (k641 && l >= 2) {
+    /* knee driving up toward the camera: the thigh (shorts) comes down one row past the hem, the shoe sits right under the knee
+       (l 3 = top of the stride, l 2 = coming down), the sole outline under it */
+    const yk = nT, ys = l >= 3 ? nT + 1 : nT + 2;
+    for (let y = nT; y <= yk; y++) { for (let q = a; q <= b; q++) put(y, q, top[q] === 'j' ? 'j' : 'J'); ol(y, a - 1); ol(y, b + 1); }
+    if (l < 3) { for (let q = x0; q < x0 + 2; q++) put(nT + 1, q, 'S'); ol(nT + 1, x0 - 1); ol(nT + 1, x0 + 2); }
+    const xs = outw < 0 && !q3 ? x0 - 1 : x0;
+    for (let q = xs; q < xs + 3; q++) put(ys, q, 'K');
+    ol(ys, xs - 1); ol(ys, xs + 3);
+    for (let q = xs; q < xs + 3; q++) ol(ys + 1, q);
+    return;
    }
    const low = l === 0 ? [ 'S', 'W', 'K' ] : l === 1 ? [ 'W', 'K' ] : [ 'K' ];
    const yc = H - 1 - l;
@@ -263,6 +278,10 @@
   const ay = o2.length - 2;
   const pk = pk0 ? [ pk0[0], pk0[1] - cl.up - (ay - cl.add - fay) ] : null;
   ST.d8++;
+  if (!window.__rl_no641run && !lift && (ph === 2 || ph === 6)) {
+   const hp = ph === 2 ? -1 : 1;   // ph 2 = first leg up -> weight on the second leg (and the other way round)
+   return reg(key, f[0] + hp, ay, pk ? [ pk[0] - hp, pk[1] ] : pk, o2);
+  }
   return reg(key, f[0], ay, pk, o2);
  }
  /* ---------- v4046: side-view carry (cradle) frames ----------
@@ -446,6 +465,9 @@
   side: [ [ 0, { h: [ -11, -14 ], t: [ -4, -13 ], b: [ 0, -12 ] } ], [ .06, { h: [ 2, -16 ], t: [ 2, -14 ], b: [ 1, -12 ] } ], [ .11, { h: [ 13, -14 ], t: [ 7, -13 ], b: [ 2, -12 ] } ], [ .2, { h: [ 10, -6 ], t: [ 6, -9 ], b: [ 1, -11 ] } ], [ .3, { h: [ 6, -5 ], t: [ 5, -8 ], b: [ 1, -11 ] } ], [ .42, { h: [ 6, -14 ], t: [ 5, -12 ], b: [ 1, -11 ] } ], [ .5, CARRY ] ],
   under: [ [ 0, { h: [ -10, -6 ], t: [ -4, -10 ], b: [ 0, -12 ] } ], [ .06, { h: [ 1, -3 ], t: [ 1, -9 ], b: [ 1, -12 ] } ], [ .11, { h: [ 12, -12 ], t: [ 6, -12 ], b: [ 2, -12 ] } ], [ .2, { h: [ 11, -24 ], t: [ 6, -16 ], b: [ 2, -12 ] } ], [ .3, { h: [ 8, -26 ], t: [ 5, -16 ], b: [ 1, -12 ] } ], [ .42, { h: [ 6, -22 ], t: [ 4, -14 ], b: [ 1, -11 ] } ], [ .5, CARRY ] ]
  };
+ /* 1.6.2 (v641hockey): HOCKEY SHOT / PASS - straight out of a ground ball, still bent over: the stick sweeps low along the
+    ground from behind him through the ball and finishes low in front (a slap / sweep, no cradle, no wind-up over the shoulder) */
+ if (!window.__rl_no641hk) SHOTK.hockey = [ [ 0, { h: [ -12, -2 ], t: [ -4, -9 ], b: [ 0, -7 ] } ], [ .06, { h: [ 2, -1 ], t: [ 2, -8 ], b: [ 1, -7 ] } ], [ .12, { h: [ 14, -3 ], t: [ 7, -9 ], b: [ 3, -8 ] } ], [ .25, { h: [ 15, -8 ], t: [ 8, -11 ], b: [ 3, -9 ] } ], [ .42, { h: [ 8, -19 ], t: [ 5, -13 ], b: [ 2, -11 ] } ] ];
  const lerp = (a, b, u) => a + (b - a) * u, L2 = (A, B, u) => [ lerp(A[0], B[0], u), lerp(A[1], B[1], u) ];
  const mixK = (A, B, u) => ({ h: L2(A.h, B.h, u), t: L2(A.t, B.t, u), b: L2(A.b, B.b, u) });
  function keyAt(type, e) {
@@ -464,7 +486,8 @@
   SB = reg('a442_sb', I[0], I[1], null, I[3].map(r => r.replace(/[MmnXGg]/g, '.')));
   return SB;
  }
- function shotPose(e) {
+ function shotPose(e, ty) {
+  if (ty === 'hockey') { if (e < .12) return [ 4, 2, 2 ]; if (e < .25) return [ 3, 2, 1 ]; if (e < .42) return [ 2, 1, 0 ]; return null; }   // v641: bent over
   if (e < .05) return [ 0, -1, 1 ];
   if (e < .1) return [ 0, 0, 1 ];
   if (e < .2) return [ 4, 1, 1 ];
@@ -472,10 +495,10 @@
   if (e < .42) return [ 2, 0, 0 ];
   return null;
  }
- function shotFrame(e, K) {
+ function shotFrame(e, K, ty) {
   const b = shotBase();
   if (!b) return null;
-  const ps = shotPose(e);
+  const ps = shotPose(e, ty);
   const k = ps ? sideFrame(b, ps[0], ps[1], 'sh', null, ps[2]) : b;
   const f = FR[k], q = Math.round(K.h[0]) + ',' + Math.round(K.h[1]), key = k + '@' + q;
   if (!FR[key]) FR[key] = [ f[0], f[1], [ Math.round(K.h[0]), Math.round(K.h[1]) ], f[3] ];
@@ -508,6 +531,7 @@
  }
  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
  /* ---------- sharp direction change: plant + push (drawing only) ---------- */
+ const TUCK641 = [ '..oJJJJooJJJJo...', '.oJJJJo..oJJJJo..', '.oSSo.....oSSo...', 'oKKKo....oKKKo...', '.ooo......ooo....' ];
  const MV = new WeakMap, PLANT = [ '..oJJJJooJJJJo...', '.oJJJJo..oJJJJo..', 'oSSo......osso...', 'oWWo......ovvo...', 'oKKKo.....oKKKo..', '.ooo.......ooo...' ];
  function trackCut(p) {
   const t = T();
@@ -674,7 +698,7 @@
   let K, key;
   if (sh) {
    K = keyAt(sh.type, sh.e);
-   key = shotFrame(sh.e, K);
+   key = shotFrame(sh.e, K, sh.type);
    ST.shot++;
   } else {
    K = mixK(CARRY, COCK, w * w * (3 - 2 * w));
@@ -685,12 +709,23 @@
    ST.wind++;
   }
   if (!key) return null;
-  let body = false;
-  try {
-   if (window.V17 && typeof V17._drawP0 === 'function' && p && p.pl) body = !!V17._drawP0(g2, key, p, kit, faceRight);
-  } catch (e) {}
-  if (!body) draw0(g2, key, x, y, kit, faceRight, { skin: sk });
-  const lean = sh ? (shotPose(sh.e) || [ 0, 0 ])[1] : w > .4 ? -1 : 0;
+  const drawBody = () => {
+   let body = false;
+   try {
+    if (window.V17 && typeof V17._drawP0 === 'function' && p && p.pl) body = !!V17._drawP0(g2, key, p, kit, faceRight);
+   } catch (e) {}
+   if (!body) draw0(g2, key, x, y, kit, faceRight, { skin: sk });
+  };
+  const lean = sh ? (shotPose(sh.e, sh.type) || [ 0, 0 ])[1] : w > .4 ? -1 : 0;
+  /* 1.6.2 (v641): when the stick is cocked back behind him (wind-up / far-out shot load) it is drawn first and the body over it,
+     with the top hand on the back shoulder - the stick sits behind his back instead of across his chest and helmet */
+  const back641 = !window.__rl_no641shot && K.h[0] < -3 && K.t[0] < 1;
+  if (back641) {
+   stick2(g2, x + lean * s, y + (sh ? (shotPose(sh.e, sh.type) || [ 0, 0, 0 ])[2] : w > .6 ? 1 : 0), s, { h: [ K.h[0] - lean, K.h[1] ], t: [ K.t[0] - lean, K.t[1] ], b: [ K.b[0] - lean, K.b[1] ], swap: true, sleeve: true }, pal, c);
+   drawBody();
+   return key;
+  }
+  drawBody();
   if (sh && sh.e > .03 && sh.e < .22) for (let j = 2; j >= 1; j--) {
    const Kp = keyAt(sh.type, Math.max(0, sh.e - j * .025));
    g2.globalAlpha = .22 * (3 - j);
@@ -698,16 +733,53 @@
    if (!(window.STICK590 && STICK590.headAt && STICK590.headAt(g2, x + s * Kp.h[0], y + Kp.h[1] + 1, x + s * Kp.t[0], y + Kp.t[1], { M: '#e8f6ff', m: '#cfe9f5', n: '#a8c8d8' }))) head(g2, x + s * Kp.h[0], y + Kp.h[1] - 1, { M: '#e8f6ff', m: '#cfe9f5', n: '#a8c8d8' });
    g2.globalAlpha = 1;
   }
-  stick2(g2, x + lean * s, y + (sh ? (shotPose(sh.e) || [ 0, 0, 0 ])[2] : w > .6 ? 1 : 0), s, { h: [ K.h[0] - lean, K.h[1] ], t: [ K.t[0] - lean, K.t[1] ], b: [ K.b[0] - lean, K.b[1] ] }, pal, c);
+  stick2(g2, x + lean * s, y + (sh ? (shotPose(sh.e, sh.type) || [ 0, 0, 0 ])[2] : w > .6 ? 1 : 0), s, { h: [ K.h[0] - lean, K.h[1] ], t: [ K.t[0] - lean, K.t[1] ], b: [ K.b[0] - lean, K.b[1] ] }, pal, c);
   if (sh && sh.e < .14) dust(g2, x, y, s, sh.e * 6, 3);
   return key;
  }
+ /* 1.6.2 (v641) pass + check keyframes (body space, +x = the way he faces): h stick head, t top glove, b bottom glove */
+ const PASSK641 = [ [ 0, [ -2, -31 ], [ 0, -19 ], [ 2, -13 ] ], [ .3, [ 11, -25 ], [ 6, -16 ], [ 2, -12 ] ], [ .6, [ 13, -15 ], [ 7, -13 ], [ 2, -12 ] ], [ 1, [ 7, -22 ], [ 5, -14 ], [ 2, -11 ] ] ];
+ const CHECKK641 = [ [ 0, [ 4, -30 ], [ 3, -18 ], [ 1, -13 ] ], [ .3, [ 8, -31 ], [ 5, -19 ], [ 2, -14 ] ], [ .55, [ 16, -13 ], [ 9, -13 ], [ 4, -11 ] ], [ 1, [ 14, -9 ], [ 8, -11 ], [ 4, -10 ] ] ];
+ function keyK641(T, k) {
+  let i = 0; while (i < T.length - 2 && k > T[i + 1][0]) i++;
+  const A = T[i], B = T[i + 1], u = Math.max(0, Math.min(1, (k - A[0]) / ((B[0] - A[0]) || 1))), e = u * u * (3 - 2 * u);
+  const L = j => [ Math.round(A[j][0] + (B[j][0] - A[j][0]) * e), Math.round(A[j][1] + (B[j][1] - A[j][1]) * e) ];
+  return { h: L(1), t: L(2), b: L(3), sh: -11 };
+ }
+ /* 1.6.2 (v641): the BTB on the same rig as the normal shots - an armless body (shotBase) in a stride pose + real arms, gloves and
+    shaft from keyframes (stick2). stick on his back (K.swap) = stick drawn first, body over it, so the shaft sits BEHIND him. */
+ window.RIG641 = {
+  btb: function(g2, p, x, y, kit, faceRight, sk, K, pose) {
+   if (off() || window.__rl_no641btb || !kit) return false;
+   const b = shotBase();
+   if (!b) return false;
+   const s = faceRight ? 1 : -1, pal = palOf(kit, sk), c = stickCols(p, isPole(p));
+   const ps = pose || [ 0, 0, 0 ], key = sideFrame(b, ps[0] || 0, ps[1] || 0, 'sh', null, ps[2] || 0);
+   const lean = ps[1] || 0, Kl = { h: [ K.h[0] - lean, K.h[1] ], t: [ K.t[0] - lean, K.t[1] ], b: [ K.b[0] - lean, K.b[1] ], swap: K.swap, sleeve: true, sh: K.sh };
+   const body = () => { let ok = false; try { if (window.V17 && typeof V17._drawP0 === 'function' && p && p.pl) ok = !!V17._drawP0(g2, key, p, kit, faceRight); } catch (e) {} if (!ok) draw0(g2, key, x, y, kit, faceRight, { skin: sk }); };
+   const stk = () => stick2(g2, x + lean * s, y + (ps[2] || 0), s, Kl, pal, c, 0, true);
+   if (K.back) { stk(); body(); } else { body(); stk(); }
+   return true;
+  }
+ };
  /* ---------- hooks ---------- */
- let cur = null, curFr = null, ns = null;
+ let cur = null, curFr = null, ns = null, pcDrawn = null;
  const draw0 = RL12.draw;
  RL12.draw = function(g2, name, x, y, kit, faceRight, opts) {
   const p = cur;
-  if (off() || !p || !kit || !FR[name] || name.indexOf('~') >= 0 || name.indexOf('a442') === 0) return draw0.apply(this, arguments);
+  const pc641 = /^(bx_)?(shoot[12]|check[01])(~[a-z0-9]+)?$/.test(name);
+  /* 1.7 (v641): a HOCKEY shot in BOX (frame 'f20_shotBody~bh612' etc.) went to the plain armless body with no stick at all - draw it on the
+     shot rig like the box passes (bent over, low sweep, stick in his gloves). Kill: __rl_no641bxhk */
+  if (!window.__rl_no641bxhk && p && kit && !off() && name.indexOf('~') > 0 && /^(bx_)?(f20_shotBody|shoot[0-2])~/.test(name) && window.RIG641) {
+   try {
+    const sh = shotOf(p);
+    if (sh && sh.type === 'hockey') {
+     const K = keyAt('hockey', Math.min(sh.e, .42)), pose = shotPose(sh.e, 'hockey') || [ 2, 0, 0 ];
+     if (RIG641.btb(g2, p, Math.round(x), Math.round(y), kit, faceRight, opts && opts.skin, K, pose)) { curFr = name; pcDrawn = p; ST.shot++; return; }
+    }
+   } catch (e) { ST.err++; }
+  }
+  if (off() || !p || !kit || !FR[name] || (name.indexOf('~') >= 0 && !pc641) || name.indexOf('a442') === 0) return draw0.apply(this, arguments);
   try {
    const sk = opts && opts.skin;
    const sh = shotOf(p);
@@ -715,6 +787,24 @@
     const k = drawShotP(g2, p, Math.round(x), Math.round(y), kit, faceRight, sk, sh, 0);
     if (k) {
      curFr = k;
+     return;
+    }
+   }
+   /* 1.6.2 (v641): passes (the short 'shoot1/2' pose after a pass) and stick checks ('check0/1') on the same rig as the shots:
+      real arms + gloves on the stick, the body in a stride / lunge, instead of a baked pose with a bare shaft line */
+   if (!sh && !window.__rl_no641pc) {
+    const t = typeof menuT !== 'undefined' ? menuT : T();
+    let K = null, pose = null;
+    if (pc641 && /shoot/.test(name) && p.shootT0 != null && t >= p.shootT0 && t - p.shootT0 < .3) {
+     const e = (t - p.shootT0) / .3;
+     if (p.h641T === p.shootT0 && SHOTK.hockey) { const e2 = e * .42; K = keyAt('hockey', e2); pose = shotPose(e2, 'hockey') || [ 2, 0, 0 ]; }   // v641: hockey pass
+     else { K = keyK641(PASSK641, e); pose = e < .35 ? [ 4, 1, 1 ] : e < .7 ? [ 3, 1, 0 ] : [ 2, 0, 0 ]; }
+    } else if (pc641 && /check/.test(name) && p.chkT0 != null && t >= p.chkT0 && t - p.chkT0 < .26) {
+     const e = (t - p.chkT0) / .26;
+     K = keyK641(CHECKK641, e); pose = e < .3 ? [ 0, -1, 0 ] : e < .65 ? [ 4, 1, 1 ] : [ 3, 1, 0 ];
+    }
+    if (K && window.RIG641 && RIG641.btb(g2, p, Math.round(x), Math.round(y), kit, faceRight, sk, K, pose)) {
+     curFr = name; pcDrawn = p;
      return;
     }
    }
@@ -770,11 +860,13 @@
   try {
    let n2 = name;
    if (SIDE_RX.test(name) || D8_RX.test(name) || D8I_RX.test(name)) n2 = remap(name, p);
+   /* 1.6.2 (v641): in the air on a jump shot the knees tuck up (side: bent legs, front/back: both feet up) */
+   if (!window.__rl_no641jump && p.__tuck641 === menuT && FR[n2]) n2 = /^d8/.test(n2) ? d8Frame(n2, 0, false, [ 2, 2 ], 'jt') : sideFrame(n2, 0, 0, 'jt', TUCK641, 0);
    if (/^(pole_)?(run|cradle|idle)|^d8|^a442_cr/.test(n2)) {
     n2 = noGlove(n2);
     /* v4046: side carry with the stick on the back side: the sprite's arms no longer reach forward to an empty spot in front of the chest */
     if (!/^d8/.test(n2) && !p.dodgeA && typeof handOf17 === 'function' && handOf17(p) < 0) n2 = backArms(n2);
-    ns = { kit: kit, skin: skin, t: T(), p: p, s: faceRight ? 1 : -1, front: /^d8(S|SE)_/.test(name), side: !/^d8/.test(name), x: Math.round(x), y: Math.round(y) };
+    ns = { nm: name, kit: kit, skin: skin, t: T(), p: p, s: faceRight ? 1 : -1, front: /^d8(S|SE)_/.test(name), side: !/^d8/.test(name), x: Math.round(x), y: Math.round(y) };
    }
    return ns0.call(this, n2, x, y, kit, faceRight, skin, shadow);
   } catch (e) {
@@ -786,6 +878,7 @@
  if (typeof hs0 === 'function') window.drawHandStick = function(x, y, hx, hy, long) {
   const N = ns;
   ns = null;
+  if (pcDrawn) { pcDrawn = null; if (!N) return; }   // v641: the rig already drew this player's stick
   const sc = window.__v17sc;
   if (off() || !N || N.t !== T() || sc && sc.glow || typeof HAS12 !== 'undefined' && !HAS12) return hs0.apply(this, arguments);
   try {
@@ -798,6 +891,8 @@
     const b = [ 0, 1, -1, 1 ][phaseOf(N.p) >> 1 & 3];
     K = hr[0] < 0 ? { h: [ -12, -18 - b ], t: [ -7, -11 ], b: [ -2, -8 ], sh: -11, swap: true, sleeve: true } : { h: [ 11, -22 - b ], t: [ 8, -11 ], b: [ 5, -8 ], sh: -11, sleeve: true };
    }
+   /* 1.6.2 (v641run): front / back / diagonal views - the gloves pump and the stick head rocks with the stride */
+   if (!N.side && !N.p.dodgeA && window.RUN641) { const w = RUN641.sway(N.nm); if (w) K = { h: [ K.h[0] + w[0], K.h[1] ], t: [ K.t[0] + w[0] * .5, K.t[1] + w[1] ], b: [ K.b[0], K.b[1] + w[1] ] }; }
    stick2(g, x, y, s, K, pal, c, 0, true);
    /* v4045: remember where this hand-stick head was drawn so the carrier's ball goes in its pocket, not under it */
    if (typeof game !== 'undefined' && game && N.p === game.carrier) N.p._442h = { t: T(), A: N.p.dodgeA || null, hs: true, tall: true, dx: Math.round(s * K.h[0]), dy: Math.round(K.h[1]), s: s };

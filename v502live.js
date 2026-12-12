@@ -560,7 +560,7 @@
   if (typeof o0 === 'function') V17.openShop = function () { refresh(); return o0.apply(this, arguments); };
  } catch (e) {}
  refresh();
- setInterval(() => { try { if (V.ready) { accept(cfg, V.src); if (typeof panelDirty === 'function' && (screen === 'menu' || screen === 'shop17' || screen === 'lo502')) panelDirty(); } } catch (e) {} }, 20000);
+ setInterval(() => { try { if (V.ready) { accept(cfg, V.src); if (typeof panelDirty === 'function' && (screen === 'menu' || screen === 'shop17' || screen === 'lo502') && !(screen === 'shop17' && W.S643 && S643.pop && !W.__rl_no644pop)) panelDirty();   /* 1.6.2 Dec 10: not while ALL PACKS is open (it closed mid-scroll) */ } } catch (e) {} }, 20000);
  setInterval(() => { try { refresh(); } catch (e) {} }, 120000);
 
  V.builtin = builtin;

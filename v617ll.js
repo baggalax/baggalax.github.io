@@ -126,7 +126,22 @@
     if (pk.length && x1 > x0) {
      y1 = Math.min(30, y1);
      const a = Math.round(m.a * (x0 - 2) + m.e), b = Math.max(0, Math.round(m.d * 0 + m.f)), w = Math.round(m.a * (x1 - x0 + 4)), h = Math.round(m.d * y1);
-     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ocB, a, b, w, h, a, b + dy, w, h); g.restore();
+     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+     if (Wn.__rl_no642pk) g.drawImage(ocB, a, b, w, h, a, b + dy, w, h);
+     else {
+      // 1.6.2 (Charlie, Dec 9: D-pole head 'deforming at the top' in the Locker League lobby): copy ONLY the picker plates
+      // (each button + its 2 px shadow), not their whole bounding box - the box also held the top of a long pole's head, which
+      // was copied 16 px lower = a second, broken head. Kill: __rl_no642pk
+      const rows = [];
+      for (const s of pk) { let r = rows.find(q => Math.abs(q.y - s.y) <= 4); if (!r) rows.push(r = { y: s.y, xa: 1e9, xb: -1e9, ya: 1e9, yb: -1e9 }); r.xa = Math.min(r.xa, s.x); r.xb = Math.max(r.xb, s.x + s.w); r.ya = Math.min(r.ya, s.y); r.yb = Math.max(r.yb, s.y + s.h); }
+      for (const r of rows) {   // each plate row: its own span (arrows + the name plate between them), 2 px shadow
+       const ya = Math.max(0, r.ya - 1), yb = Math.min(30, r.yb + 2);
+       if (yb <= ya) continue;
+       const a2 = Math.round(m.a * (r.xa - 1) + m.e), b2 = Math.round(m.d * ya + m.f), w2 = Math.round(m.a * (r.xb - r.xa + 3)), h2 = Math.round(m.d * (yb - ya));
+       if (w2 > 0 && h2 > 0) g.drawImage(ocB, a2, b2, w2, h2, a2, b2 + dy, w2, h2);
+      }
+     }
+     g.restore();
      for (const s of pk) { const q = uiSpecs.indexOf(s); if (q >= 0) uiSpecs[q].y += DY; }
     }
    } catch (e) { fail('pick', e); }

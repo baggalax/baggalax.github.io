@@ -180,7 +180,7 @@
   try {
    if (t && t.a.on) {
     const sc = SCR();
-    if (sc !== 'final' && sc !== 'defense' && sc !== 'cpu' && typeof V4.label === 'function') {
+    if (sc !== 'final' && sc !== 'defense' && sc !== 'cpu' && (sc !== 'faceoff' || window.__rl_no641tag) && !(typeof game !== 'undefined' && game && game.foa636 && !window.__rl_no641tag) && typeof V4.label === 'function') {
      // repaint v410d's tag in red while the situational BLACK is on
      const s = t.s, lab = 'THEIR D: ' + V4.label() + (s.lock ? ' + LOCK ' + s.lock.num : ''), lw = textW(lab);
      rect(W - 98 - lw, 17, lw + 4, 9, 'rgba(0,0,0,.9)');

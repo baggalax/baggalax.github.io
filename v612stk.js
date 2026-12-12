@@ -46,7 +46,8 @@
  const G0 = () => { try { return game; } catch (e) { return null; } };
  const SCR = () => { try { return screen; } catch (e) { return ''; } };
  const PPf = pid => { try { return typeof PP === 'function' ? PP(pid) : null; } catch (e) { return null; } };
- const isBox = (pid, p) => /^BX[A-Z]{3}-\d+$/.test(String(pid)) || !!(p && p.box601);
+ // 1.6.2 (Charlie, Dec 9): a TRANSFER PORTAL player has his NEW league's item rules. Kill: __rl_no643card
+ const isBox = (pid, p) => { try { if (!W.__rl_no643card && W.PT612 && typeof PT612.effBox === 'function') return !!PT612.effBox(pid); } catch (e) {} return /^BX[A-Z]{3}-\d+$/.test(String(pid)) || !!(p && p.box601); };
 
  /* ---------- item: legendary D pole stick, unbreakable* ---------- */
  const UNB = 'UNBREAKABLE* - EXCEPT BY SPECIAL DEFENSIVE STICKS.';

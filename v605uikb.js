@@ -157,6 +157,20 @@
  Wn.addEventListener('scroll', () => { if (cur) place(); }, { passive: true });
  Wn.addEventListener('resize', () => { if (cur) place(); }, true);
  setInterval(() => { if (cur) place(); }, 100);   // the keyboard slides in over ~250 ms; follow it
+ // 1.6.2 (Charlie, Dec 10: Android players can't tap buttons): on Android the keyboard can be closed with the BACK button /
+ //  swipe while the field KEEPS focus, so the DONE bar (fixed, full width, z top) stayed at the bottom of the screen over the
+ //  buttons (PLAY OFFLINE FOR NOW, the lobby's bottom row). Now: once the keyboard was seen up and the screen is back to its
+ //  full height, the field is let go (blurred) and the bar goes away. Kill: __rl_no644kb
+ let kbUp = false, kbT = 0;
+ setInterval(() => {
+  try {
+   if (!cur || Wn.__rl_no644kb) { kbUp = false; return; }
+   const vv = Wn.visualViewport, h = vv ? vv.height * (vv.scale || 1) : Wn.innerHeight;
+   const full = Math.max(lock ? lock[1] : 0, good ? good[1] : 0, 1);
+   if (h < full * .85) { kbUp = true; kbT = Date.now(); return; }
+   if (kbUp && h >= full * .95 && Date.now() - kbT > 250) { kbUp = false; LOG.kbGone = (LOG.kbGone | 0) + 1; try { cur.blur(); } catch (e) {} setTimeout(() => { try { if (cur && D.activeElement !== cur) { drop(); unlock(); } } catch (e) {} }, 120); }
+  } catch (e) {}
+ }, 150);
 
  /* ---------- 3. the loop never stalls ---------- */
  let lastRun = performance.now();

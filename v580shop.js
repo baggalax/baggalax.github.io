@@ -177,6 +177,7 @@
      const id = r && (typeof r === 'string' ? r : r.id); if (!id) return;
      if (i >= NB[t]) { if (!(id === 'pack_fit45' && !Wn.__rl_no600lo)) staged.add(id); return; } // 1.5 B66: the permanent Whale / Crown is never parked in a staging slot
      const e = by[id]; if (!e || used.has(id)) return;
+     if (e.tier !== t && !Wn.__rl_no643tier) return;   // 1.6.2 (Charlie): an item only goes in its own kind of slot (a pack never in a big banner, Whale / Crown never in a small slot); it falls back to its own tier below
      used.add(id); S[t].push(e); slotRow[id] = typeof r === 'object' ? r : {};
     });
    }

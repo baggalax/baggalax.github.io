@@ -38,7 +38,7 @@
       mini(s, cx, 140, sw - 2, '#7dff7a', .8);
       LOG.drawn++;
      }
-    } else if (LL.mode === 'lobby' && !LL.view && !LL.more) {
+    } else if (LL.mode === 'lobby' && !LL.view && !LL.more && (Wn.__rl_no646stat || !((typeof lobby !== 'undefined' && lobby && lobby.card) || (Wn.V17 && V17.pop && V17.pop())))) {   // 1.6.2 Dec 10: not over a STATS card
      // keep the count fresh while the lobby is up (cheap: 1 'me' call / 15 s)
      if (R && R.refresh && !R.down && Date.now() - lastRef > 15e3) { lastRef = Date.now(); LOG.refresh++; try { R.refresh(true); } catch (e) {} }
      const n = lobbyCount();

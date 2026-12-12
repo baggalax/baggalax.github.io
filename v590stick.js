@@ -272,6 +272,7 @@
   try {
    if (offC() || Wn.__rl_no596crisp || I.jcx == null || I.jr0 == null) return;
    const key = img.__rk15k || (curKit && curKit.rk15); if (!key || !Wn.RK15U || !RK15U.chestForKey) return;
+   if (!Wn.__rl_no637side && img.__rk15n != null && !/^(d8S_|bench_|lobby_|coach_)/.test(img.__rk15n)) return; // 1.7 (Charlie): the badge is on the FRONT - side views (matchup screen) get none
    const m = ctx.getTransform ? ctx.getTransform() : null, k = (m ? Math.hypot(m.a, m.b) : 1) * s; if (k < 4) return;
    const C = RK15U.chestForKey(key); if (!C || !C.img || C.davy || !C.half) return;
    const im = C.img; if (!(im.tagName === 'CANVAS' || (im.complete && im.naturalWidth))) return;
@@ -281,7 +282,7 @@
    ctx.restore();
   } catch (e) {}
  }
- const tag = (fn) => function (name, kit) { const c = fn.apply(this, arguments); try { if (c && typeof c === 'object') c.__rk15k = kit && kit.rk15 || null; } catch (e) {} return c; };
+ const tag = (fn) => function (name, kit) { const c = fn.apply(this, arguments); try { if (c && typeof c === 'object') c.__rk15k = kit && kit.rk15 || null; c.__rk15n = typeof name === 'string' ? name : null; } catch (e) {} return c; };
  try { if (typeof Wn.lobbyBake === 'function') Wn.lobbyBake = tag(Wn.lobbyBake); } catch (e) {}
  setTimeout(() => { try { if (Wn.V17 && typeof V17.bakeGear === 'function' && !V17.bakeGear.__t596) { const b = tag(V17.bakeGear); b.__t596 = 1; V17.bakeGear = b; } } catch (e) {} }, 0);
  let curKit = null; // the kit RL12.draw is drawing right now (set below): the badge/crown follow the uni id, not a colour read-back

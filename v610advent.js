@@ -151,7 +151,7 @@
 
  /* ---------- the lobby graphic (box lobby) ---------- */
  const SCR = () => { try { return screen; } catch (e) { return ''; } };
- function boxLobby() { try { return SCR() === 'menu' && !!(Wn.BOX601 && BOX601.lobby && BOX601.lobby()) && !(document.getElementById('panel') && document.getElementById('panel').offsetParent) && !document.querySelector('.adv610,.pv602,.cp600,.x610pop'); } catch (e) { return false; } }
+ function boxLobby() { try { return SCR() === 'menu' && !!(Wn.BOX601 && BOX601.lobby && BOX601.lobby()) && !(document.getElementById('panel') && document.getElementById('panel').offsetParent) && !document.querySelector('.adv610,.pv602,.cp600,.x610pop') && (Wn.__rl_no646adv || !((typeof lobby !== 'undefined' && lobby && lobby.card) || (Wn.V17 && V17.pop && V17.pop()))); }   /* 1.6.2 Dec 10: not over a player's STATS card / a popup (kill __rl_no646adv) */ catch (e) { return false; } }
  let CC = { t: 0, c: null };
  const calC = () => { const t = performance.now(); if (t - CC.t > 1000) CC = { t, c: cal() }; return CC.c; };
  function spot() {   // under the record line of the right panel, left-aligned with the TEAMS + RATINGS button

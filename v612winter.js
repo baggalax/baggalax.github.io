@@ -118,6 +118,13 @@
  } catch (e) { fail('wrapStep', e); }
 
  /* ================= ART: elf ears frame variants ================= */
+ const EAR_S = '\uE900', EAR_s = '\uE901';   // 1.7: ear skin letters (= S / s) - see ears()
+ try {
+  const P0 = RL12.palette;
+  if (typeof P0 === 'function' && !P0.__e639) { RL12.palette = function () { const p = P0.apply(this, arguments); try { if (p) { p[EAR_S] = p.S; p[EAR_s] = p.s; } } catch (e) {} return p; }; RL12.palette.__e639 = 1; }
+  const G0 = RL12.g27;   // special kits (skeleton...) recolour by letter: an ear letter asks for skin
+  if (typeof G0 === 'function' && !G0.__e639) { RL12.g27 = function (kit, ch) { const a = Array.prototype.slice.call(arguments); if (ch === EAR_S) a[1] = 'S'; else if (ch === EAR_s) a[1] = 's'; return G0.apply(this, a); }; RL12.g27.__e639 = 1; }
+ } catch (e) { fail('earpal', e); }
  const base = n => String(n).split('~')[0];
  const FRONTN = /^bench|^lobby|^d8[SN]_|^bx_lobby|^bx_d8[SN]_|^bx_bench|^bxgoalie_(stand|kneel)_front|^bxgoalie_kneel_back|^bxgoalie_.*(front|back)/;
  const isH = ch => ch === 'H' || ch === 'h' || ch === 'w';
@@ -157,7 +164,12 @@
    const ex = a + 1;
    cells.push([ex + 1, ym, 's'], [ex, ym - 1, 'S'], [ex + 1, ym - 1, 'S'], [ex - 1, ym - 2, 'S'], [ex, ym - 2, 'S'], [ex - 2, ym - 3, 'S']);
   }
-  for (const [x, y, c] of cells) put(R, x, y, c);
+  // 1.7 (Charlie, Dec 6: 'visor totally wrong' with ELF EARS on): the ears were plain skin letters, so the visor (items17
+  // bakeGear: the first skin rows under the helmet) started on the ear tips - the glass covered the eyes + the wrong rows and
+  // the ears turned visor-coloured. Ears now use their own skin letters (same colours, palette aliases below), so the visor
+  // finds the real face. Kill: window.__rl_no639ear (read when an ear frame is first made).
+  const EC = c => Wn.__rl_no639ear ? c : c === 'S' ? EAR_S : c === 's' ? EAR_s : c;
+  for (const [x, y, c] of cells) put(R, x, y, EC(c));
   const mine = new Set(cells.map(c => c[0] + ',' + c[1]));
   for (const [x, y] of cells) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [-1, -1], [1, -1]]) { const nx = x + dx, ny = y + dy; if (!mine.has(nx + ',' + ny) && at(R, nx, ny) === '.') put(R, nx, ny, 'o'); }
   return true;

@@ -17,7 +17,7 @@
  const off = () => !!Wn.__rl_no634dbg;
  const LOG = { copies: 0, fails: 0, holds: 0, fb: 0, err: [] };
  const fail = (w, e) => { if (LOG.err.length < 10) LOG.err.push(w + ': ' + String(e && e.message || e).slice(0, 120)); };
- const KEYS = [['rl_clip633', 6], ['rl_blank631', 6], ['rlx_menuerr631', 6]];
+ const KEYS = [['rl_clip633', 6], ['rl_blank631', 6], ['rlx_menuerr631', 6], ['rl_sz643err', 4], ['szlost645', 5]];
  const scrub = s => String(s).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '<email>');
 
  function text() {

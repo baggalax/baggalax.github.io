@@ -264,7 +264,7 @@
  // the company's round logo (96x96 png); badges at 2x+ draw it scaled down smoothly, smaller ones use the 16x16 mark
  const logoImg = new Image();
  const logoAt = new Map;
- logoImg.onload = () => { logoAt.clear(); try { if (typeof badgeUrls === 'object' && badgeUrls) delete badgeUrls[ID]; } catch (e) {} };
+ logoImg.onload = () => { logoAt.clear(); try { fineC.clear(); } catch (e) {} try { if (typeof badgeUrls === 'object' && badgeUrls) delete badgeUrls[ID]; } catch (e) {} };
  logoImg.src = LOGO_PNG;
  function logoCanvas(n) {
   n = Math.max(8, Math.min(96, n | 0));
@@ -281,6 +281,33 @@
   return c;
  }
  V.logoCanvas = logoCanvas;
+ // 1.6.2 (Charlie, Dec 9: 'the Good Stick logo on the scoreboard team bar is different - it should be their exact logo,
+ //  the same everywhere'): badge (scoreboard, menus, field centre) and the big chest logo now draw THE REAL round logo
+ //  (gs486logo96.png) at the screen's own pixel size, cut to 3 tones (black / grey / white) so it stays crisp pixel art.
+ //  Before: a hand-made scribble raster at game pixels, or a plain 16x16 ring. Kill: __rl_no643gsl
+ const fineC = new Map;
+ const scaleOfG = () => { try { const t = g.getTransform(); return Math.max(1, Math.abs(t.a) || 1); } catch (e) { return 1; } };
+ function logoFine(dp) {
+  dp = Math.max(8, Math.min(192, Math.round(dp)));
+  if (win.__rl_no643gsl || !(logoImg.complete && logoImg.naturalWidth > 0)) return null;
+  if (fineC.has(dp)) return fineC.get(dp);
+  const [c, x] = mk(dp, dp);
+  x.imageSmoothingEnabled = true; try { x.imageSmoothingQuality = 'high'; } catch (e) {}
+  x.drawImage(logoImg, 0, 0, dp, dp);
+  try {
+   const d = x.getImageData(0, 0, dp, dp), q = d.data;
+   for (let i = 0; i < q.length; i += 4) {
+    if (q[i + 3] < 110) { q[i + 3] = 0; continue; }
+    const l = .3 * q[i] + .59 * q[i + 1] + .11 * q[i + 2];
+    const v = l > 150 ? [ 244, 244, 244 ] : l > 70 ? [ 150, 150, 155 ] : [ 18, 18, 20 ];
+    q[i] = v[0]; q[i + 1] = v[1]; q[i + 2] = v[2]; q[i + 3] = 255;
+   }
+   x.putImageData(d, 0, 0);
+  } catch (e) { fail('fine', e); }
+  fineC.set(dp, c);
+  return c;
+ }
+ V.logoFine = logoFine;
  let markC = null;
  function markCanvas() { if (!markC) { const m = mk(16, 16); grid(m[1], MARK16, MPAL); markC = m[0]; } return markC; }
  try {
@@ -294,7 +321,9 @@
     g.fillStyle = '#e6eaee';
     for (let r = -1; r <= n; r++) for (let q = -1; q <= n; q++) { const d = Math.hypot(q + .5 - r0, r + .5 - r0); if (d <= r0 + 1 && d > r0 - .2) g.fillRect(x0 + q, y0 + r, 1, 1); }
     const s0 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-    if (n < 16) g.drawImage(logoRaster(n), x0, y0);
+    const lf = logoFine(n * scaleOfG());
+    if (lf) g.drawImage(lf, x0, y0, n, n);
+    else if (n < 16) g.drawImage(logoRaster(n), x0, y0);
     else { const f = Math.floor(n / 16), m = 16 * f, o = Math.floor((n - m) / 2); g.drawImage(markCanvas(), x0 + o, y0 + o, m, m); }
     g.imageSmoothingEnabled = s0;
    } catch (e) { if (!V.bErr) { V.bErr = 1; fail('badge', e); } return B0.apply(this, arguments); }
@@ -324,13 +353,13 @@
      if (!f) return r;
      const pl = plan(f[3], name), L = pl && pl.logo;
      if (!L) return r;
-     const n = Math.round(L.d * k), lc = logoRaster(n);
+     const n = Math.round(L.d * k), lc = logoFine(n * scaleOfG()) || logoRaster(n);
      const x0 = lobbyHeroGeo(cx, pos, k, flip, side).x0 + Math.round(slide), y0 = Math.round(feetY - f[1] * k);
      const ccx = flip ? L.w - L.cx : L.cx;
      const a0 = g.globalAlpha, s0 = g.imageSmoothingEnabled;
      g.globalAlpha = alpha == null ? 1 : alpha;
      g.imageSmoothingEnabled = false;
-     if (lc) g.drawImage(lc, Math.round(x0 + ccx * k - n / 2), Math.round(y0 + L.cy * k - n / 2));
+     if (lc) g.drawImage(lc, Math.round(x0 + ccx * k - n / 2), Math.round(y0 + L.cy * k - n / 2), n, n);
      // the long sleeves, drawn at the finer pixel size like the logo: a seam line between arm and body, and the
      // black / white / black sleeve stripes near the elbow, all the way down to the glove in jersey colour
      try {

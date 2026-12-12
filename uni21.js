@@ -209,7 +209,10 @@
  }
  function aiK(tid, vsKit, home) {
   if (home) return 0;
-  return cdist(kitOf(tid, 0).jersey, vsKit.jersey) >= cdist(WHITE, vsKit.jersey) ? 0 : 1;
+  // 1.7: the away CPU picked kit 1 as if it were always WHITE - the Santa Fe Elves' kit 1 is ELF RED, so they wore red against a red team.
+  // Compare with the colour kit 1 really is (kill __rl_no641aik)
+  let k1 = WHITE; try { if (!window.__rl_no641aik) { const b = kitOf(tid, 1); if (b && b.jersey) k1 = b.jersey; } } catch (e) {}
+  return cdist(kitOf(tid, 0).jersey, vsKit.jersey) >= cdist(k1, vsKit.jersey) ? 0 : 1;
  }
  const alike = (a, b) => cdist(a.jersey, b.jersey) < 70;
  const U = {

@@ -328,7 +328,7 @@
   const LF0 = Wn.lobbyFrame;
   if (typeof LF0 === 'function') Wn.lobbyFrame = function () {
    const n = LF0.apply(this, arguments);
-   try { if (sprOn() && typeof n === 'string' && Wn.__v17hp && !/goalie/.test(n)) { const m = modeOfId(Wn.__v17hp, 0, boxScene()); if (m) { const h = hybrid(n, m); if (h) return h; } } } catch (e) { fail('lobby', e); }
+   try { if (sprOn() && typeof n === 'string' && Wn.__v17hp && !/goalie/.test(n)) { const m = modeOfId(Wn.__v17hp, 0, boxScene() || (!Wn.__rl_no643card && typeof screen !== 'undefined' && screen === 'card28' && effBox(Wn.__v17hp)));   /* 1.6.2: card equip screen = his league */ if (m) { const h = hybrid(n, m); if (h) return h; } } } catch (e) { fail('lobby', e); }
    return n;
   };
  } catch (e) { fail('wrapLF', e); }
@@ -478,7 +478,10 @@
  function outline(root) {
   if (off()) { D.querySelectorAll('.c17.pt612').forEach(e => e.classList.remove('pt612')); return; }
   try {
-   (root || D).querySelectorAll('.c17[data-pid]').forEach(e => { const on = S.c[e.getAttribute('data-pid')] === 1; if (on !== e.classList.contains('pt612')) e.classList.toggle('pt612', on); });
+   // someone else's public profile: your own portals don't apply to their cards. Online is field only, so on their
+   //  profile a card is portaled only if it's a box card (Charlie Dec 10: a field goalie showed a portal outline). kill __rl_no651ptprof
+   let rv = false; try { const v = Wn.RK15LL && RK15LL.view; rv = !Wn.__rl_no651ptprof && !!v && !v.me && scr() === 'gear17'; } catch (x) {}
+   (root || D).querySelectorAll('.c17[data-pid]').forEach(e => { const pid = e.getAttribute('data-pid'), on = rv ? !!baseBox(pid) : S.c[pid] === 1; if (on !== e.classList.contains('pt612')) e.classList.toggle('pt612', on); });
   } catch (e) {}
  }
  try {

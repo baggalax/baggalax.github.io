@@ -120,7 +120,7 @@
  /* ================= 3) ADVENT CALENDAR: above STATS in the box lobby ================= */
  const offA = () => !!(Wn.__rl_no631adv || Wn.__rl_no631 || Wn.__rl_no610 || Wn.__rl_no610adv);
  const scr = () => { try { return screen; } catch (e) { return ''; } };
- const boxLobby = () => { try { return scr() === 'menu' && !!(Wn.BOX601 && BOX601.lobby && BOX601.lobby()) && !(document.getElementById('panel') && document.getElementById('panel').offsetParent) && !document.querySelector('.adv610,.pv602,.cp600,.x610pop,.x631pop'); } catch (e) { return false; } };
+ const boxLobby = () => { try { return scr() === 'menu' && !!(Wn.BOX601 && BOX601.lobby && BOX601.lobby()) && !(document.getElementById('panel') && document.getElementById('panel').offsetParent) && !document.querySelector('.adv610,.pv602,.cp600,.x610pop,.x631pop') && (Wn.__rl_no646adv || !((typeof lobby !== 'undefined' && lobby && lobby.card) || (Wn.V17 && V17.pop && V17.pop()))); } catch (e) { return false; } };   // 1.6.2 Dec 10: not over a STATS card / popup
  let statsBox = null;
  try {   // the lobby STATS button (v617ll / v604lobby armBtn -> button()): remember where it is drawn this frame
   const B0 = Wn.button;

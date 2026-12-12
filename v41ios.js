@@ -30,7 +30,12 @@
   if (!R.ios) return;
   document.documentElement.classList.add('ios41');
   // ---------- 2. the API base ----------
-  var onWeb = location.protocol === 'http:' || location.protocol === 'https:';
+  // 1.6.2 (Charlie, Dec 8, Android: MAKE MY ACCOUNT said 'bad answer (200)'): the Android shell serves the game from
+  // https://localhost, so the old 'http(s) page = website' test thought it was the website and sent /api to the phone's own
+  // files (which answer the game page, status 200). Inside the native app (iOS or Android) /api always goes to the server.
+  var native = false;
+  try { native = !!(cap && (typeof cap.isNativePlatform === 'function' ? cap.isNativePlatform() : (plat === 'ios' || plat === 'android'))); } catch (e) { }
+  var onWeb = !native && (location.protocol === 'http:' || location.protocol === 'https:');
   R.api = W.RL41_API || (onWeb ? '' : R.site);
   if (R.api) {
     var F0 = W.fetch;

@@ -54,12 +54,16 @@
  function price(id, d) { try { const L = Wn.LIVEOPS, p = L && L.price ? L.price(id) : null; return p != null ? p : d; } catch (e) { return d; } }
  function costSync() { try { for (const k in PK) if (V17.PACKS[k]) V17.PACKS[k].cost = price('pack_' + k, PK[k].cost); } catch (e) {} }
  function shown(id) { try { const L = Wn.LIVEOPS; if (!L || typeof L.shopOn !== 'function' || typeof L.section !== 'function') return true; const h = L.price(id) != null || L.section(id) != null; return h ? L.shopOn(id) : true; } catch (e) { return true; } }
+ // 1.7 (Charlie): an owned pack can be bought again for what repeats - its celly and stackable gear (sticks, tape, cleats ...);
+ // the team, uniforms and cards come once. Kill __rl_no638again
+ const rep631 = id => { const it = V17.BY[id]; if (!it || /^team_/.test(id) || it.pc27 || it.crew || it.trophy || it.sec === 'uni21' || it.leg20) return false; return it.sec === 'celly' || !!it.slot; };
+ const again631 = k => { try { return PK[k].items().filter(id => id && V17.BY[id] && rep631(id)); } catch (e) { return []; } };
  function install() {
   for (const k in PK) if (!V17.PACKS[k]) V17.PACKS[k] = { n: PK[k].n, cost: PK[k].cost, cat: 'v38', v38: 1, x631: 1, d: PK[k].d, slots: (PK[k].tid ? [0, 1, 2, 3] : [0, 1, 2]).map(() => [100, 0, 0]) };
   if (Wn.V38P && !V38P.__x631) {
    const M0 = V38P.mine, O0 = V38P.open, A0 = V38P.art, N0 = V38P.noRepeat;
    V38P.mine = k => PK[k] ? !off() : M0(k);
-   V38P.open = (k, r) => { if (!PK[k]) return O0(k, r); const L = PK[k].items().concat(PK[k].tid && Wn.X631G3 ? [X631G3.packCard(PK[k].tid)] : []).filter(id => id && V17.BY[id]); LOG.opened.push([k, L.length]); return L.length ? L : O0('basic', r); };
+   V38P.open = (k, r) => { if (!PK[k]) return O0(k, r); if (!Wn.__rl_no638again && owns(k) && k !== 'cw631') { const Lr = again631(k); LOG.opened.push([k, 'again', Lr.length]); if (Lr.length) return Lr; } const L = PK[k].items().concat(PK[k].tid && Wn.X631G3 ? [X631G3.packCard(PK[k].tid)] : []).filter(id => id && V17.BY[id]); LOG.opened.push([k, L.length]); return L.length ? L : O0('basic', r); };
    V38P.art = k => PK[k] ? { col: PK[k].col, lab: PK[k].lab, sub: PK[k].sub } : A0(k);
    if (typeof N0 === 'function') V38P.noRepeat = function (kind) { if (PK[kind]) return 0; return N0.apply(this, arguments); };   // fixed contents: never swapped
    V38P.__x631 = 1;
@@ -77,7 +81,7 @@
    const B1 = function (k) {
     if (!off() && PK[k]) {
      costSync(); X.buildPlayers();
-     if (owns(k)) { toast('YOU ALREADY HAVE ' + PK[k].n, '#7dff9a'); return; }
+     if (owns(k) && (Wn.__rl_no638again || k === 'cw631' || !again631(k).length)) { toast('YOU ALREADY HAVE ' + PK[k].n, '#7dff9a'); return; }
      if (!shown('pack_' + k)) { toast(PK[k].n + ' IS NOT ON SALE RIGHT NOW', '#ff9a8a'); return; }
      const s = ST(), b4 = s ? s.chinos : null;
      const r = B0.apply(this, arguments);
@@ -170,8 +174,9 @@
   const cost = V17.PACKS[k].cost, own = owns(k), can = (st.chinos | 0) >= cost;
   let icons = ''; try { icons = (k === 'cw631' ? X.CWIDS : P.items()).filter(id => V17.BY[id]).map(id => '<span' + (has(id) && k === 'cw631' ? ' class="x631got"' : '') + '><img alt="" src="' + V17.iconUrl(id) + '"></span>').join(''); } catch (e) { fail('icons', e); }
   const chips = P.chips.map(t => '<span>' + px(t, 2, '#0b1a20') + '</span>').join('<em>+</em>');
-  const btn = own ? '<div class="s6buyw"><button type="button" data-a="v17buy" data-v="' + k + '" class="s6buy own big" aria-label="' + esc(P.n) + ' OWNED"><b>OWNED</b></button></div>'
-   : '<div class="s6buyw"><button type="button" data-a="v17buy" data-v="' + k + '" class="s6buy ' + (can ? 'ok' : 'no') + ' big" aria-label="BUY ' + esc(P.n) + ' ' + cost + ' DIMES"><small>BUY</small><span class="coin17"></span><b>' + cost + '</b></button>' + (can ? '' : '<div class="s6need x631need">' + px('NEED ' + (cost - (st.chinos | 0)) + ' MORE', 1.5, '#ff9a8a') + '</div>') + '</div>';
+  const re = own && !Wn.__rl_no638again && k !== 'cw631' && again631(k).length > 0;
+  const btn = own && !re ? '<div class="s6buyw"><button type="button" data-a="v17buy" data-v="' + k + '" class="s6buy own big" aria-label="' + esc(P.n) + ' OWNED"><b>OWNED</b></button></div>'
+   : '<div class="s6buyw' + (re ? ' ag581' : '') + '">' + (re ? '<span class="own581">OWNED</span>' : '') + '<button type="button" data-a="v17buy" data-v="' + k + '" class="s6buy ' + (can ? 'ok' : 'no') + ' big" aria-label="BUY ' + esc(P.n) + ' ' + cost + ' DIMES"><small>' + (re ? 'BUY AGAIN' : 'BUY') + '</small><span class="coin17"></span><b>' + cost + '</b></button>' + (can ? '' : '<div class="s6need x631need">' + px('NEED ' + (cost - (st.chinos | 0)) + ' MORE', 1.5, '#ff9a8a') + '</div>') + '</div>';
   return '<div class="s6hero x631h x631-' + k + '" data-x631="' + k + '" style="--bd:' + P.bd + ';background-image:' + BG[k] + '"><div class="x631fx"></div><div class="s6shine"></div>' +
    '<span class="s6rb s6rb-' + P.rb[1] + '">' + px(P.rb[0], 2, '#ffffff') + '</span><div class="s6tmw"></div>' +
    '<div class="s6hl"><div class="s6frame"><img class="s6ha" alt="" src="' + packArt(k) + '"></div></div>' +

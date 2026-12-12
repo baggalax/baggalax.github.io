@@ -37,7 +37,7 @@
   if (!pid || isBoxId(pid)) return false;          // box ids: v602boxgear already does it
   try { if (pid === ME && Wn.CAR459 && CAR459.get) { const C = CAR459.get(); if (C && (C.stage === 'box' || C.lvl === 'box')) return true; } } catch (e) {}
   try { if (Wn.FM460 && FM460.isBox && FM460.isBox() && /^FM6/.test(String(pid))) return true; } catch (e) {}
-  try { if (Wn.PT612 && PT612.effBox && !isBoxId(pid) && PT612.isPt && PT612.isPt(pid) && PT612.effBox(pid)) return true; } catch (e) {}
+  try { if (Wn.PT612 && PT612.effBox && !isBoxId(pid) && PT612.isPt && PT612.isPt(pid) && PT612.effBox(pid) && (Wn.__rl_no637ptfield || (!Wn.__rl_no643card && typeof screen !== 'undefined' && screen === 'card28') || (Wn.BOX601 && BOX601.lobby && BOX601.lobby()) || (typeof game !== 'undefined' && game && game.box601 && !game.over))) return true; } catch (e) {}   // 1.7: field gear outside box
   try { const G = typeof game !== 'undefined' ? game : null; if (G && G.box601 && !G.over && Array.isArray(G.players) && G.players.some(p => p && p.pl && p.pl.id === pid)) return true; } catch (e) {}
   return false;
  }

@@ -201,9 +201,9 @@
    { go: 'home', t: H(/TEAMS \+ RATINGS$/), tip: 'CARD TEAMS ARE MADE IN TEAMS + RATINGS.' },
    { go: 'teams', t: H(/ADD CARD TEAM$/), tip: 'ADD CARD TEAM MAKES A NEW TEAM FROM YOUR PLAYER CARDS.' },
    { go: 'teams', t: H(/ADD CARD TEAM$/), tip: 'ADD 12+ PLAYER CARDS WITH A GOALIE. YOUR STARTER GIFT CARDS COUNT.' },
-   { go: 'teams', t: H(/TEAM-(ct|CT)/), tip: 'YOUR CARD TEAMS SHOW HERE. TAP ONE LATER TO EDIT IT.' },
+   { go: 'teams', t: H(/TEAM-SZ0/), tip: 'YOUR CARD TEAMS SHOW HERE. TAP ONE LATER TO EDIT IT.' },
    { skip: () => !signed(), go: 'll', t: H(/LINEUP$/), tip: 'SET THE LINEUP: WHO STARTS FOR YOUR CARD TEAM.' },
-   { go: 'teams', t: H(/TEAM-(ct|CT)/), alt: H(/ADD CARD TEAM$/), tip: 'COACH CARD: IN YOUR CARD TEAM, PICK A COACH CARD IN THE HEAD COACH SLOT. IT BOOSTS YOUR TEAM.' }
+   { go: 'teams', t: H(/TEAM-SZ0/), alt: H(/ADD CARD TEAM$/), tip: 'COACH CARD: IN YOUR CARD TEAM, PICK A COACH CARD IN THE HEAD COACH SLOT. IT BOOSTS YOUR TEAM.' }
   ] }
  };
  let cur = null, el = null; // cur = { parts: ['A','B','C'], p, i, why }
@@ -320,7 +320,7 @@
   try { if (c && c.back) c.back(); else if (c && c.why !== 'partC') NAV.home(); } catch (e) {}
  }
  function start(parts, why) {
-  if (cur || Wn.__rl_no598tut) return false;
+  if (cur || Wn.__rl_no598tut && !(why === 'partC' && !Wn.__rl_no641ct)) return false;   // 1.7: MAKING A CARD TEAM stays on (Charlie: a new player gets the card-team tutorial when he goes ONLINE). Kill __rl_no641ct
   cur = { parts: parts || ['A', 'B', 'C'], p: 0, i: 0, why: why || 'welcome', went: '', goName: null };
   show(); return true;
  }
@@ -334,7 +334,7 @@
    const o0 = LLo.open;
    LLo.open = function () {
     const r = o0.apply(this, arguments);
-    try { if (!cur && !Wn.__rl_no598tut && LLo.mode === 'noteam' && !cardTeams().length && !tutState().c) { NAV.teams(); start(['C'], 'partC'); } } catch (e) { fail('partC', e); }
+    try { if (!cur && (!Wn.__rl_no598tut || !Wn.__rl_no641ct) && LLo.mode === 'noteam' && !cardTeams().length && !tutState().c) { NAV.teams(); start(['C'], 'partC'); } } catch (e) { fail('partC', e); }
     return r;
    };
   }

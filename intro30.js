@@ -218,7 +218,15 @@
   if (a31 === 'full') {
    sk.style.right = L.I.r + 10 + 'px';
    sk.style.bottom = L.I.b + 10 + 'px';
-   ST.lay = { full31: 1, side: !!L.side, hint: '', vw: vw, vh: vh, insets: L.I };
+   ST.lay = { full31: 1, side: !!L.side, hint: L.side ? HINT_TURN : '', vw: vw, vh: vh, insets: L.I };
+   // phone held upright: keep the TURN YOUR PHONE hint on top of the Christmas screen
+   if (L.side) try {
+    const td2 = Math.max(2, Math.round(L.d)), tx = Math.round((L.I.l + 12) * dpr), ty = H - Math.round((L.I.b + 14) * dpr) - 5 * td2;
+    const w2 = tw(HINT_TURN, td2) + 6 * td2;
+    g.fillStyle = 'rgba(7,11,26,.78)'; g.fillRect(tx - 2 * td2, ty - 2 * td2, w2 + 4 * td2, 9 * td2);
+    glyphs(HINT_TURN, tx, ty, td2, '#ffd23a');
+    turnArrow(tx + tw(HINT_TURN, td2) + 3 * td2, ty, td2, '#ffd23a', p);
+   } catch (e) {}
    return;
   }
   {

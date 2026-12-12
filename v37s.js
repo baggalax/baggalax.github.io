@@ -18,7 +18,8 @@
   added = true;
   for (const k in ADD) if (!RL12.FR[k]) RL12.FR[k] = ADD[k];
  }
- const T_REACH = .05, T_MID = .12, DUR = .23, REACH = 15, NEAR_LOOSE = 26;
+ // 1.6.2 (v641, Charlie): he stays bent over a little longer after a ground ball (the hockey pass / shot window). Kill __rl_no641bend
+ const B641 = !window.__rl_no641bend, T_REACH = B641 ? .08 : .05, T_MID = B641 ? .17 : .12, DUR = B641 ? .32 : .23, REACH = 15, NEAR_LOOSE = 26;
  function on() {
   return !window.__rl_no37s && !window.__rl_v124gb && typeof HAS12 !== 'undefined' && HAS12;
  }
@@ -249,6 +250,8 @@
  }
  window.V37S = {
   on: on,
+  scoopOn: scoopOn,
+  DUR: DUR,
   S: S,
   frames: ADD,
   addFrames: addFrames,

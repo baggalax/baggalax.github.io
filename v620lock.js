@@ -67,7 +67,18 @@
  // 3) uniform tiles have no rarity (kill __rl_no620uni2): the UGLY SWEATER KIT tile (v610xmas) was drawn as a legendary (r2,
  //  gold) tile; every uniform tile now has the plain uniform tile look (like THE WHALE / THE CROWN and every team kit)
  function plainUni() { if (Wn.__rl_no620uni2) return; try { for (const t of D.querySelectorAll('#panel .c17.uni17[data-a="x610sw"]')) for (const c of ['r0', 'r1', 'r2']) if (t.classList.contains(c)) t.classList.remove(c); } catch (e) {} }
- const fix = () => { order(); extra(); plainUni(); if (Wn.__rl_no620run) return; try { const b = D.querySelector('#panel [data-a="f590run"]'); if (b && b.textContent !== 'RUNOUTS & FX') { b.textContent = 'RUNOUTS & FX'; L.n++; } } catch (e) {} };
+ // 1.7 (Charlie): CAREER goes first, above FIELD (a career card can be a box player), then FIELD + its rarities. Kill __rl_no638car
+ function careerFirst() {
+  if (Wn.__rl_no638car) return;
+  try {
+   const P = D.getElementById('panel'); if (!P) return;
+   const F = [...P.querySelectorAll('.sec17.bc601')].find(s => head(s) === 'FIELD'); if (!F) return;
+   const C = [...F.parentNode.children].find(s => /^CAREER/.test(head(s)));
+   if (C && C.compareDocumentPosition(F) & Node.DOCUMENT_POSITION_FOLLOWING) return;   // already above FIELD
+   if (C) F.parentNode.insertBefore(C, F);
+  } catch (e) { L.err = String(e && e.message || e); }
+ }
+ const fix = () => { order(); extra(); careerFirst(); plainUni(); if (Wn.__rl_no620run) return; try { const b = D.querySelector('#panel [data-a="f590run"]'); if (b && b.textContent !== 'RUNOUTS & FX') { b.textContent = 'RUNOUTS & FX'; L.n++; } } catch (e) {} };
  function hook() { const p = D.getElementById('panel'); if (!p) return false; try { new MutationObserver(fix).observe(p, { childList: true, subtree: true }); } catch (e) { return false; } fix(); return true; }
  if (!hook()) { let k = 0; const iv = setInterval(() => { if (hook() || ++k > 40) clearInterval(iv); }, 250); }
 })();

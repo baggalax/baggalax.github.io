@@ -668,6 +668,34 @@
  function withV17(p, fn) { const a = W0.__v17p, b = W0.__v17sc; W0.__v17p = p; try { W0.__v17sc = W0.V17 && game && game.g17 ? V17.handStickCols(p) : null; } catch (e) { W0.__v17sc = null; } try { fn(); } finally { W0.__v17p = a; W0.__v17sc = b; } }
  function trailPush(p, wx, wy) { const T = p.__tr609 = p.__tr609 || []; const l = T[T.length - 1]; if (!l || l[0] !== wx || l[1] !== wy) { T.push([wx, wy, menuT]); if (T.length > 7) T.shift(); } }
  function trailDraw(p, col) { const T = p.__tr609; if (!T) return; for (let i = 0; i < T.length - 1; i++) { const a = (i + 1) / T.length * .7; px(Math.round(T[i][0]), Math.round(T[i][1]), 'rgba(' + col + ',' + a.toFixed(2) + ')'); } }
+ // 1.6.2 (v641) BTB rig keyframes, body space (+x = the way he faces = away from the cage, y up from his feet): h = stick head,
+ // t = top glove, b = bottom glove. Cradle -> lift by the ear -> drop behind the head -> whip low past the back hip -> follow.
+ const BTB641 = [[0, [8, -19], [6, -7], [3, -4]], [.14, [5, -26], [3, -11], [1, -7]], [.25, [0, -31], [-1, -17], [-1, -12]], [.45, [-6, -28], [-3, -15], [-1, -11]],
+  [.58, [-11, -17], [-4, -10], [-1, -8]], [.75, [-13, -9], [-5, -8], [-1, -7]], [1, [-10, -13], [-4, -9], [-1, -7]]];
+ // 1.6.2 (v641) question mark on the same rig: QA = stick comes up over his head (facing away from the cage), QB = hooked over the
+ // shoulder toward the cage and down. Same head path as before (the "?" dots), now with real hands; on his back = behind him.
+ const QA641 = [[0, [6, -23], [4, -11], [2, -8]], [.35, [5, -31], [1, -17], [1, -13]], [.7, [1, -35], [0, -19], [0, -15]], [1, [-4, -33], [-1, -19], [0, -15]]];
+ const QB641 = [[0, [-4, -33], [-1, -19], [0, -15]], [.25, [-7, -27], [-3, -16], [-1, -13]], [.45, [-5, -21], [-3, -13], [-1, -10]],
+  [.6, [-2, -18], [-2, -11], [0, -8]], [.8, [-9, -12], [-4, -9], [-1, -7]], [1, [-8, -14], [-4, -10], [-1, -8]]];
+ function keyK641(T, k) {
+  let i = 0; while (i < T.length - 2 && k > T[i + 1][0]) i++;
+  const A = T[i], B = T[i + 1], u = Math.max(0, Math.min(1, (k - A[0]) / ((B[0] - A[0]) || 1))), e = u * u * (3 - 2 * u);
+  const L = j => [Math.round(A[j][0] + (B[j][0] - A[j][0]) * e), Math.round(A[j][1] + (B[j][1] - A[j][1]) * e)];
+  return { h: L(1), t: L(2), b: L(3), sh: -11 };
+ }
+ function qK641(kind, k) {
+  const K = keyK641(kind === 'qa' ? QA641 : QB641, k);
+  K.back = kind === 'qa' ? k > .3 : true; K.swap = K.back;
+  K.pose = kind === 'qa' ? (k < .5 ? [0, 0, 0] : [0, -1, 0]) : (k < .3 ? [0, -1, 0] : k < .7 ? [4, 1, 1] : [3, 1, 0]);
+  return K;
+ }
+ function btbK641(k) {
+  let i = 0; while (i < BTB641.length - 2 && k > BTB641[i + 1][0]) i++;
+  const A = BTB641[i], B = BTB641[i + 1], u = Math.max(0, Math.min(1, (k - A[0]) / ((B[0] - A[0]) || 1))), e = u * u * (3 - 2 * u);
+  const L = j => [Math.round(A[j][0] + (B[j][0] - A[j][0]) * e), Math.round(A[j][1] + (B[j][1] - A[j][1]) * e)];
+  const pose = k < .25 ? [0, 0, 0] : k < .45 ? [0, -1, 0] : k < .62 ? [4, 1, 1] : k < .8 ? [3, 1, 0] : [2, 0, 0];
+  return { h: L(1), t: L(2), b: L(3), sh: -11, swap: k >= .1, back: k >= .1, pose: pose };
+ }
  function headWorld(p, X, Y, hx, hy) { const wx = X + (hx - X) * PSC, wy = Y + (hy - Y) * PSC; p.__h609 = [wx, wy, menuT]; return [wx, wy]; }
  function bodyName(p, n) { try { return typeof d8frame === 'function' ? d8frame(p, n) : n; } catch (e) { return n; } }
  function drawAnim(p, kit, faceRight, DP, self, args) {
@@ -678,7 +706,8 @@
    const z = Math.round((box() ? 6 : 7) * (W0.W612 && W0.W612.jumpMul ? W0.W612.jumpMul(p) : 1) * Math.sin(Math.PI * k));   // 1.6 B11: BOUNCE BOOTS (v612winter)
    shadowAt(p, z);
    const y0 = p.y; p.y -= z; shOff++;
-   try { DP.apply(self, args); } finally { shOff--; p.y = y0; }
+   p.__tuck641 = z >= 2 ? menuT : 0;   // 1.6.2: knees tuck while he is up (v442 reads it)
+   try { DP.apply(self, args); } finally { shOff--; p.y = y0; p.__tuck641 = 0; }
    p.__z609 = [z, menuT];
    return true;
   }
@@ -736,7 +765,8 @@
   }
   if (A.kind === 'btb' || A.kind === 'qa' || A.kind === 'qb') {
    const keys = A.kind === 'btb' ? BTB_K : A.kind === 'qa' ? QA_K : QB_K;
-   const hk = lerpK(keys, k), hx = Math.round(X + hk[0] * gd), hy = Math.round(Y + hk[1]);
+   const r641 = !W0.__rl_no641btb && !!W0.RIG641, K641 = r641 ? (A.kind === 'btb' ? btbK641(k) : qK641(A.kind, k)) : null;
+   const hk = r641 ? [-K641.h[0], K641.h[1]] : lerpK(keys, k), hx = Math.round(X + hk[0] * gd), hy = Math.round(Y + hk[1]);
    let base;
    if (A.kind === 'btb') base = k < .25 ? 'cradle0' : k < .55 ? 'shoot0' : k < .75 ? 'shoot1' : 'shoot2';
    else base = 'cradle' + ((Math.floor((p.anim || 0) / 4)) & 3);
@@ -750,6 +780,9 @@
    // v442anim snaps a plain side-view carry to its fixed carry pose unless the player is in a move (dodgeA): flag one for
    // the stick call only, so the keyframed head is used; v442 reports where it drew the head (p._442h) for the ball
    const stk = () => { const dA = p.dodgeA; p.dodgeA = dA || { kind: 'x609', t: 0, dur: 1, from: 1 }; p._442h = null; try { drawHandStick(X, Y, hx, hy, long); } finally { p.dodgeA = dA; } const h = p._442h; if (h && h.hs) p.__h609 = [X + h.dx * PSC, Y + h.dy * PSC + 1.5 * PSC, menuT]; };
+   let done641 = false;
+   if (r641) scaled12(X, Y, () => withV17(p, () => { done641 = W0.RIG641.btb(g, p, X, Y, kit, gd < 0, sk, K641, K641.pose); }));
+   if (!done641)
    scaled12(X, Y, () => withV17(p, () => {
     if (behind) stk();
     draw12ns(bodyName(p, base), X, Y, kit, gd < 0, sk);   // facing AWAY from the cage

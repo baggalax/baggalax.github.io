@@ -39,7 +39,7 @@
  const PPB = {
   '3-3 EMO': ['UMBRELLA', 'POINT + TWO SHOOTERS HIGH, TWO ON THE CREASE - SHOOT FROM UP TOP', [[-96, 0], [-72, -38], [-72, 38], [-22, -28], [-22, 28]], [-44, 0]],
   '2-3-1 ROTATION': ['OVERLOAD', 'FOUR ON ONE SIDE, ONE BACK DOOR - SWING IT, HIT THE BACK SIDE', [[-88, -8], [-64, -44], [-30, -46], [-14, -22], [-24, 34]], [-50, 20]],
-  'SKIP TO CREASE': ['CROSS-CREASE', 'TWO ON THE CREASE - SKIP IT INSIDE FOR THE TAP-IN', [[-94, -24], [-94, 24], [-58, 0], [-14, -22], [-14, 22]], [-40, 40]]
+  'SKIP TO CREASE': ['CROSS-CREASE', 'TWO ON THE CREASE - SKIP IT INSIDE FOR THE CREASE FINISH', [[-94, -24], [-94, 24], [-58, 0], [-14, -22], [-14, 22]], [-40, 40]]
  };
  const PKB = {   // ZONES offsets: dx out from your own goal, 4 killers + a spare
   'CREASE STRING': ['TIGHT BOX', 'FOUR IN A TIGHT BOX AROUND THE CREASE - GIVE THEM THE OUTSIDE', [[50, -24], [50, 24], [18, -24], [18, 24], [68, 0]]],

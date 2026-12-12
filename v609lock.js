@@ -20,7 +20,7 @@
  const fail = (w, e) => { LOG.err++; LOG.lastErr = w + ': ' + String(e && e.message || e).slice(0, 160); };
  const scr = () => { try { return screen; } catch (e) { return ''; } };
  const URL = new Map();     // pid -> finished face url
- let box = null, queue = null, els = [], busy = false;
+ let box = null, queue = null, els = [], busy = false, idleAt = 0;
  function owned() { try { return Object.keys(V22.st().cards || {}).filter(pid => { try { return !!PP(pid); } catch (e) { return false; } }); } catch (e) { return []; } }
  function lobbyIdle() {
   if (scr() !== 'menu') return false;
@@ -42,23 +42,36 @@
    LOG.nC = nC;
    try { const miss = owned().filter(p => !URL.has(p)); if (miss.length) { queue = miss; LOG.done = false; LOG.t0 = performance.now(); } } catch (e) {}
   }
+  // 1.7: since B32 (v636: faces are painted only for cards on screen) the hidden warm-up holder is never painted - it only
+  // built every owned card's HTML + art (thousands on a big collection) in the background of the lobby and kept them, for
+  // nothing. That is the 'cards drawn before you are in the locker' pattern behind the screen-stopped-drawing glitch, so the
+  // warm-up is off; the locker paints the cards you look at, as now. Back on: window.__rl_on641lockpre = true
+  if (!Wn.__rl_on641lockpre) { if (box) { try { box.remove(); } catch (e) {} box = null; els = []; } queue = null; return; }
   if (no() || no('pre') || LOG.done) return;
   if (!(Wn.K604 && K604.specOf && Wn.V22 && V22.cardHtml22)) return;
   if (!queue) { queue = owned().filter(p => !URL.has(p)); LOG.cards = queue.length; LOG.nC = nC; LOG.t0 = performance.now(); }
   const inLocker = scr() === 'locker17';
-  if (!lobbyIdle() && !inLocker) return;          // games / other screens: pause the warm-up
+  if (!lobbyIdle() && !inLocker) { idleAt = 0; return; }          // games / other screens: pause the warm-up
+  // 1.7 (Charlie: the screen-stopped-drawing glitch; last time it was cards drawn before you were in the locker): the lobby
+  // warm-up now waits until the lobby has been quiet for 5 s (never in the first 15 s after the app opens or right after a
+  // game / page), paints smaller batches, keeps fewer hidden cards at once, and stops while the app is in the background.
+  // In the locker it runs as before. Old pace: __rl_no641lockpace
+  if (!Wn.__rl_no641lockpace && !inLocker) {
+   const t = performance.now(); if (!idleAt) idleAt = t;
+   if (D.hidden || t < 15000 || t - idleAt < 5000) return;
+  }
   if (!box) { box = D.createElement('div'); box.id = 'lock609'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;left:-4000px;top:0;width:90px;height:90px;overflow:hidden;pointer-events:none;contain:strict;visibility:hidden'; D.body.appendChild(box); }
   try {
    const pend = K604.pend ? K604.pend.size : 0;
-   if (queue.length && pend < 120) {          // next chunk: v604card queues + paints their faces in its own frame budget
-    const ids = queue.splice(0, 80), tpl = D.createElement('template');
+   if (queue.length && pend < (Wn.__rl_no641lockpace || inLocker ? 120 : 30)) {          // next chunk: v604card queues + paints their faces in its own frame budget
+    const ids = queue.splice(0, Wn.__rl_no641lockpace || inLocker ? 80 : 20), tpl = D.createElement('template');
     tpl.innerHTML = ids.map(pid => { try { return V22.cardHtml22(pid); } catch (e) { return ''; } }).join('');
     const nodes = Array.from(tpl.content.children); box.append(...nodes); els.push(...nodes); LOG.chunks++;
    } else if (!queue.length && pend === 0) {
     const left = harvest(); LOG.faces = URL.size;
     if (!left || els.length === 0) { LOG.done = true; LOG.tReady = performance.now() - LOG.t0; box.remove(); box = null; els = []; fillAll(); }
    }
-   if (els.length > 600) { harvest(); const P = ph(); els = els.filter(el => { const im = el.querySelector(':scope > img.k604i'), u = im && im.getAttribute('src'); if (u && !P.has(u)) { el.remove(); return false; } return true; }); }
+   if (els.length > (Wn.__rl_no641lockpace ? 600 : 160)) { harvest(); const P = ph(); els = els.filter(el => { const im = el.querySelector(':scope > img.k604i'), u = im && im.getAttribute('src'); if (u && !P.has(u)) { el.remove(); return false; } return true; }); }
   } catch (e) { fail('tick', e); }
  }
  /* ---------- locker: shells show their finished face at once ---------- */

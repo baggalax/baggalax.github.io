@@ -238,7 +238,7 @@
    if (s && G.players && G.score) {
     scoreTick(G, s);
     const sc = SCR();
-    if (sc !== 'final' && sc !== 'defense' && sc !== 'cpu' && G.cpuDef) {
+    if (sc !== 'final' && sc !== 'defense' && sc !== 'cpu' && (sc !== 'faceoff' || window.__rl_no641tag) && !(typeof game !== 'undefined' && game && game.foa636 && !window.__rl_no641tag) && G.cpuDef) {
      const lab = 'THEIR D: ' + dLabel(G) + (s.lock ? ' + LOCK ' + s.lock.num : '');
      const lw = textW(lab);
      const ly = window.__rl_no596hud ? 17 : 35; // 1.5c (Jonny): under the ad boards, not on them

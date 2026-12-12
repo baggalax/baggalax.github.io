@@ -36,6 +36,10 @@
    try {
     if (!offF(2) && kit && kit.g27 && !gray) {
      if (Wn.__v17hp && Wn.V17) { const c17 = V17.bakeHero(name, kit, skin, gray, flip); if (c17) return c17; }
+     // 1.6.2 (Charlie, Dec 10: SKELETON green missing on a player with no items - online card team): the plain bake (RL12.bake)
+     //  leaves out the special kit's glow bands; the item bake draws them. A player with no items now gets the item bake with
+     //  no items on (same size, same stick). Kill __rl_no644g27
+     if (!Wn.__rl_no644g27 && Wn.V17 && typeof V17.bakeGear === 'function') { const cg = V17.bakeGear(name, kit, !!flip, skin, {}, false, { nopad: true }); if (cg) return cg; }
      return RL12.bake(name, kit, !!flip, skin);
     }
    } catch (e) { fail('g27', e); }

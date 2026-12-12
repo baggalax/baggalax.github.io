@@ -56,7 +56,9 @@
  const isD8 = n => n.startsWith('d8');
  // 1.6 B29c (Charlie: skin splotches at the waist of box players): bare forearms are a FIELD look; box players wear long
  // sleeves + gloves, so box frames (bx_*) get no arm skin. Kill: window.__rl_no630bxarm (read at a frame's first draw)
- const armOK = n => !(/^bx/.test(n) && !window.__rl_no630bxarm) && !/^(prop_|bench_|coach_|g_|down|fall|lobby|fo39)/.test(n) && !/down|fall/.test(n);
+ // 1.7 Dec 9 (Charlie: faceoff guys lying in the front / back stance showed skin across the back of the jersey): the FOA
+ // top-down crouch frames (fo636*) have the arms under the body - no bare-forearm skin on them. Kill: __rl_no643foarm
+ const armOK = n => !(/^bx/.test(n) && !window.__rl_no630bxarm) && !/^(prop_|bench_|coach_|g_|down|fall|lobby|fo39)/.test(n) && !(/^fo636[NS]/.test(n) && !window.__rl_no643foarm) && !/down|fall/.test(n);
  const ARMS = new Map;
  function armRows(name) {
   if (ARMS.has(name)) return ARMS.get(name);

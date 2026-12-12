@@ -151,7 +151,12 @@
   GEAR17 = null; screen = b && b.screen && b.screen !== 'gear17' ? b.screen : 'menu'; panelDirty();
  }
  // ---------- gear on the big player: my LL team = match store; a profile/opponent = their public gear ----------
- const remoteGear = (pid) => { const v = LL.view; const tm = v && v.prof && v.prof.team || LL.oppTeam; const pid0 = Wn.OPP600 && OPP600.alias[pid] || pid; const p = tm && tm.pl && tm.pl.find(x => x.id === pid0); return p && p.gear && Object.keys(p.gear).length ? p.gear : null; };
+ const remoteGear = (pid) => { const v = LL.view; const tm = v && v.prof && v.prof.team || LL.oppTeam; const pid0 = Wn.OPP600 && OPP600.alias[pid] || pid; const p = tm && tm.pl && tm.pl.find(x => x.id === pid0);
+  // 1.6.2 (Charlie, Dec 10: OLD GARY etc. had no leather helmet / short shorts on public profiles): a legacy / ghost card's own
+  //  look (game.js LEG20_GEAR / GHO_LOOK, via V17.gearOfP) comes under his public gear, as on your own screens. Kill __rl_no646leg
+  let base = null; try { if (!Wn.__rl_no646leg && Wn.V17 && V17.gearOfP && PP(pid0)) { const b0 = V17.gearOfP(PP(pid0)); if (b0 && Object.keys(b0).length) base = b0; } } catch (e) {}
+  const pg = p && p.gear && Object.keys(p.gear).length ? p.gear : null;
+  return base ? Object.assign({}, base, pg || {}) : pg; };
  if (Wn.V17 && typeof V17.bakeHero === 'function' && typeof V17.bakeGear === 'function') {
   const bh0 = V17.bakeHero;
   V17.bakeHero = function (name, kit, skin, gray, flip) {
@@ -163,6 +168,19 @@
    } catch (e) { fail('bakeHero', e); }
    return bh0.apply(this, arguments);
   };
+ }
+ // 1.6.2 / 1.7 (Charlie, Dec 10: TURKEY LEG wrong on a public profile): the gear read for the big player's extras (the turkey
+ //  leg head etc. painted on top by v565turkey) came from MY store, not the profile's: a profile player got my stick head over
+ //  his own stick (or no head at all). On a profile / the opponent, heroGear = that player's public gear. Kill __rl_no644hg
+ if (Wn.V17 && typeof V17.heroGear === 'function' && !V17.heroGear.__ll644) {
+  const hg0 = V17.heroGear;
+  const hg1 = function (pid) {
+   try {
+    if (!off() && !Wn.__rl_no644hg && GEAR17 && GEAR17.ll15 && (LL.heroSide === 'opp' || (LL.view && !LL.view.me))) return Object.assign({}, remoteGear(pid) || {});
+   } catch (e) { fail('heroGear', e); }
+   return hg0.apply(this, arguments);
+  };
+  hg1.__ll644 = 1; V17.heroGear = hg1;
  }
  // ---------- tier theme on the room ----------
  const lr0 = Wn.lobbyRoom;

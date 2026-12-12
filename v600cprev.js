@@ -108,7 +108,8 @@
  Wn.CPREV600 = { pop: pop, close: close };
 
  // ---------- 2 + 4: PREVIEW buttons + OWNED on the Yard Sale tiles ----------
- const ONE_TIME = it => !!it && (it.sec === 'celly' || it.sec === 'chirp' || it.sec === 'uni21' || !!it.crew || /^uni21\|/.test(it.id));
+ // 1.7 (Charlie): cellys repeat - a celly sold by itself can be bought again (one more). Kill __rl_no638celrep
+ const ONE_TIME = it => !!it && ((it.sec === 'celly' && Wn.__rl_no638celrep) || it.sec === 'chirp' || it.sec === 'uni21' || !!it.crew || /^uni21\|/.test(it.id));
  const owned = id => { try { return (V17.ST().inv[id] | 0) > 0; } catch (e) { return false; } };
  Wn.CPREV600.oneTime = id => ONE_TIME(itemOf(id));
  Wn.CPREV600.owned = id => ONE_TIME(itemOf(id)) && owned(id);
@@ -121,6 +122,14 @@
    if (ONE_TIME(it) && owned(id) && !b.dataset.own600) {
     b.dataset.own600 = 1; b.disabled = true; b.classList.add('own'); b.classList.remove('ok', 'no');
     b.textContent = 'OWNED'; const nd = b.parentNode && b.parentNode.querySelector('.s6need'); if (nd) nd.remove();
+   }
+   // 1.7 (Charlie: 'it should still say OWNED somewhere, just also BUY AGAIN'): an owned celly keeps its buy button
+   // (one more each time) with an OWNED tag next to it. Kill __rl_no638celrep
+   if (!Wn.__rl_no638celrep && it.sec === 'celly' && owned(id) && !b.dataset.ag638) {
+    b.dataset.ag638 = 1; const n = (V17.ST().inv[id] | 0);
+    if (!/AGAIN/.test(b.textContent)) b.insertAdjacentText('beforeend', ' AGAIN');
+    const t = document.createElement('span'); t.className = 'own581'; t.textContent = 'OWNED' + (n > 1 ? ' X' + n : ''); b.parentNode.insertBefore(t, b);
+    if (host) host.classList.add('ag581');
    }
    if (it.sec === 'celly' && host && !host.querySelector('[data-a="v600cprv"]')) {
     const p = document.createElement('button'); p.type = 'button'; p.className = 's6pv600'; p.dataset.a = 'v600cprv'; p.dataset.v = id; p.textContent = 'PREVIEW';

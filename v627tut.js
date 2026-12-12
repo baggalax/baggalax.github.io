@@ -71,6 +71,7 @@
   try {
    if (K.nw || T.on || online() || (T.offerUp && T.offerUp())) { freeAt = 0; return; }
    if (S.cur || S.fresh && (!S.ui || !S.main)) { freeAt = 0; return; }   // onboarding / a resumed tutorial first
+   if (S.fresh && !Wn.__rl_no641nwfresh) { K.nw = 1; save(); X.log.push('nw skipped: new player'); return; }   // 1.7 Charlie: a new player only gets MAIN, BOX (on BOX) and the card-team one (on ONLINE) - WHAT'S NEW is for old saves
    if (!T.ofree()) { freeAt = 0; return; }
    if (!freeAt) freeAt = rt();
    if (rt() - freeAt < 1.5) return;

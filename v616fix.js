@@ -64,15 +64,37 @@
  const BY = id => { try { return (id && V17.BY[id]) || null; } catch (e) { return null; } };
  const isShoe = id => { const it = BY(id); return !!(it && it.w601 && it.slot === 'cleats'); };
  const PPf = pid => { try { return typeof PP === 'function' ? PP(pid) : null; } catch (e) { return null; } };
- function fieldOnly(pid) {   // true = this player plays FIELD (no box shoes)
+ function fieldCtx642() {   // a FIELD lobby is up or a FIELD game is running
+  const sc = (() => { try { return screen; } catch (e) { return ''; } })();
+  try { if (Wn.BOX601 && BOX601.lobby && BOX601.lobby()) return false; } catch (e) {}
+  if (sc === 'card28' && !Wn.__rl_no643card) return false;   // his own card's equip screen: his own league decides (below)
+  try {   // gear screen (Locker League / match gear): a FIELD team's lineup
+   if (sc === 'gear17' && typeof GEAR17 !== 'undefined' && GEAR17 && GEAR17.tid) { const t = String(GEAR17.tid); return !(/^BX[A-Z]{3}$/.test(t) || (Wn.BCT612 && BCT612.isMine && BCT612.isMine(t))); }
+  } catch (e) {}
+  const G = (() => { try { return game; } catch (e) { return null; } })();
+  if (G && sc !== 'menu' && sc !== 'gear17' && !G.over) return !G.box601;
+  try { if (document.body.classList.contains('lob604on') && Wn.LOB604 && performance.now() / 1000 - LOB604.LOG.lastLobby < .5) return true; } catch (e) {}
+  return false;
+ }
+ L.fieldCtx642 = fieldCtx642;
+ function fieldOnly(pid, noCtx) {   // true = this player plays FIELD (no box shoes)
   if (pid == null) return false;
+  // 1.6.2 (Charlie, Dec 9; kill __rl_no642shoe): a box player sent to FIELD with a TRANSFER PORTAL has field item rules
+  //  (no box shoes), and a box player in a FIELD lineup (field lobby / field game: quick team, card team, online) can't wear
+  //  box shoes there either. Box lobby / box game / box card close-ups unchanged.
+  if (!Wn.__rl_no642shoe) {
+   try { if (!noCtx && fieldCtx642()) return true; } catch (e) {}
+   try { if (Wn.PT612 && typeof PT612.effBox === 'function') return !PT612.effBox(pid); } catch (e) {}
+  }
   try { if (Wn.PT612 && typeof PT612.baseBox === 'function') return !PT612.baseBox(pid) && !PT612.isPt(pid); } catch (e) {}
   const p = PPf(pid);
   return !(/^BX[A-Z]{3}-\d+$/.test(String(pid)) || (p && p.box601));
  }
  function why(pid, id) {
   if (shoeOff() || !isShoe(id) || !PPf(pid)) return null;
-  return fieldOnly(pid) ? 'BOX SHOES ARE FOR BOX PLAYERS - FIELD PLAYERS WEAR CLEATS' : null;
+  if (!fieldOnly(pid)) return null;
+  let bx = false; try { bx = !!(Wn.PT612 && PT612.effBox(pid)); } catch (e) {}
+  return bx ? 'NO BOX SHOES IN FIELD LINEUPS - HE WEARS CLEATS HERE' : 'BOX SHOES ARE FOR BOX PLAYERS - FIELD PLAYERS WEAR CLEATS';
  }
  L.shoeWhy = why;
  const wrapCan = f => { const g = function (pid, id) { return why(pid, id) || f.apply(this, arguments); }; g.__616 = 1; return g; };
@@ -128,7 +150,7 @@
    if (!s || typeof s !== 'object') continue;
    for (const pid in s) {
     const e = s[pid];
-    if (!e || !e.cleats || !isShoe(e.cleats) || !PPf(pid) || !fieldOnly(pid)) continue;
+    if (!e || !e.cleats || !isShoe(e.cleats) || !PPf(pid) || !fieldOnly(pid, true)) continue;
     const e2 = Object.assign({}, e); delete e2.cleats; s[pid] = e2; n++;
     if (s === C) card = true;
    }
