@@ -64,6 +64,36 @@
     {
       "id": "pack_fit45",
       "enabled": false
+    },
+    {
+      "id": "stick_x664excal"
+    },
+    {
+      "id": "run_x664swarm"
+    },
+    {
+      "id": "celly_x664surf"
+    },
+    {
+      "id": "celly_x664fan"
+    },
+    {
+      "id": "celly_x664bull"
+    },
+    {
+      "id": "celly_x664stair"
+    },
+    {
+      "id": "celly_x664round"
+    },
+    {
+      "id": "fx_x664disco"
+    },
+    {
+      "id": "fx_x664bar"
+    },
+    {
+      "id": "celly_x664knight"
     }
   ],
   "specials": [],
