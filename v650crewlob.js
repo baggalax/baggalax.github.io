@@ -45,6 +45,8 @@
  *   TOASTS - on a crew / coach stop the redundant 'ONE CREW AT A TIME' toast is dropped and 'X HIRED' ends after 1.2 s.
  *   CHIP   - heads / helmets / hats / stick heads over the team name + uniform chip (see the section below; replaces POLE646).
  *   The pad's rising sparkles (game.js lobbyPad, behind every hero) are the 'stray pixel' near the coach's feet - unchanged.
+ * NEXT UPDATE (Charlie): no coach card = the team's own BASE head coach on the coach stop (every team, every lobby with the
+ *   stop; FOA still has none). Kill __rl_no650basecoach.
  * Kill switch: window.__rl_no650crewlob = true (read live: no crew / coach stop, cards restored). No ids or saves change;
  *   the only net change is the extra 'coach' field on the published Locker League team.
  */
@@ -59,6 +61,15 @@
  const nowT = () => { try { return menuT; } catch (e) { return performance.now() / 1000; } };
  const ROLE = { trainer: 'TRAINER', speed: 'SPEED COACH', strength: 'STRENGTH COACH', oc: 'OFFENSE COACH', dc: 'DEFENSE COACH', fo: 'FACEOFF COACH', gk: 'GOALIE COACH' };
  const LOBBY_PAGES = { quick: 1, season: 1, world: 1, college: 1, box601: 1, fo636: 1 };
+ /* v660 (Friday): MASCOT stop. Order is now last player -> COACH -> CREW -> MASCOT (Charlie). The mascot = the lobby team's
+  * assigned mascot card (v660 MAS660), drawn like the crew (head as wide as a player's head), name plate 'NAME (TEAM TYPE)',
+  * items blocked, his card in the player-card slot. Another player's profile shows only the mascot their published team sent
+  * (additive 'mas' field, v661). Kill switch: window.__rl_no660mascot (the stop disappears; crew / coach unchanged). */
+ const MAS = () => (Wn.MAS660 && !MAS660.off()) ? MAS660 : null;
+ const masFor = tid => { try { const M = MAS(); if (!M || !tid) return null; const c = M.cardOfTeam(tid); return c ? { k: c.k, tid: tid, n: M.cardName(c), ty: M.cardType(c), u: c.u } : null; } catch (e) { return null; } };
+ const masPub = o => { try { const M = MAS(); if (!M || !o || typeof o !== 'object' || !M.DATA.M[o.k] || typeof o.tid !== 'string') return null; const cl = (v, m) => typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9 .'\-]/g, '').trim().slice(0, m) : ''; const n = cl(o.n, 14), ty = cl(o.ty, 12); return { k: String(o.k), tid: o.tid.slice(0, 24), n: n || M.DATA.names[o.k][1], ty: ty || M.typeOf(o.k), pub: 1 }; } catch (e) { return null; } };
+ const masKey = m => 'mas:' + m.k + '|' + m.tid + '|' + m.n + '|' + m.ty;
+ function pubSet(on, ma, tid) { try { const M = MAS(); if (!M) return; M.PUB.active = !!on; M.PUB.at = performance.now(); M.PUB.tid = on ? (ma ? ma.tid : tid || null) : null; M.PUB.card = on && ma ? { k: ma.k, u: 'pub', tid: ma.tid, nm: ma.n, ty: ma.ty } : null; M.PUB.none = !!(on && !ma); } catch (e) {} }
  const isCrew = id => { try { return !!(id && typeof id === 'string' && V17.BY[id] && V17.BY[id].crew); } catch (e) { return false; } };
  // the lobby CREW slot (same rule as v604lobby crewId: first equipped crew card you own)
  function homeCrew() {
@@ -94,6 +105,10 @@
    if (key) { const card = V331.coachCard(key); if (card) return mkCoach(key, card.name); }
    const c = Wn.V232 && V232.coaches ? V232.coaches() : null;
    if (c && c[tid] && c[tid].n) return mkCoach(tid, c[tid].n);
+   // Charlie (quick game lobby showed no coach): every team has a base coach - no coach card = the team's own head coach
+   // (the same name the game's coach cards use: T.coach, else '<TEAM> HEAD COACH'), every team incl. N/A + collab.
+   // Kill __rl_no650basecoach = the old rule (no card, no coach stop).
+   if (!Wn.__rl_no650basecoach) { const t = typeof T === 'function' ? T(tid) : null; if (t && t.name) return mkCoach(tid, String(t.coach || t.name + ' HEAD COACH').toUpperCase()); }
   } catch (e) { fail('coachFor', e); }
   return null;
  }
@@ -115,22 +130,25 @@
     if (v) {
      const tm = v.prof && v.prof.team, id = v.me ? (LL.store && LL.store.crew) : (tm && tm.crew);
      const co = v.me ? coachFor(G.tid) : pubCoach(tm && tm.coach);   // never the viewer's coach on someone else's profile
-     return { k: 'pv:' + (v.u || '?') + (v.me ? ':me' : ''), crew: isCrew(id) ? id : null, coach: co, kind: 'll' };
+     const ma = v.me ? masFor(G.tid) : masPub(tm && tm.mas); pubSet(!v.me, ma, tm && tm.tid);   // v660: never the viewer's mascot either
+     return { k: 'pv:' + (v.u || '?') + (v.me ? ':me' : ''), crew: isCrew(id) ? id : null, coach: co, mascot: ma, kind: 'll' };
     }
     const id = LL.store && LL.store.crew;
-    return { k: 'll', crew: isCrew(id) ? id : null, coach: coachFor(G.tid), kind: 'll' };
+    pubSet(false); return { k: 'll', crew: isCrew(id) ? id : null, coach: coachFor(G.tid), mascot: masFor(G.tid), kind: 'll' };
    }
    if (s === 'menu' && Wn.M37 && LOBBY_PAGES[M37.page]) {
     if (M37.empty && M37.empty()) return null;
     const box = !!(Wn.BOX601 && BOX601.lobby && BOX601.lobby());
     const foa = M37.page === 'fo636';
-    return { k: 'm:' + M37.page + (box ? ':box' : ''), crew: homeCrew(), coach: foa ? null : coachFor(lobbyTid(), M37.page), kind: foa ? 'foa' : 'home' };
+    pubSet(false); return { k: 'm:' + M37.page + (box ? ':box' : ''), crew: homeCrew(), coach: foa ? null : coachFor(lobbyTid(), M37.page), mascot: masFor(lobbyTid()), kind: foa ? 'foa' : 'home' };
    }
   } catch (e) { fail('ctx', e); }
   return null;
  }
  // the extra stops after the last player, in order: crew, then coach
- function extras(c) { const a = []; if (!c) return a; if (c.crew) a.push({ t: 'crew', id: c.crew }); if (c.coach) a.push({ t: 'coach', id: c.coach.key, co: c.coach }); return a; }
+ // v660: last player -> coach -> crew -> mascot (was crew -> coach); kill __rl_no660mascot = the old crew -> coach order
+ function extras(c) { const a = []; if (!c) return a; const M = MAS(); if (!M) { if (c.crew) a.push({ t: 'crew', id: c.crew }); if (c.coach) a.push({ t: 'coach', id: c.coach.key, co: c.coach }); return a; }
+  if (c.coach) a.push({ t: 'coach', id: c.coach.key, co: c.coach }); if (c.crew) a.push({ t: 'crew', id: c.crew }); if (c.mascot) a.push({ t: 'mascot', id: masKey(c.mascot), ma: c.mascot }); return a; }
  const MAP = new Map();   // ctx key -> { key: lobby.key, idx, t: 'crew'|'coach', id } while that lobby sits on an extra stop
  // the stop this lobby sits on now: { t, id, co?, j (index in extras), ex (all extras) } or null
  function stopOf(c) {
@@ -292,6 +310,38 @@
   return Math.max(3, Math.min(k, playerHead(k) / hw));
  }
  const SPL = new Map();
+ // DEC 13 FIX (bug 6): SOME MASCOTS HAD NO NECK in the lobby. Cause: the head / body split (round 5: head drawn bigger) took
+ // its neck line from a pixel measure that lands inside the head on mascots whose head runs straight into the collar
+ // (bull, wolf, cowboy, eagle, viking, bear, king, knight ...): no neck row at all, part of the head at body size. Fix: the
+ // split is taken from the mascot's own art rows (first jersey row = body; a narrow 'ofFFFfo' row above it is his neck),
+ // and a mascot without a neck row gets one: 7 px (outline, shade, his head colour) at body scale under the head.
+ // Snake / mammoth / rocket (tongue / trunk / no collar) keep their art as it is. Kill: window.__rl_no713neck
+ const MNC = new Map();
+ function masNeck(ma, art) {
+  if (Wn.__rl_no713neck || !ma || !art) return null;
+  const key = ma.k + '|' + art.width + 'x' + art.height; if (MNC.has(key)) return MNC.get(key);
+  let r = null;
+  try {
+   const M = MAS(), cols = M.teamCols(ma.tid), o = M.bodyFor(ma.k, cols[0], cols[1], []), rows = o && o.rows;
+   if (rows && rows.length === art.height && rows[0].length === art.width) {
+    const jr = rows.findIndex(x => x.indexOf('J') >= 0), w = rows[0].length, c = Math.floor(w / 2);
+    if (jr > 4 && jr < 15) {
+     const nr = rows[jr - 1], isNeck = nr[c - 3] === 'o' && nr[c + 3] === 'o' && nr.slice(c - 2, c + 3).indexOf('o') < 0;
+     const sparse = (nr.match(/[^.]/g) || []).length < 5, collarArt = /[^Jjo.]/.test(rows[jr].slice(c - 2, c + 3));
+     if (isNeck) r = { nk: jr - 1, add: false };
+     else if (sparse || collarArt) r = { nk: jr, add: false };
+     else {
+      // his head colour: an 'F' (else 'u') cell low on the head, read from the art itself
+      let col = null; const x2 = art.getContext('2d');
+      for (const ch of ['F', 'u']) { for (let y = jr - 1; y >= 0 && !col; y--) { const q = rows[y].indexOf(ch); if (q >= 0) { const d = x2.getImageData(q, y, 1, 1).data; if (d[3] > 200) col = [d[0], d[1], d[2]]; } } if (col) break; }
+      if (col) r = { nk: jr, add: true, c: c, col: 'rgb(' + col.join(',') + ')', dark: 'rgb(' + col.map(v => Math.round(v * .72)).join(',') + ')' };
+      else r = { nk: jr, add: false };
+     }
+    }
+   }
+  } catch (e) { fail('neck', e); }
+  MNC.set(key, r); return r;
+ }
  function splitOf(art) {   // { neck } = first body row (art px), from the same head measure as the scale
   if (SPL.has(art)) return SPL.get(art);
   let r = null;
@@ -374,11 +424,12 @@
   const dli1 = function (L, live, st, t, kit, locked) {
    let c = null, s = null;
    try { c = off() ? null : ctx(); if (c && !locked && !(Wn.RK15LL && RK15LL.__pv && RK15LL.__pv.vs)) crewChanged(c); s = c && !locked && st && st.pid ? stopOf(c) : null; } catch (e) { fail('dctx', e); }
-   if (c && !(Wn.RK15LL && RK15LL.__pv && RK15LL.__pv.vs)) LAST = { at: performance.now(), stop: !!s, ex: s ? { t: s.t, id: s.id, co: s.co || null } : null, kind: c.kind, k: c.k };
+   if (c && !(Wn.RK15LL && RK15LL.__pv && RK15LL.__pv.vs)) LAST = { at: performance.now(), stop: !!s, ex: s ? { t: s.t, id: s.id, co: s.co || null, ma: s.ma || null } : null, kind: c.kind, k: c.k };
    if (!s) return DLI0.apply(this, arguments);
    let name, role, art;
    if (s.t === 'coach') { name = s.co.n; role = 'HEAD COACH'; art = coachArt(s.co); }
-   else { const it = V17.BY[s.id] || {}; name = String(it.n || 'CREW').toUpperCase(); role = ROLE[it.crew] || String(it.slotName || 'CREW').toUpperCase(); art = lobbyArt(s.id, crewSprite(s.id)); }
+   else if (s.t === 'mascot') { const M = MAS(); name = M ? M.label(s.ma.k, s.ma.n, s.ma.ty) : 'MASCOT'; role = 'MASCOT'; art = M ? M.lobbyArt(s.ma) : null; }
+   else { const it = V17.BY[s.id] || {}; name = String(it.n || 'CREW').toUpperCase(); role = it.role662 || ROLE[it.crew] || String(it.slotName || 'CREW').toUpperCase(); art = lobbyArt(s.id, crewSprite(s.id)); }
    try { if (!PHEAD) playerHead(5); } catch (e) {}   // measured with the real hero chain, before it is swapped below
    const pid = st.pid, P0 = PP(pid), pos = P0 && P0.pos;
    const sw = {}, swap = (o, k, v) => { sw[k] = [o, o[k], Object.prototype.hasOwnProperty.call(o, k)]; o[k] = v; };
@@ -397,11 +448,15 @@
       const sp = splitOf(art);
       g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = al;
       if (sp && !Wn.__rl_no650split) {
-       const kh = Math.max(1, Math.round(ks * rr)) / rr, kb = k, nk = sp.neck;
+       const MN = s.t === 'mascot' ? masNeck(s.ma, art) : null;   // bug 6: the mascot's real neck row / a neck he lacks
+       const kh = Math.max(1, Math.round(ks * rr)) / rr, kb = k, nk = MN ? MN.nk : sp.neck, nh = MN && MN.add ? kb : 0;
        const bodyTop = sn(feetY - (b.y1 + 1 - nk) * kb);
        const xb = sn(fx - mid * kb + (slide || 0)), xh = sn(fx - mid * kh + (slide || 0));
        g.drawImage(art, 0, nk, art.width, art.height - nk, xb, bodyTop, art.width * kb, (art.height - nk) * kb);
-       g.drawImage(art, 0, 0, art.width, nk, xh, bodyTop - nk * kh, art.width * kh, nk * kh);
+       if (nh) { const c0 = MN.c - 3; for (let i = 0; i < 7; i++) { g.fillStyle = i === 0 || i === 6 ? '#0b0b0b' : i === 1 || i === 5 ? MN.dark : MN.col; g.fillRect(xb + (c0 + i) * kb, bodyTop - nh, kb, nh); } }
+       g.drawImage(art, 0, 0, art.width, nk, xh, bodyTop - nh - nk * kh, art.width * kh, nk * kh);
+       // the mascot in a GOOD STICK kit: the round Good Stick logo on his chest, like the players (v660 gsChest)
+       if (s.t === 'mascot') try { const M = MAS(), L = M && M.gsChest && M.gsChest(s.ma.k, s.ma.tid, M.effKit(s.ma.tid), M.animFrame(s.ma.k)); if (L && L.cy >= nk) M.gsLogoDraw(g, L, xb, bodyTop - nk * kb, kb); } catch (e) {}
       } else {
        const x = sn(fx - mid * ks + (slide || 0)), y = sn(feetY - (b.y1 + 1) * ks);
        g.drawImage(art, x, y, art.width * ks, art.height * ks);
@@ -412,7 +467,10 @@
     const ln0 = Wn.lastName, jn0 = Wn.jerseyNo, tx0 = Wn.text;
     swap(Wn, 'lastName', function (p) { if (p && (p === P0 || p.id === pid)) return name; return ln0.apply(this, arguments); });
     swap(Wn, 'jerseyNo', function (p) { if (p && (p === P0 || p.id === pid)) return null; return jn0.apply(this, arguments); });
-    swap(Wn, 'pen32', function () {});
+    // v660: the mascot stop keeps the rename pencil (Charlie) - it opens the mascot's NAME + TEAM rename (v661); other stops: none
+    const PEN0 = Wn.pen32;
+    swap(Wn, 'pen32', s.t === 'mascot' && s.ma && s.ma.u && !s.ma.pub && typeof PEN0 === 'function' ? function (x, y, nsc) { return PEN0.call(this, x, y, nsc, 'mas660:' + s.ma.u); } : function () {});
+    if (s.t === 'mascot' && s.ma && s.ma.u && !s.ma.pub && Wn.ED31 && typeof ED31.canRename === 'function') swap(ED31, 'canRename', function () { return true; });
     swap(Wn, 'text', function (str, x, y, sc, col) {
      if (str === role && col === '#aab3ba') { const a = [].slice.call(arguments); a[4] = '#8fe3f0'; return tx0.apply(this, a); }
      // a long crew / coach name at 2x would run under AUTO BEST / ALL OFF (x 8..68) or the STATS column: 1x, centred on the same line
@@ -458,8 +516,15 @@
  }
 
  /* ---------- INERT: no-op taps + dimmed item slots / buttons at the crew stop ---------- */
- const BLOCK = /^(GEAR .+|LOBBY PLAYER|PEN NAME|STATS|UNI L PREV|UNI L NEXT|LOB604 AUTO BEST|LOB604 ALL OFF|LOB604 STATS|LOB604 EDIT NAMES)$/;
- const DIMK = /^(GEAR .+|LOB604 AUTO BEST|LOB604 ALL OFF|LOB604 EDIT NAMES)$/;
+ // DEC 13 FIX (bug 11): AUTO BEST / ALL OFF are TEAM buttons - they work on a crew / coach / mascot stop too (they fill / empty
+ // the players, never the crew). Was: refused with 'MASCOTS CAN'T WEAR ITEMS' and dimmed, so with a coach, crew or mascot
+ // on the team the lobby often sat on a stop and AUTO BEST 'did nothing'. Kill: window.__rl_no713ab (= refused again).
+ const AB706 = () => !Wn.__rl_no713ab;
+ const BLOCK0 = /^(GEAR .+|LOBBY PLAYER|PEN NAME|STATS|UNI L PREV|UNI L NEXT|LOB604 AUTO BEST|LOB604 ALL OFF|LOB604 STATS|LOB604 EDIT NAMES)$/;
+ const DIMK0 = /^(GEAR .+|LOB604 AUTO BEST|LOB604 ALL OFF|LOB604 EDIT NAMES)$/;
+ const TEAMK = /^LOB604 (AUTO BEST|ALL OFF)$/;
+ const BLOCK = { test: k => BLOCK0.test(k) && !(AB706() && TEAMK.test(k)) };
+ const DIMK = { test: k => DIMK0.test(k) && !(AB706() && TEAMK.test(k)) };
  const DIM = [];
  const H0 = Wn.hit;
  if (typeof H0 === 'function') {
@@ -468,7 +533,7 @@
    try {
     if (!off() && BLOCK.test(String(key))) {
      const c = ctx(), s = stopOf(c);
-     if (s) {
+     if (s && !(s.t === 'mascot' && String(key) === 'PEN NAME' && s.ma && s.ma.u && !s.ma.pub)) {   // v660: the mascot stop's pencil = his rename
       LOG.blocked++;
       // dim what you can see: the game's own STATS only shows on profiles (v590ll moves it there); elsewhere v604's STATS
       // covers it, so dimming it would paint a dark box. Profiles: only the full-size profile (not the versus screen).
@@ -478,7 +543,7 @@
       // a player and only the tap is dead (nothing opens, nothing equips). Old dim back: window.__rl_650gdim = true.
       let dim = DIMK.test(kk) && (!/^GEAR /.test(kk) || !!Wn.__rl_650gdim);
       if (dim && LLp && LLp.view && !(LLp.__pv && !LLp.__pv.vs)) dim = false;
-      if (kk === 'STATS' || kk === 'LOB604 STATS') { const sx = { t: s.t, id: s.id, co: s.co || null }; return H0.call(this, key, x, y, w, h, function () { openFx(sx); }, label); }
+      if (kk === 'STATS' || kk === 'LOB604 STATS') { const sx = { t: s.t, id: s.id, co: s.co || null, ma: s.ma || null }; return H0.call(this, key, x, y, w, h, function () { openFx(sx); }, label); }
       if (dim) DIM.push([x, y, w, h, kk]);
       return H0.call(this, key, x, y, w, h, function () {}, label);
      }
@@ -550,7 +615,7 @@
    const r0 = c0.getBoundingClientRect(); if (!r0.height || !r0.width) return;
    holder.__x650o = holder.innerHTML; holder.__x650T = [r0.left, r0.top, r0.width, r0.height];
   }
-  const h = ex.t === 'coach' ? coachCardHtml(ex.co) : cardHtml(id); if (!h) return;
+  const h = ex.t === 'coach' ? coachCardHtml(ex.co) : ex.t === 'mascot' ? (MAS() ? MAS().cardHtml(ex.ma.k, ex.ma.tid, { name: ex.ma.n, ty: ex.ma.ty }) : '') : cardHtml(id); if (!h) return;
   holder.innerHTML = '<div class="x650k">' + h + '</div>'; holder.__x650id = id;
   fitTo(holder);
   LOG.swaps++;
@@ -605,16 +670,20 @@
  /* ---------- 5) programmatic equips (V17.equip / unequip, team AUTO BEST / ALL OFF) refused on the crew stop ---------- */
  const stopNow = () => { try { const sc = scr(); if (sc !== 'menu' && sc !== 'gear17') return null; return stopOf(ctx()); } catch (e) { return null; } };
  const onStopNow = () => !!stopNow();
- const refuse = () => { LOG.refused = (LOG.refused | 0) + 1; let t = 'CREW'; try { const s = stopNow(); if (s && s.t === 'coach') t = 'COACHES'; } catch (e) {} try { V17.toast(t + ' CAN\'T WEAR ITEMS', '#ff9a8a'); } catch (e) {} };
- function guard(obj, k, ret) {
+ const refuse = () => { LOG.refused = (LOG.refused | 0) + 1; let t = 'CREW'; try { const s = stopNow(); if (s && s.t === 'coach') t = 'COACHES'; if (s && s.t === 'mascot') t = 'MASCOTS'; } catch (e) {} try { V17.toast(t + ' CAN\'T WEAR ITEMS', '#ff9a8a'); } catch (e) {} };
+ let TEAMOP = 0;   // inside a team AUTO BEST / ALL OFF (bug 11): the player equips it makes are allowed on a stop
+ function guard(obj, k, ret, team) {
   try {
    const f0 = obj && obj[k]; if (typeof f0 !== 'function' || f0.__x650) return;
-   const f1 = function () { if (!off() && onStopNow()) { refuse(); return ret; } return f0.apply(this, arguments); };
+   const f1 = function () {
+    if (team && AB706()) { TEAMOP++; try { return f0.apply(this, arguments); } finally { TEAMOP--; } }
+    if (!off() && !(TEAMOP > 0 && AB706()) && onStopNow()) { refuse(); return ret; } return f0.apply(this, arguments);
+   };
    for (const q in f0) try { f1[q] = f0[q]; } catch (e) {} f1.__x650 = 1; obj[k] = f1;
   } catch (e) { fail('guard ' + k, e); }
  }
  guard(V17, 'equip', false); guard(V17, 'unequip', false);
- if (Wn.V581G) { guard(V581G, 'autoBest', 0); guard(V581G, 'offTeam', 0); }
+ if (Wn.V581G) { guard(V581G, 'autoBest', 0, true); guard(V581G, 'offTeam', 0, true); }
  // 6) STATS reads EFFECTS on the crew stop (v604 STATS button, the profile's STATS button)
  const TX0 = Wn.text;
  if (typeof TX0 === 'function') {
@@ -638,8 +707,9 @@
    else if ((m = eff.match(/OUT (\d+)% FEWER GAMES/))) { const n = +m[1], mx = n / (r + 1) * 3; stats.push({ l: 'GAMES OUT INJURED', v: '-' + n + '%', f: mx ? n / mx : 1 }); }
   }
   // the crew's own special ability: the sentences of its description that are not the pack / role / boost wording
+  // (the Yule Snatcher: from his effect text - COPIES YOUR OPPONENT'S CREW ABILITY... - his description is cut to one sentence)
   const slot = String(it.slotName || '').toUpperCase();
-  const abil = d.replace(/\.\s+/g, '.\n').split('\n').map(x => x.trim()).filter(x => x && !/PACKS?\.?$|^ADVENT CALENDAR|^COLLAB CREW|^(RARE|LEGENDARY|COMMON) CREW|^CHRISTMAS\.?$|^NO STAT BOOSTS|BOOSTS?\.?$/.test(x) && !(slot && x.indexOf(slot) === 0) && !/^[A-Z +]+:\s[A-Z ,+]+\.$/.test(x) && x !== slot + '.');
+  const abil = (it.x662 && eff && !Wn.__rl_no662yule ? eff : d).replace(/\.\s+/g, '.\n').split('\n').map(x => x.trim()).filter(x => x && !/PACKS?\.?$|^ADVENT CALENDAR|^COLLAB CREW|^(RARE|LEGENDARY|COMMON) CREW|^CHRISTMAS\.?$|^NO STAT BOOSTS|BOOSTS?\.?$/.test(x) && !(slot && x.indexOf(slot) === 0) && !/^[A-Z +]+:\s[A-Z ,+]+\.$/.test(x) && x !== slot + '.');
   return { name: String(it.n || 'CREW').toUpperCase(), rar: RAR[r], collab: !!it.collab, role: slot || ROLE[it.crew] || 'CREW', stats, abil };
  }
  // coach: name, rarity, HEAD COACH + style, the style's boost (a head coach boosts your team in a SEASON)
@@ -657,7 +727,8 @@
    if (typeof sx === 'string') sx = { t: 'crew', id: sx };
    if (sx.t === 'crew' && !isCrew(sx.id)) return;
    if (sx.t === 'coach' && !sx.co) return;
-   const f = sx.t === 'coach' ? fxCoach(sx.co) : fxData(sx.id), id = sx.id;
+   if (sx.t === 'mascot' && !(sx.ma && MAS())) return;
+   const f = sx.t === 'coach' ? fxCoach(sx.co) : sx.t === 'mascot' ? MAS().fxData(sx.ma) : fxData(sx.id), id = sx.id;
    if (!FXEL) {
     FXEL = D.createElement('div'); FXEL.id = 'x650fx';
     const st = D.createElement('style'); st.textContent = '#x650fx{position:fixed;inset:0;z-index:45;background:rgba(5,8,11,.82);display:none;align-items:center;justify-content:center;font:bold 11px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4px;text-transform:uppercase;color:#e8f4f6;touch-action:manipulation}' +
@@ -675,7 +746,7 @@
     FXEL.addEventListener('click', e => { if (e.target === FXEL || (e.target.closest && e.target.closest('[data-x650]'))) { e.stopPropagation(); closeFx(); } });
     ['pointerdown', 'touchstart', 'mousedown'].forEach(t => FXEL.addEventListener(t, e => e.stopPropagation(), { passive: true }));
    }
-   let src = ''; try { const a = sx.t === 'coach' ? coachArt(sx.co) : crewSprite(id); if (a && a.toDataURL) src = a.toDataURL(); } catch (e) {}
+   let src = ''; try { const a = sx.t === 'coach' ? coachArt(sx.co) : sx.t === 'mascot' ? MAS().lobbyArt(sx.ma) : crewSprite(id); if (a && a.toDataURL) src = a.toDataURL(); } catch (e) {}
    FXEL.innerHTML = '<div class="bx" role="dialog" aria-label="' + escH(f.name) + ' EFFECTS"><div class="hd">' + (src ? '<img alt="" src="' + src + '">' : '') +
     '<div><div class="nm">' + escH(f.name) + '</div><div class="rr" style="color:' + f.rar[1] + '">' + f.rar[0] + ' ' + (f.kind || 'CREW') + (f.collab ? ' - COLLAB' : '') + '</div><div class="ro">' + escH(f.role) + '</div></div></div>' +
     '<div class="sec">STATS</div>' + (f.stats.length ? f.stats.map(q => '<div class="row"><span class="l">' + escH(q.l) + '</span><span class="v">' + escH(q.v) + '</span><span class="bar"><i style="width:' + Math.round(Math.max(.04, Math.min(1, q.f)) * 100) + '%"></i></span></div>').join('') : '<div class="none">NO STAT BOOSTS</div>') +

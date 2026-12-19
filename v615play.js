@@ -223,6 +223,7 @@
   for (const pid of ids) {
    let e = {}; try { e = V17.eqOf(pid) || {}; } catch (x) {}
    if (e.stick === NUT) continue;
+   try { const SC = W0.V581G && V581G.score; if (!W0.__rl_no707ab && SC && e.stick && SC(e.stick, pid) >= SC(NUT, pid)) continue; } catch (x) {}   // v707: a better-scoring stick (e.g. Excalibur) stays
    let free = 0; try { free = V17.freeCount(NUT); } catch (x) {}
    if (!(free > 0)) break;
    try { if (V17.canEquip(pid, NUT)) continue; if (V17.equip(pid, NUT)) { n++; ST.nut++; } } catch (x) { err('nut', x); }

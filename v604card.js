@@ -58,6 +58,7 @@
   GSC: { base: '#f2f5f8', lo: '#5a6e84', hi: '#ffffff', plat: 1 },
   CAR: { base: '#3dffc8', lo: '#06302c', hi: '#d0fff2' },
   ULT: { base: '#c8f2ff', lo: '#2a6a8a', hi: '#ffffff', diamond: 1 },
+  MAS: { base: '#7a3cc8', lo: '#24093f', hi: '#ffd24a' },   // v660 mascot cards (Chucks): purple plate, gold trim
   TK: { base: '#f0e060', lo: '#6a5a08', hi: '#fffbd0', leaf: 1 }
  };
  const INK = { '#9aa3ab': '#14181c', '#d9b95c': '#2e2206', '#c8f2ff': '#06222e', '#ffcc33': '#3a2200', '#3dffc8': '#06302c', '#f2f5f8': '#0e1216', '#f0e060': '#000000' };
@@ -244,6 +245,7 @@
    R(x, px0 + 2, ty, 5, 5, '#000000'); R(x, px0 + 3, ty + 1, 3, 3, s.c1 || '#8c9298'); R(x, px0 + 3, ty + 2, 3, 1, s.c2 || '#5c6268');
   }
   const T6 = { f: bm.base, hi: bm.hi, lo: bm.lo, ink: bm.lo }, Tm = { f: m.base, hi: m.hi, lo: m.lo, ink: m.lo };
+  const ovr3 = s.ovr != null && String(s.ovr).length >= 3 && !Wn.__rl_no604ovr3;
   const bx = s.box ? 10 : 4, by = s.box ? 5 : 3, chipR = s.box ? CW - 10 : CW - 4, chipY = s.box ? 6 : 4;
   if (s.box) {   // rink corners: art window follows the curve, then the card corners
    const b0 = metal(m.base, 1.05), b1 = metal(m.base, .8), r = 8, X0 = ax - 1, Y0 = ay - 1, X1 = ax + aw, Y1 = ay + ah;
@@ -257,7 +259,10 @@
   }
   // overall badge + position chip (shapes)
   if (s.ovr != null) {
-   R(x, bx, by, 15, 10, T6.lo); R(x, bx + 1, by + 1, 13, 8, T6.f); R(x, bx + 1, by + 1, 13, 1, T6.hi);
+   // 1.6.2 / 1.7 (Dec 12): a 3-digit OVR (ULTIMATE past 99, v670ult) gets a badge 2 px wider on the left, so the digits keep a
+   //  1 px margin on both sides. 1-2 digit cards: unchanged, pixel for pixel. Kill __rl_no604ovr3
+   if (ovr3) { R(x, bx - 2, by, 17, 10, T6.lo); R(x, bx - 1, by + 1, 15, 8, T6.f); R(x, bx - 1, by + 1, 15, 1, T6.hi); }
+   else { R(x, bx, by, 15, 10, T6.lo); R(x, bx + 1, by + 1, 13, 8, T6.f); R(x, bx + 1, by + 1, 13, 1, T6.hi); }
    R(x, bx + 2, by + 10, 11, 1, T6.lo); R(x, bx + 4, by + 11, 7, 1, T6.lo); R(x, bx + 3, by + 9, 9, 1, T6.f); R(x, bx + 5, by + 10, 5, 1, T6.f);
   }
   const pos = String(s.pos || '').toUpperCase().slice(0, 4), cw = pos ? tw(pos) + 4 : 0, cx0 = chipR - cw;
@@ -276,7 +281,7 @@
    else txt(g, s.label, CW / 2, 65, s.labcol || fg, s.labcol ? null : shd, 48, 'center');
   }
   if (sline) txt(g, sline, px0 + 8, ty, '#ffffff', null, 40);
-  if (s.ovr != null) { const light = lum(T6.f) > .62; txt(g, String(s.ovr), bx + 8, by + 3, light ? T6.ink : '#ffffff', light ? null : T6.lo, 13, 'center'); }
+  if (s.ovr != null) { const light = lum(T6.f) > .62; if (ovr3) txt(g, String(s.ovr), bx + (light ? 1 : 0), by + 3, light ? T6.ink : '#ffffff', light ? null : T6.lo); else txt(g, String(s.ovr), bx + 8, by + 3, light ? T6.ink : '#ffffff', light ? null : T6.lo, 13, 'center'); }
   if (pos) txt(g, pos, cx0 + 2, chipY + 1, Tm.ink);
   if (s.sil) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, CW * SC, CH * SC); g.globalCompositeOperation = 'source-over'; }
   LOG.drawn++;
@@ -374,6 +379,10 @@
   return { ab: (t && (t.abbr || t.name) || fallbackAb || String(tid || '').replace(/^VT/, '').slice(0, 3) || '').toUpperCase().slice(0, 4), c1: t && okHex(t.c1) ? t.c1 : '#8c9298', c2: t && okHex(t.c2) ? t.c2 : '#5c6268' };
  }
  function numOf(pid, p) {
+  // Dec 12 (Charlie): one number everywhere - the face shows the number he wears in the lobby, rosters and in game (the
+  //  game's jerseyNo). Before, the face could take a real-life number the game never uses (TKT-3: 12 on the face, 89 in
+  //  game). Kill __rl_no604num (the old order below).
+  if (!Wn.__rl_no604num && typeof jerseyNo === 'function') { try { const v = jerseyNo(p && p.id != null ? p : (PPs(pid) || { id: pid })); if (v != null && v !== '') return v; } catch (e) {} }
   if (p && p.num != null && p.num !== '') return p.num;
   if (p && p.wnum != null && p.wnum !== '') return p.wnum;
   try { if (typeof baseNums15 === 'function') { const N = baseNums15(); if (N && N[pid] != null) return N[pid]; } } catch (e) {}
@@ -413,7 +422,7 @@
   const s = { pal: RP[r], first, last, ovr: p.ovr, pos: p.pos, num: numOf(pid, p), label: RN[r], kind: 'player' };
   Object.assign(s, teamBits(p.leg ? p.legTeam : tid));
   let art = null;
-  const isBox = /^BX/.test(sp);
+  const isBox = /^BX/.test(sp) || (!Wn.__rl_no671 && /^U_BX/.test(sp));   // Dec 12: a box card's ULTIMATE keeps the box face (v671ultall). Kill __rl_no671
   if (isBox || p.box601) s.box = 1;   // B8: legacy box cards (Johnny Tally) get the rink corners too
   try { if (s.box && !Wn.__rl_no631cpos && !Wn.__rl_no629bxpos && Wn.BXPOS629 && BXPOS629.SH && BXPOS629.SH[s.pos]) s.pos = BXPOS629.SH[s.pos]; } catch (e) {}   // B30h: box cards show box positions (F / T / D / FO / G), never SSDM / LSM
   if (isBox) { s.kind = 'box'; art = boxArt(pid, tid); if (art) { art = cropFeet(art); s.artFeet = 1; } }
@@ -449,6 +458,21 @@
   else if ((() => { try { return Wn.CAR459 && CAR459.isCard && CAR459.isCard(pid); } catch (e) { return false; } })()) Object.assign(s, { pal: 'CAR', label: 'CAREER', dark: ['#0d6b5e', '#041a17'], halo: '#3dffc8', kind: 'car' });
   else if ((() => { try { return V22.gh16(pid); } catch (e) { return false; } })()) Object.assign(s, { pal: 'GH', label: 'GHOST', kind: 'gh' });
   else if (/^CU30-/.test(sp) || (Wn.C30 && C30.isC30 && (() => { try { return C30.isC30(pid); } catch (e) { return false; } })())) Object.assign(s, { ab: 'CUSTOM', c1: '#8c9298', c2: '#5c6268', kind: 'custom' });
+  // Dec 12 (Charlie): an ULTIMATE keeps its base card's group look - team tag (HOF for a legacy card, GSC, CUSTOM ...) and
+  //  group tags (LEGACY, COLLAB, GHOST, VETERANS, THANKSGIVING, CAREER) next to its ULTIMATE tag. Kill __rl_no604ugrp
+  if (uv && !Wn.__rl_no604ugrp) {
+   try {
+    let b = sp; for (let i = 0; i < 3 && Wn.ULT331 && ULT331.isU(b); i++) b = ULT331.srcOf(b);
+    const bs = b !== sp ? playerSpec(b, sil) : null;
+    if (bs) {
+     if (bs.ab) s.ab = bs.ab;
+     if (bs.c1) { s.c1 = bs.c1; s.c2 = bs.c2; }
+     const skip = uv === 'u' ? /^(ULTIMATE)$/ : /^(ULTIMATE|ALL-AMERICAN|BAGGATWAAN|AA|TW)$/;
+     const mine = s.tags || [], add = (bs.tags || []).filter(t => t && t[0] && !skip.test(String(t[0]).toUpperCase()) && !mine.some(x => x[0] === t[0]));
+     if (add.length) s.tags = mine.concat(add);
+    }
+   } catch (e) { fail('ugrp', e); }
+  }
   s.rar = r;
   return realRar(s);
  }
@@ -486,7 +510,13 @@
   let art = null; try { const ic = V17.icon(it.id, sil); const b = crewScale(ic); if (b) art = b.c; } catch (e) { fail('crew', e); }
   return { pal: RP[r], first, last, pos: CREW_POS[it.crew] || 'CRW', label: RN[r] + ' CREW', ab: 'CREW', c1: m.base, c2: m.lo, tags: [['CREW', '#1e1404', '#d9a520', '#ffe7a0']], art: art, artFeet: 1, kind: 'crew' };
  }
+ // Dec 12 (v671ultall): an ULTIMATE coach card (won the Ultimate tournament as your coach) gets the Ultimate look. Kill __rl_no671
  function coachSpec(el, sil) {
+  const s = coachSpec0(el, sil);
+  try { if (s && !Wn.__rl_no671 && Wn.ULTALL671 && ULTALL671.isUltCoach(el.getAttribute('data-tid'))) Object.assign(s, { pal: 'ULT', label: 'ULTIMATE - COACH', halo: '#ffffff' }); } catch (e) {}
+  return s;
+ }
+ function coachSpec0(el, sil) {
   const r = Math.max(0, Math.min(2, +((/\br([0-2])\b/.exec(el.className) || [])[1] || el.getAttribute('data-rar') || 0)));
   const tid = el.getAttribute('data-tid') || '', nmEl = el.querySelector('.nm'), nm = (nmEl ? nmEl.textContent : '') || String(el.getAttribute('aria-label') || '').split(' - ')[0];
   const t = Ts(tid), tb = teamBits(tid);

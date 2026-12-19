@@ -123,7 +123,21 @@
   }
   return v;
  }
+ // v707 (Charlie, Dec 16): sticks by their STATS (v666 table), per position - not the old break-odds + rarity rule that put
+ // the glow sticks on everyone. FOGO = faceoff sticks only (rake / clamp / plunge), D + LSM = CHECK first, goalies = HOLD +
+ // DURABILITY, attack / middies = SHOT SPEED + ACCURACY. The game's own canEquip / freeCount still decide what may go on.
+ // Kill window.__rl_no707ab (old rule).
+ const statsOn = () => !W.__rl_no707ab && !!(W.STICK666 && !STICK666.off());
+ function stickScore(it, p) {
+  const s = STICK666.stats(it.id), k = STICK666.kind(it.id), pos = p && p.pos, base = s.sps + s.acc + s.dur + s.hld;
+  if (pos === 'FO') return k === 'fo' ? 60 + 1.2 * ((s.rak || 0) + (s.clp || 0) + (s.plg || 0)) + .2 * base : 0;
+  if (k === 'fo') return 0;
+  if (pos === 'G') return 1 * s.hld + .8 * s.dur + .4 * s.acc + .2 * s.sps + (it.gscGk ? 20 : 0);
+  if (pos === 'D' || pos === 'LSM') return 1.5 * (s.chk || 1) + .6 * s.dur + .5 * s.hld + .3 * s.acc + .2 * s.sps;
+  return 1 * s.sps + 1 * s.acc + .6 * s.hld + .3 * s.dur + .2 * (s.chk || 1);
+ }
  function score(it, p) {
+  if (it && it.slot === 'stick' && it.id !== 'stick_reg' && statsOn()) { const v = stickScore(it, p); return v > .5 ? v : 0; }
   const v = effVal(it, p);
   if (!(v > .5)) return 0;
   // fit first (a defense item scores low on an attackman however rare it is), rarity scales it up

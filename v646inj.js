@@ -77,6 +77,22 @@
   const eyeR = Math.min(G.collar - 3, hairEnd + 1), mouthR = Math.min(G.collar - 2, eyeR + 2);
   { const [a, b] = span(eyeR), iw = b - a - 1; if (iw >= 4) { const l = a + 1 + Math.round(iw * .25), rr = b - 1 - Math.round(iw * .25); px(l, eyeR, 'e'); px(rr, eyeR, 'e'); } }
   { const [a, b] = span(mouthR), mid = (a + b) / 2; px(Math.floor(mid), mouthR, 'm'); if (b - a >= 7) px(Math.ceil(mid + .01), mouthR, 'm'); }
+  // DEC 13 FIX (bug 8): helmet OFF = no chin guard and no helmet rim. Was: the chin-guard row under the face (the frame's 'C'
+  // cells + the helmet's black rim beside it) stayed, a black / grey bar under his chin. Now that row is a bare NECK
+  // (skin, outlined) and the rim pixels beside it go, except where they outline his shoulders. Kill: window.__rl_no713inj
+  if (!Wn.__rl_no713inj) {
+   const r = G.collar, row = rows[r] || '', below = rows[r + 1] || '';
+   let a = -1, b = -1; for (let q = 0; q < row.length; q++) if (row[q] === 'C') { if (a < 0) a = q; b = q; }
+   if (a >= 0) {
+    for (let q = Math.max(0, G.hl - 2); q <= Math.min(row.length - 1, G.hr + 2); q++) {
+     const ch = row[q]; if (ch !== 'o' && ch !== 'C') continue;
+     if (ch === 'C') { px(q, r, b - a >= 4 && (q === a || q === b) ? 'o' : 'S'); continue; }
+     if (!/[A-Za-z]/.test(below[q] || '.') || below[q] === 'o') x.clearRect(X(q), r, 1, 1);   // rim with nothing of his body under it
+    }
+    if (b - a < 4) { px(a - 1, r, 'o'); px(b + 1, r, 'o'); }
+    if (b - a >= 4) for (let q = a + 1; q < b; q++) if (has(r - 1, q)) px(q, r - 1, 'S');   // the jaw opens into the neck (no black chin strap line)
+   }
+  }
   if (kind === 'head') { for (const rr of [hairEnd - 1, hairEnd]) { const [a, b] = span(rr); for (let q = a + 1; q < b; q++) px(q, rr, rr === hairEnd && (q - a) % 3 === 0 ? 'w' : 'W'); } }
   // ---- the body pieces, placed from this frame (field lobby frame = the game's own layout) ----
   const dx = G.hl - 2, dy = G.collar - 8;   // field bench_idle0: helmet from col 2, collar row 8

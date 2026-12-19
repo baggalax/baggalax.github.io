@@ -53,6 +53,8 @@
   return src ? { src: src, tags: tags } : null;
  }
  const MVP = p => !!(p && p.__x636fo);
+ // 1.6.2 / 1.7 (Dec 12): ULTIMATE cards are rated out of 120 (v670ult); every other card stays out of 99. Kill __rl_no670ult
+ const CAP670 = pid => { try { return Wn.STICKFX667 && STICKFX667.cap ? STICKFX667.cap(pid) : 99; } catch (e) { return 99; } };
  // ---- base values of the new stats: from the card's own ratings (+/- a few, the same on every phone) ----
  const seedC = new Map();
  function seed(p) {
@@ -136,7 +138,9 @@
     if (hit) { let nm = slot.toUpperCase(); try { const id = V17.ST().crew[slot]; if (id && V17.BY[id]) nm = String(V17.BY[id].n).toUpperCase(); } catch (e) {} const ks = m[0].filter(k => out[k]), lab = ks.includes('fcl') ? 'FACEOFF + MOVES' : ks.includes('glo') ? 'SAVES + SHOT TYPES' : ks.map(k => NAME[k]).join('/'); src.push({ c: 'crew', n: nm, w: '+' + (Math.round(v * 10) / 10) + ' ' + lab }); }
    }
   } catch (e) { fail('crew', e); }
-  const rows = keys.map(k => { const o = out[k], tot = o.base + o.grow + o.item + o.crew + o.award; return { k: k, n: NAME[k] || k, base: o.base, grow: o.grow, item: o.item, crew: o.crew, award: o.award, v: Math.round(Math.min(99, tot)), nw: NEW.includes(k) }; });
+  // 1.6.2 / 1.7 (Dec 12): STICK STATS - the stick's rating boost joins the PINK item layer + item diminishing returns (v667stickfx). Kill __rl_no667
+  try { if (Wn.STICKFX667 && STICKFX667.layer) STICKFX667.layer(pid, p, out, src); } catch (e) { fail('s667', e); }
+  const rows = keys.map(k => { const o = out[k], tot = o.base + o.grow + o.item + o.crew + o.award; return { k: k, n: NAME[k] || k, base: o.base, grow: o.grow, item: o.item, crew: o.crew, award: o.award, v: Math.round(Math.min(CAP670(pid), tot)), nw: NEW.includes(k) }; });
   return { p: p, rows: rows, src: src };
  }
  // value of a stat for play (offline: base + growth + items + crew; online: base only so both phones agree)
@@ -259,7 +263,7 @@
   for (const r of rows) {
    text(r.n.length * 4 > labW + 2 ? r.n.slice(0, 12) : r.n, lx, yy, 1, r.nw ? '#bfefff' : '#cfe');
    rect(bx, yy, bw, 5, '#22313d');
-   let px = bx; const seg = (v, col) => { if (v <= 0) return; const ww = Math.max(1, Math.round(bw * Math.min(99, v) / 99)); const rem = bx + bw - px; const w2 = Math.min(ww, rem); if (w2 > 0) { rect(px, yy, w2, 5, col); px += w2; } };
+   let px = bx; const seg = (v, col) => { if (v <= 0) return; const cp = CAP670(c.pid), ww = Math.max(1, Math.round(bw * Math.min(cp, v) / cp)); const rem = bx + bw - px; const w2 = Math.min(ww, rem); if (w2 > 0) { rect(px, yy, w2, 5, col); px += w2; } };
    seg(r.base, baseCol(r.base)); seg(r.grow, COL.grow); seg(r.item, COL.item); seg(r.award || 0, COL.award); seg(r.crew, COL.crew);
    const boosted = r.grow + r.item + r.crew + (r.award || 0) > .5;
    text(String(r.v), bx + bw + 3, yy, 1, boosted ? numCol(r) : '#fff');
@@ -320,7 +324,7 @@
  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
  function html(pid) {
   const Ls = layers(pid); if (!Ls) return '';
-  const rows = Ls.rows.map(r => { const pc = v => (100 * Math.min(99, Math.max(0, v)) / 99).toFixed(1); let used = 0; const seg = (v, col) => { if (v <= 0) return ''; const a = Math.min(100 - used, +pc(v)); used += a; return a > 0 ? '<i style="width:' + a + '%;background:' + col + '"></i>' : ''; };
+  const rows = Ls.rows.map(r => { const cp = CAP670(pid), pc = v => (100 * Math.min(cp, Math.max(0, v)) / cp).toFixed(1); let used = 0; const seg = (v, col) => { if (v <= 0) return ''; const a = Math.min(100 - used, +pc(v)); used += a; return a > 0 ? '<i style="width:' + a + '%;background:' + col + '"></i>' : ''; };
    const bst = r.grow + r.item + r.crew + (r.award || 0) > .5, vc = bst ? numCol(r) : '#fff';
    return '<div class="r638"><span' + (r.nw ? ' class="nw"' : '') + '>' + r.n + '</span><b>' + seg(r.base, baseCol(r.base)) + seg(r.grow, COL.grow) + seg(r.item, COL.item) + seg(r.award || 0, COL.award) + seg(r.crew, COL.crew) + '</b><em style="color:' + vc + '">' + r.v + '</em></div>'; }).join('');
   const src = Ls.src.length ? Ls.src.map(s => '<div class="s638"><i style="background:' + COL[s.c] + '"></i>' + esc(s.n) + (s.w ? ' <u style="color:' + COL[s.c] + '">' + esc(s.w) + '</u>' : '') + '</div>').join('') : '<div class="s638 none">NOTHING ON HIM YET</div>';

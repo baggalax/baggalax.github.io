@@ -157,6 +157,8 @@
    if (kit && /^tk565/.test(kit.g27 || '')) { P.sdy = 0; P.dust = 0; }   // the turkey fan sits in the cells beside the stick
    if (!W0.__rl_no597slam && W0.STICK590 && !W0.__rl_no590stick) { P.sdy = 0; P.dust = 0; }   // 1.5e (Charlie: 'a second stick behind it'): the stick slam moved only the OLD head's cells - the new (bigger) head + glow tore in two
    const any = P._buf || P.settle || (P.blink && !fit) || (!fit && (P.sdy || P.footL || P.footR));
+   // DEC 18: tell v660mascot this hero draw drops the head one cell (settle), so a logo / helmet wrap drawn after it drops too
+   try { W0.__an579set = { n: ((W0.__an579set && W0.__an579set.n) | 0) + 1, s: any && P.settle ? 1 : 0 }; } catch (e) {}
    if (!any) return L0.apply(this, args);
    // draw the full hero (every wrapper, all gear) into a copy of the frame buffer, then move whole cells
    // 1.6 B8 v607 (Friday): the buffer is now only the hero's box (6 cells each side, 14 above, 4 below the frame, clipped to

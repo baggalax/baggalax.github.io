@@ -9,7 +9,9 @@
    off that one), the first reward rises as a silhouette in a rarity-coloured beam, trembles, flashes, shines and gets a
    NEW! card; then the normal COLLECT screen is there underneath. Trophies won in a game (rl_an579q) unveil in the lobby.
    Every animation has SKIP. Fail safe: any throw ends the animation and leaves the screen exactly as today.
-   Kill switches: window.__rl_no579anim (all), __rl_no579pack, __rl_no579item. */
+   Kill switches: window.__rl_no579anim (all), __rl_no579pack, __rl_no579item.
+   v700 (Friday, Dec 12): a full CARD reward (KRAGOR / mascot / player card) rises as itself (was a black card silhouette
+   for ~1.6 s) and the small card on the right is the card itself (no name label over its art). Kill: __rl_no700kr. */
 (function () {
  const W0 = window, A = W0.AN579;
  if (!A) return;
@@ -177,6 +179,7 @@
     cx.globalAlpha = bl * .2; cx.fillStyle = col; cx.fillRect(ccx - 96, 0, 192, Hd);
     cx.globalAlpha = bl * .3; cx.fillRect(ccx - 56, 0, 112, Hd);
     cx.globalAlpha = out;
+    const card = !!(im && !W0.__rl_no700kr && im.naturalHeight >= 80);   // v700: the reward art is a full card (mascot / player card)
     if (im) {
      const sc = Math.max(1, Math.floor(150 / Math.max(im.naturalHeight, im.naturalWidth))), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
      let x = 0, y = 0;
@@ -186,7 +189,7 @@
      const u2 = clamp((t - T_RISE) / (T_TREM - T_RISE), 0, 1);
      if (t < T_TREM) {
       halo(cx, sil(im, col), X, Y, w, h, col, q(4 + 12 * u2, 4), .35 * out);
-      cx.drawImage(sil(im, '#000000'), X, Y, w, h);
+      cx.drawImage(card ? im : sil(im, '#000000'), X, Y, w, h);   // v700 (Charlie): a whole card (KRAGOR) rises as itself, not a black card
      } else {
       halo(cx, sil(im, col), X, Y, w, h, col, q(12 - 8 * clamp((t - T_TREM) / 1.2, 0, 1), 4), .35 * out);
       cx.drawImage(im, X, Y, w, h);
@@ -209,11 +212,17 @@
      const ctt = t - T_CARD;
      if (ctt >= 0 && im) {
       const yy = 110 + q((1 - ease(clamp(ctt / .35, 0, 1))) * 200, 4), xx = Wd - 150;
-      cx.fillStyle = '#000'; cx.fillRect(xx - 3, yy - 3, 98, 128); cx.fillStyle = col; cx.fillRect(xx, yy, 92, 122); cx.fillStyle = '#14222b'; cx.fillRect(xx + 4, yy + 4, 84, 114);
-      const s2 = Math.max(1, Math.floor(56 / Math.max(im.naturalWidth, im.naturalHeight)));
-      cx.drawImage(im, Math.round(xx + 46 - im.naturalWidth * s2 / 2), yy + 14, im.naturalWidth * s2, im.naturalHeight * s2);
-      cx.fillStyle = '#ff3b3b'; cx.fillRect(xx + 50, yy - 8, 46, 16); text('NEW!', xx + 73, yy - 4, 1, '#ffffff', 'center');
-      text(nm.length > 14 ? nm.slice(0, 13) + '.' : nm, xx + 46, yy + 96, 1, '#ffffff', 'center');
+      if (card) {   // v700 (Charlie: stray KRAGOR label inside the art): the card already is a card - drawn whole in the frame, no name label on it
+       const s3 = Math.min(1, 104 / im.naturalWidth, 134 / im.naturalHeight), w3 = Math.round(im.naturalWidth * s3), h3 = Math.round(im.naturalHeight * s3), x3 = Math.round(xx + 46 - w3 / 2);
+       cx.fillStyle = '#000'; cx.fillRect(x3 - 3, yy - 3, w3 + 6, h3 + 6); cx.drawImage(im, x3, yy, w3, h3);
+       cx.fillStyle = '#ff3b3b'; cx.fillRect(xx + 50, yy - 8, 46, 16); text('NEW!', xx + 73, yy - 4, 1, '#ffffff', 'center');
+      } else {
+       cx.fillStyle = '#000'; cx.fillRect(xx - 3, yy - 3, 98, 128); cx.fillStyle = col; cx.fillRect(xx, yy, 92, 122); cx.fillStyle = '#14222b'; cx.fillRect(xx + 4, yy + 4, 84, 114);
+       const s2 = Math.max(1, Math.floor(56 / Math.max(im.naturalWidth, im.naturalHeight)));
+       cx.drawImage(im, Math.round(xx + 46 - im.naturalWidth * s2 / 2), yy + 14, im.naturalWidth * s2, im.naturalHeight * s2);
+       cx.fillStyle = '#ff3b3b'; cx.fillRect(xx + 50, yy - 8, 46, 16); text('NEW!', xx + 73, yy - 4, 1, '#ffffff', 'center');
+       text(nm.length > 14 ? nm.slice(0, 13) + '.' : nm, xx + 46, yy + 96, 1, '#ffffff', 'center');
+      }
      }
     });
     cx.globalAlpha = 1;

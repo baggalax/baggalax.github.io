@@ -46,7 +46,7 @@
       const L = lobbyBounds().L, X = L + (Wn.__rl_no598lob ? 5 : 4), RW = W - X - (Wn.__rl_no598lob ? 5 : 6);
       const fy = Wn.__rl_no598lob ? 15 : Wn.__rl_no600kingpos ? 16 : 17;
       const s = n.toLocaleString() + ' SEARCHING', nar = W < 380;   // B4: narrow phones (667) = mini text in a 6 px chip, clear of FIND MATCH + the title
-      const w = Math.round(nar ? textW(s) * .8 + 5 : textW(s) + 6), x = X + RW - w - 2;
+      const fm = (typeof uiSpecs !== 'undefined' ? uiSpecs : []).find(u => /\|FIND MATCH$/.test(String(u.key || ''))), w = Math.round(nar ? textW(s) * .8 + 5 : textW(s) + 6), x = (fm ? fm.x + fm.w : X + RW) - w - 2; // 1.6.3 (v720chal): FIND MATCH can be narrower (CHALLENGE beside it)
       const y = fy - 4;   // a tab over the button's top edge (like the NB chip), clear of the FIND MATCH label + title
       const ch = nar ? 6 : 7;
       rect(x - 1, y - 1, w + 2, ch + 2, '#0b1a20'); rect(x, y, w, ch, n > 0 ? '#7dff7a' : '#c9d6d9');

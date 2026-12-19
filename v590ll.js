@@ -324,7 +324,9 @@
   rightBg(L, tc);
   if (N8 && textW('LOCKER LEAGUE', 2) <= RW) text('LOCKER LEAGUE', cx, 3, 2, '#ffe14d', 'center', '#000'); else text('LOCKER LEAGUE', cx, 4, 1, '#ffe14d', 'center', '#000');
   const tid = GEAR17.tid;
-  NB({ x: X, y: Y.f, w: RW, h: Y.fh, bg: '#7dff7a', label: 'FIND MATCH', sub: R.down ? 'RANKINGS SOON - PRACTICE VS CPU' : 'VS A REAL PLAYER - ABOUT 20 SEC', hero: 1, tri: 1, fn: () => startSearch() }, live);
+  let chW = 0; try { chW = Wn.CH720 && CH720.colW ? CH720.colW(RW) | 0 : 0; } catch (e) { chW = 0; } // 1.6.3 / 1.7 (v720chal): CHALLENGE sits right of FIND MATCH, same height
+  if (chW) { try { CH720.drawCol(X + RW - chW + 4, Y.f, chW - 4, Y.fh, live); } catch (e) { chW = 0; } }
+  NB({ x: X, y: Y.f, w: RW - chW, h: Y.fh, bg: '#7dff7a', label: 'FIND MATCH', sub: chW ? (R.down ? 'PRACTICE VS CPU' : 'VS A REAL PLAYER') : R.down ? 'RANKINGS SOON - PRACTICE VS CPU' : 'VS A REAL PLAYER - ABOUT 20 SEC', hero: 1, tri: 1, fn: () => startSearch() }, live);
   const real = R.real();
   NB({ x: X, y: Y.r, w: RW, h: N8 ? 22 : 24, bg: real ? tc.L : '#7f8f99', label: 'RANKINGS', lpad: real ? 24 : 0, sub: real ? R.mineLbl() + ' - ' + R.rankTxt(m) : 'COMING SOON', tri: 1, fn: () => { try { RK15UI.openBoard('player', 'gear17'); } catch (e) {} } }, live);
   if (real) R.drawBadge(X + 3, Y.r + 1 - (m.tier === 'JADE KING' ? 4 : 0), m.tier, m.div, 1);
@@ -351,7 +353,7 @@
    SB('PASS', X + t3 + 4, t3, '#ffcc33', 'PASS LV' + lv, () => V17.openPass());
    SB('WEEKLY', X + 2 * (t3 + 4), RW - 2 * (t3 + 4), '#b9a8ff', 'WEEKLY', () => V17.openChal(), wk ? String(wk) : '');
   } else { let wr = ''; try { wr = Wn.RK15U ? RK15U.wornName(tid) : ''; } catch (e) {} fitMini(wr ? 'WEARING: ' + wr : 'ITEMS ON - 1 CREW CARD', cx, 168, RW, '#c9d6d9', .75); }
-  if (!store.played) stepDot(3, X + RW - 6, 11);
+  if (!store.played) { if (chW) stepDot(3, X - 3, Y.f - 4); else stepDot(3, X + RW - 6, 11); } // 1.6.3: with CHALLENGE beside it, step 3 marks FIND MATCH's own (top-left) corner
  }
  // 1.5f (Charlie): switch card teams by TAPPING THE TEAM NAME plate: a small picker with a tile per card team (name, OVR,
  // mini uniform) + a "+ NEW TEAM" tile (Teams + Ratings). Same switch as before (store.tid, GEAR17.tid, setMTeam, pushTeam =

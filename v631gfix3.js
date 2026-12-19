@@ -65,12 +65,17 @@
 
  /* ================= 2) Clause: the Beard Guard for good ================= */
  const offCl = () => !!(Wn.__rl_no631cl || Wn.__rl_no631);
- const GUARD_SLOTS = { collar: 1, throat: 1 };
+ // DEC 13 FIX (bug 12, Charlie: "Santa won't accept collars"): only the THROAT GUARD slot is locked on him (his Beard Guard
+ // can't come off); COLLARS work like on any box goalie (and his collar is no longer stripped by the gear hook). Cleats:
+ // box players wear box SHOES in that slot (v656 rule for every box player) - shoes work on him. Kill: window.__rl_no713cl
+ const GUARD_SLOTS0 = { collar: 1, throat: 1 }, GUARD_SLOTS1 = { throat: 1 };
+ const GUARD_SLOTS = new Proxy({}, { get: (o, k) => (Wn.__rl_no713cl || Wn.__rl_no631bgthr ? GUARD_SLOTS0 : GUARD_SLOTS1)[k] });
  const forced = (pid, e) => {
   if (offCl() || pid !== CLAUSE || !e || typeof e !== 'object') return e;
   const TH = !Wn.__rl_no631bgthr;   // B30g: the Beard Guard is a throat guard (own slot)
-  if (TH ? (e.throat === BEARD && !e.collar) : ((e.collar === BEARD || e.beard631) && !e.throat && !(e.collar && e.collar !== BEARD))) return e;
-  const o = Object.assign({}, e); delete o.beard631; if (TH) { o.throat = BEARD; delete o.collar; } else { o.collar = BEARD; delete o.throat; } return o;
+  const KC = TH && !Wn.__rl_no713cl;   // keep his own collar
+  if (TH ? (e.throat === BEARD && (KC ? e.collar !== BEARD : !e.collar)) : ((e.collar === BEARD || e.beard631) && !e.throat && !(e.collar && e.collar !== BEARD))) return e;
+  const o = Object.assign({}, e); delete o.beard631; if (TH) { o.throat = BEARD; if (!KC || o.collar === BEARD) delete o.collar; } else { o.collar = BEARD; delete o.throat; } return o;
  };
  function hookEq() {
   if (!Wn.V35 || !V35.b35 || typeof V35.b35.eqHook !== 'function') return false;
@@ -105,10 +110,11 @@
   for (const E of L) {
    const e = E && typeof E === 'object' ? E[CLAUSE] : null;
    if (!e || typeof e !== 'object') continue;
-   if (e.collar || e.throat) {
+   const kc = !Wn.__rl_no713cl && !Wn.__rl_no631bgthr && !(e.collar && e.collar === BEARD);   // bug 12: a real collar stays on him
+   if ((e.collar && !kc) || e.throat) {
     const o = Object.assign({}, e);
     // a real item (not his own beard) goes back to your inventory as free (it was in use on him)
-    delete o.collar; delete o.throat; E[CLAUSE] = o; n++;
+    if (!kc) delete o.collar; delete o.throat; E[CLAUSE] = o; n++;
    }
   }
   if (n) { try { V17.save(); } catch (e) {} }
