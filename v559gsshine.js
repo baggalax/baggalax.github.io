@@ -22,7 +22,8 @@
  if (W.__rl_no559gs || W.GS559) return;
  const S = W.GS559 = { err: [], n: { match: 0, hand: 0, lobby: 0 }, fix: null, PER: 1.8, SW: 0.55 };
  const fail = (w, e) => { if (S.err.length < 20) S.err.push(w + ': ' + (e && e.message || e)); };
- const off = () => !!(W.__rl_no559gs || W.__rl_no504gs || W.__rl_no501gsc || W.__rl_v124gb);
+ const off = () => !!(W.__rl_no559gs || W.__rl_no504gs || W.__rl_559gate && W.__rl_no501gsc || W.__rl_v124gb);
+ const newMen = () => { try { return !!(W.PRO730 && PRO730.on()); } catch (e) { return false; } };   // the new players carry the light on their own stick (v730) - the old sprite's stick cells do not fit them
  const IDS = { stick_gsc_shortie: 1, stick_gsc_goalie: 1 };
  const GOLD = '#ffe14d', WHITE = '#ffffff';
  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
@@ -30,6 +31,7 @@
  // ---------- gate + timing ----------
  let relT = -9, rel = false;
  function released() {
+  if (!W.__rl_559gate) return true;   // Dec 24 (Charlie: 'Goodstick doesn't have its shine anymore'): owners always get the shine, even when the pack is out of the shop
   const t = now();
   if (t - relT > 1) { relT = t; try { rel = !!(W.GSC501 && typeof GSC501.packOn === 'function' && GSC501.packOn()); } catch (e) { rel = false; } }
   return rel;
@@ -169,7 +171,7 @@
    try {
     if (off()) return r;
     const ph = phase();
-    if (live(ph) && p && p.pl && !p.ns17 && p._fr && released() && typeof game !== 'undefined' && game && game.g17 && isGsP(p)) matchShine(p, ph);
+    if (live(ph) && !newMen() && p && p.pl && !p.ns17 && p._fr && released() && typeof game !== 'undefined' && game && game.g17 && isGsP(p)) matchShine(p, ph);
    } catch (e) { fail('match', e); }
    return r;
   };
@@ -209,6 +211,7 @@
    let r;
    try { r = h0.apply(this, arguments); }
    finally { if (own) ctx.fillRect = prev; else delete ctx.fillRect; }
+   try { if (typeof W.__tape730 === 'function') W.__tape730(); } catch (e) { fail('tape', e); }   // the tape goes on first, the light runs over it
    try {
     if (pts.length >= 9) { const a0 = ctx.globalAlpha; ctx.globalAlpha = 1; if (paint(ctx, geo(pts), 0, 0, 1, ph)) S.n.hand++; ctx.globalAlpha = a0; }
    } catch (e) { fail('hand', e); }
@@ -231,7 +234,7 @@
   if (typeof L0 !== 'function' || L0.__gs559) return typeof L0 === 'function';
   const L1 = function (cx, feetY, pos, kit, skin, gray, k, t, alpha, slide, flip, side) {
    let on = false;
-   try { on = !off() && !gray && k > 0 && released() && heroGs(kit); } catch (e) { on = false; }
+   try { on = !off() && !newMen() && !gray && k > 0 && released() && heroGs(kit); } catch (e) { on = false; }
    if (!on) return L0.apply(this, arguments);
    // this sweep replaces v504's white shimmer on this hero (its test clock at 0 parks its band off the stick)
    const had = Object.prototype.hasOwnProperty.call(W, '__gs504t'), sv = W.__gs504t;
@@ -260,6 +263,14 @@
   W.lobbyHero = L1;
   return true;
  }
+
+ // the new players' goalie stick is not drawn by drawHandStick: v730 hands its cells over (pts: x, y, part)
+ S.sweep = (ctx, pts, p) => {
+  try {
+   if (off()) return; const ph = phase(); if (!(live(ph) && p && p.pl && released() && typeof game !== 'undefined' && game && game.g17 && isGsP(p))) return;
+   if (paint(ctx, geo(pts), 0, 0, 1, ph)) S.n.hand++;
+  } catch (e) { fail('sweep', e); }
+ };
 
  function install() {
   let ok = true;

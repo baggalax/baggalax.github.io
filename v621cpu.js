@@ -109,7 +109,7 @@
   const k = Math.max(0, Math.min(1, (G.t - M.t0) / M.dur));
   if (M.kind === 'jump') c.saveFr = 'x609|jump|' + k.toFixed(2);
   else if (M.kind === 'qm') c.saveFr = 'x614|qm|' + k.toFixed(2) + '|' + M.h;
-  else if (M.kind === 'btb' || M.kind === 'btbp') c.saveFr = 'x609|btb|' + k.toFixed(2);
+  else if (M.kind === 'btb' || M.kind === 'btbp') { c.saveFr = 'x609|btb|' + k.toFixed(2); c._bp1224 = M.kind === 'btbp' ? (M.r && M.r.x < c.x ? -1 : 1) : 0; }
   if (!M.bit && k >= .5) { M.bit = true; bite(M); }
   if (!M.fired && k >= M.rel) {
    M.fired = true; const m = M; M = null;

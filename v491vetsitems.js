@@ -76,6 +76,7 @@
  const hsh = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
  function body(fr, x, y, kit, faceRight, pl, rot) {
   try {
+   if (window.PRO730 && PRO730.body && PRO730.body(fr, x, y, kit, faceRight, pl, rot)) return;
    if (!RL12.FR[fr]) fr = 'idle';
    const X = Math.round(x), Y = Math.round(y);
    g.save();

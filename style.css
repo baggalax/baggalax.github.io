@@ -235,7 +235,7 @@ body.portrait #rotate{display:flex}
 #panel .c17 .tag2403{color:#ffe7a0;border-color:#d9a520;background:rgba(30,20,4,.9)}
 
 
-#intro30{position:fixed;inset:0;z-index:40;background:#0b1a20;pointer-events:auto;touch-action:none;opacity:1;transition:opacity .3s;animation:i30safe 0s linear 9s forwards}
+#intro30{position:fixed;inset:0;z-index:9600;background:#ffffff;pointer-events:auto;touch-action:none;opacity:1;transition:opacity .3s;animation:i30safe 0s linear 11.5s forwards}
 #intro30 canvas{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
 #intro30.pt,#intro30.pt *{pointer-events:none!important}
 #intro30.out{opacity:0}

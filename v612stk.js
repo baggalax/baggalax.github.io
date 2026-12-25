@@ -357,7 +357,7 @@
  const HATS = it => /\b(HAT|HATS|ANTLERS|EARS|BEANIE|CAP|HORNS|CROWN)\b/.test(String(it && it.n || '')) && !/HELMET/.test(String(it && it.n || ''));
  const isPad = it => !!it && (it.slot === 'pads' || it.rib601b4 != null || it.rib601 != null || it.pad609);
  const TYPES = {
-  'HELMETS + VISORS': [[['h', 'HELMETS'], ['hat', 'HATS + EARS'], ['v', 'VISORS']], it => !it ? 'h' : it.slot === 'visor' ? 'v' : HATS(it) ? 'hat' : 'h'],
+  'HELMETS + VISORS': [[['h', 'HELMETS'], ['hat', 'HATS + EARS'], ['v', 'VISORS']], it => !it ? 'h' : it.slot === 'shell' ? 'h' : it.slot === 'visor' ? 'v' : HATS(it) ? 'hat' : 'h'],
   'COLLARS': [[['c', 'COLLARS'], ['t', 'THROAT GUARDS']], it => it && it.slot === 'throat' ? 't' : 'c'],
   'BADGE/PADS': [[['b', 'BADGES'], ['p', 'RIB PADS'], ['g', 'GLOVES']], it => !it ? 'b' : it.slot === 'gloves' ? 'g' : isPad(it) ? 'p' : 'b'],
   // CLEATS (field) / SHOES (box): v601shoes' own test; it can miss in ALL after other tabs were open (cards still shells)

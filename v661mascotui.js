@@ -31,8 +31,8 @@
  const ST = () => { try { return V17.ST(); } catch (e) { return null; } };
  const toast = (s, c) => { try { V17.toast(s, c || '#ffe14d'); } catch (e) {} };
  const sfx = n => { try { if (Wn.SFX && SFX[n]) SFX[n](); } catch (e) {} };
- const PACK_ART = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA8CAYAAAAdUliaAAAD1ElEQVR4Xu1aPWsVQRSdlRCRZxXEINoljxQSmwgBJQiChXZ2phA7sbURDIr4AYK/QOxESFIZKy2EgIRIhJgiwSImQUFFIykNkurJnbyz3r07u/O172WLHFjm687MuWfvzsy+t0rl0VJKX0Ctygc4scmJvlZr+ZKiq53X5cmJPqqjPNno9na+cnulVCLH50g4YTLcaySnXhMFIp3eZdRRA1dYTU0vpHz3Ko+7SUQ4B6B2CptQa4WL7qxR4b2OXwt0NPRIozNHrqvf26vqaGMoOJ2f/a7Onj8R3J/Pv/73XYZi5qEjcOO1Dw3vSYmsGryl0xinwUMiRxiTEFma2Jc0KavWn1SmsJUwPGuObuuJKfVVKiYc5J2xEubkQsj6OsftTeFkJRz7wMX0N4WTlXCMQjFkMa8MJythl0k3e5bUys5UsHM+/a2EXRQGXJwzjefTXyJzlqDGwUPnCkmTMoQfq291enzogk6HD447kQ/p/37rGTjnT2uEMoWL4Kp0SH+J3NZcNrm05kpv7iyp4YZZaVKW2mEvUSaSdWsOUdgWkzaUiiTgpTAUROy+eX47MxyUpFFJ0TRtY3lhVucuXnvsHPtRChcdSELhEvsSXquEDBc89S+uDmfG/fx1y+jDw7mfzsrCmahVQioSChdlIU4lCktlixQtgo/SlShcFVyUDlIYigJ3x45VwhlKA6YdM0jhbsGkuITTOgyrywMN3R/KhCqN/hhvZmNbj2vatILW4W6hMoWxw81s7J7WJGyKF7VDWcQuvfA2R7M/MQQpXPUOJ0HjF72lB60Su57/f3vGqhEbw3JVkPNQTHuvEibPq4KMWdNbeqUKf5q6F8T95Ph93c/lTcVbYbot0vOqELLTOa3Dcn2Uva7ceKR9mH81oNNvv8YzPqF9+umdTL3LC2/UKlH1ahGicNR52EUhF1Jl4wTFcOykMf0lSn8f7oaCNmeshOtAkjthXYdrDPMvP61WS18cpjKvk31y9osjOR14HfImO2tIEJIkSSelyU1lqiOgXZYl6YwAiyMqOf3RiaATYZAATJOX3YUysumYTHWQp9SG3CohFUbZB1C7DJycj+JGwlJhDh4eJueKQKRcYtSG3E5XY+T/CS1ToDl2WK3N/UlTAuoAKhPIDu2yLNt4exF4+BhDogggxMmiDuQ5IcrLsnQK7a7wIizBHYD6nYYXYamGqcyd6ARyB/hQmG41r5PxH4rsJzQvvyjV268vmdcvo7396sHNFZ1SmWx4PfLoS2XY874YX9qb5tV8GPY/oSF04gMnYF/hTitsQq0+XWx/Vpke0P8BW+dEDwiPdZQAAAAASUVORK5CYII=';
- const IDS = { pack: 'pack_mas660', kragor: 'mas660kragor' }, COST = { pack: 25, kragor: 20 };
+ const PACK_ART = (window.PK743 && PK743('mas661')) || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA8CAYAAAAdUliaAAAD1ElEQVR4Xu1aPWsVQRSdlRCRZxXEINoljxQSmwgBJQiChXZ2phA7sbURDIr4AYK/QOxESFIZKy2EgIRIhJgiwSImQUFFIykNkurJnbyz3r07u/O172WLHFjm687MuWfvzsy+t0rl0VJKX0Ctygc4scmJvlZr+ZKiq53X5cmJPqqjPNno9na+cnulVCLH50g4YTLcaySnXhMFIp3eZdRRA1dYTU0vpHz3Ko+7SUQ4B6B2CptQa4WL7qxR4b2OXwt0NPRIozNHrqvf26vqaGMoOJ2f/a7Onj8R3J/Pv/73XYZi5qEjcOO1Dw3vSYmsGryl0xinwUMiRxiTEFma2Jc0KavWn1SmsJUwPGuObuuJKfVVKiYc5J2xEubkQsj6OsftTeFkJRz7wMX0N4WTlXCMQjFkMa8MJythl0k3e5bUys5UsHM+/a2EXRQGXJwzjefTXyJzlqDGwUPnCkmTMoQfq291enzogk6HD447kQ/p/37rGTjnT2uEMoWL4Kp0SH+J3NZcNrm05kpv7iyp4YZZaVKW2mEvUSaSdWsOUdgWkzaUiiTgpTAUROy+eX47MxyUpFFJ0TRtY3lhVucuXnvsHPtRChcdSELhEvsSXquEDBc89S+uDmfG/fx1y+jDw7mfzsrCmahVQioSChdlIU4lCktlixQtgo/SlShcFVyUDlIYigJ3x45VwhlKA6YdM0jhbsGkuITTOgyrywMN3R/KhCqN/hhvZmNbj2vatILW4W6hMoWxw81s7J7WJGyKF7VDWcQuvfA2R7M/MQQpXPUOJ0HjF72lB60Su57/f3vGqhEbw3JVkPNQTHuvEibPq4KMWdNbeqUKf5q6F8T95Ph93c/lTcVbYbot0vOqELLTOa3Dcn2Uva7ceKR9mH81oNNvv8YzPqF9+umdTL3LC2/UKlH1ahGicNR52EUhF1Jl4wTFcOykMf0lSn8f7oaCNmeshOtAkjthXYdrDPMvP61WS18cpjKvk31y9osjOR14HfImO2tIEJIkSSelyU1lqiOgXZYl6YwAiyMqOf3RiaATYZAATJOX3YUysumYTHWQp9SG3CohFUbZB1C7DJycj+JGwlJhDh4eJueKQKRcYtSG3E5XY+T/CS1ToDl2WK3N/UlTAuoAKhPIDu2yLNt4exF4+BhDogggxMmiDuQ5IcrLsnQK7a7wIizBHYD6nYYXYamGqcyd6ARyB/hQmG41r5PxH4rsJzQvvyjV268vmdcvo7396sHNFZ1SmWx4PfLoS2XY874YX9qb5tV8GPY/oSF04gMnYF/hTitsQq0+XWx/Vpke0P8BW+dEDwiPdZQAAAAASUVORK5CYII=';
+ const IDS = { pack: 'pack_mas660', kragor: 'mas660kragor' }, COST = { pack: 25, kragor: 60 };
  function price(id) { try { const L = Wn.LIVEOPS, p = L && L.price ? L.price(id) : null; return p != null ? p : COST[id === IDS.pack ? 'pack' : 'kragor']; } catch (e) { return COST[id === IDS.pack ? 'pack' : 'kragor']; } }
  function shown(id) { try { const L = Wn.LIVEOPS; if (!L || typeof L.shopOn !== 'function' || typeof L.section !== 'function') return true; const h = L.price(id) != null || L.section(id) != null; return h ? L.shopOn(id) : true; } catch (e) { return true; } }
  function reg() {   // Charlie's standing rule: every new shop item is in the Live-Ops panel
@@ -85,15 +85,15 @@
   let h = '';
   const asg = k => { let o = ''; for (const c of s.cards.filter(q => q.k === k)) {
     const t = M.teamCols ? (typeof T === 'function' ? T(c.tid) : null) : null;
-    o += '<div class="mas661t">' + M.cardHtml(k, c.tid, { u: c.u, cls: 'mas661a', name: c.nm, ty: c.ty }) + '<small>' + esc(t ? String(t.name || c.tid).toUpperCase() : c.tid) + ' - TAP TO NAME</small></div>';
+    o += '<div class="mas661t">' + M.cardHtml(k, c.tid, { u: c.u, cls: 'mas661a', lazy: 1, name: c.nm, ty: c.ty }) + '<small>' + esc(t ? String(t.name || c.tid).toUpperCase() : c.tid) + ' - TAP TO NAME</small></div>';
    } return o; };
   const first = !Wn.__rl_no661asgfirst;   // Charlie: mascots on a team first, then the rest (kill = the old per-kind order)
   if (first) for (const k of DATA.order) h += asg(k);
   for (const k of DATA.order) {
    if (!first) h += asg(k);
    const n = M.stackN(k);
-   if (n > 0) h += '<div class="mas661t">' + M.cardHtml(k, null, { badge: 'x' + n, cls: 'mas661s' }) + '<small>TAP TO ASSIGN</small></div>';
-   else if (!M.owned(k)) h += '<div class="mas661t">' + M.cardHtml(k, null, { cls: 'mas661l lk' }) + '<small>' + (k === 'yeti' ? 'YARD SALE' : 'MASCOT PACK') + '</small></div>';
+   if (n > 0) h += '<div class="mas661t">' + M.cardHtml(k, null, { badge: 'x' + n, cls: 'mas661s', lazy: 1 }) + '<small>TAP TO ASSIGN</small></div>';
+   else if (!M.owned(k)) h += '<div class="mas661t">' + M.cardHtml(k, null, { cls: 'mas661l lk', lazy: 1 }) + '<small>' + (k === 'yeti' ? 'YARD SALE' : 'MASCOT PACK') + '</small></div>';
   }
   return '<div class="sec17 mas661sec"><div class="sh17">MASCOTS <span>' + own + ' / ' + DATA.order.length + '</span></div><div class="det17" style="margin:0 0 4px">TAP A MASCOT TO ASSIGN HIM TO A TEAM. TAP AN ASSIGNED MASCOT TO NAME HIM OR WITHDRAW HIM.</div><div class="grid17">' + h + '</div></div>';
  }
@@ -449,6 +449,7 @@
  // the game's own flip reveal: same panel, same .pack17 / .fl17 cards, FLIP ALL / YARD SALE / LOCKER ROOM
  const SCR = 'mas661pk';
  function backUrl() {   // card back: purple + gold, Bodie's head (the pack wrapper art) in the middle
+  if (window.PK743 && PK743('back')) return PK743('back');
   if (REV.back) return REV.back;
   const c = D.createElement('canvas'); c.width = 40; c.height = 56; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.fillStyle = '#14052a'; x.fillRect(0, 0, 40, 56); x.fillStyle = '#4b1d86'; x.fillRect(1, 1, 38, 54);

@@ -518,7 +518,7 @@
    const sx = G0.statsX, sw = G0.statsW;
    const statsFn = () => { if (FN.stats) return FN.stats(); try { lobby.card = st.locked ? { kind: 'locked' } : { kind: 'stats', pid: st.pid }; } catch (e) {} }; statsFn.direct = 1;
    armBtn('STATS', sx, 142, sw, 13, st.locked ? '#7d848b' : '#ffd23a', 'STATS', statsFn, live);
-   if (Wn.ED31 && ED31.open && !Wn.__rl_no32ed) { const ef = () => ED31.open(); ef.direct = 1; armBtn('EDIT NAMES', sx, 160, sw, 13, '#b9a8ff', 'EDIT NAMES', ef, live); }
+   if (Wn.ED31 && ED31.open && !Wn.__rl_no32ed) { const ef = () => ED31.open(); ef.direct = 1; armBtn('EDIT NAMES', sx, 160, sw, 13, window.PRO749 && PRO749.nameCol ? PRO749.nameCol() : '#b9a8ff', 'EDIT NAMES', ef, live); }
    // the crew slot, right of HELMET (HELMET slot: x 8..28, y 17..34)
    crewSlot(M + 23 + 4, 18, 23, 38, live);
   } else if (!Wn.__rl_no605crew) crewSlot(M + 23 + 4, 18, 23, 38, false);   // B8b: the crew slot stays while a gear tray is open

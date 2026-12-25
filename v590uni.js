@@ -258,6 +258,7 @@
  function copyCss() { if (cssDone) return; cssDone = true; try { const out = []; for (const sh of document.styleSheets) { let rr; try { rr = sh.cssRules; } catch (e) { continue; } for (const r of rr) if (r.selectorText && r.selectorText.indexOf('#panel') >= 0 && /c17|uni17|grid17|wr17|\.lk\b|\.art|\.nm|\.rr/.test(r.selectorText)) out.push(r.cssText.split('#panel').join('#rk15pick')); } const st = document.createElement('style'); st.textContent = out.join('\n'); document.head.appendChild(st); } catch (e) {} }
  function closePick() { if (pickEl) pickEl.style.display = 'none'; pickG = null; pickCb = null; }
  function fitIcon(w, helm) { // same uniform-tile art as the N/A WHALE / CROWN tiles
+  if (window.UNI753) { const u7 = UNI753.fit(w, helm); if (u7) return u7; } 
   const FC = { whale: { j: '#ff8cc6', t: '#1d2a5e', s: '#d2bc8a' }, crown: { j: '#a6d8f7', t: '#4a6f8e', s: '#d2bc8a' } }[w], c = document.createElement('canvas'); c.width = 20; c.height = 20; const x = c.getContext('2d');
   const R2 = (x0, y0, x1, y1, col) => { x.fillStyle = col; x.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); };
   if (!Wn.__rl_no600fiticon) { // 1.5f B64: the same jersey-icon format as every other uni tile (black outline, cuffs, collar, shorts gap)

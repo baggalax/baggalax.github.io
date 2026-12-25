@@ -115,6 +115,8 @@
    if (o.rot) { const h = f0[3].length, w = f0[3][0].length; g.translate(0, -h / 2 + (o.lie ? (h - w) / 2 : 0)); g.rotate(o.rot); g.translate(0, h / 2 - (o.lie ? (h - w) / 2 : 0)); }
    g.translate(-X, -Y);
    if (o.alpha != null) g.globalAlpha = o.alpha;
+   if (/^ref603_/.test(n) && !Wn.__rl_no1224fan && Wn.CREW751 && CREW751.ref) { const m = /run(\d)/.exec(n); if (CREW751.ref(g, 'ref', X, Y, !!right, m ? +m[1] * 1.5 + .1 : 0, false, null)) return; }   // Dec 24: refs in cellies = the new refs
+   if (Wn.PRO730 && PRO730.body && PRO730.body(n, X, Y, kit, right, o.pl, 0, o.ns, { raw: 1, skin: o.skin, gr: o.gr, shadow: o.shadow === false || o.rot ? false : undefined })) return;   // new player models
    let gr = o.gr || (o.pl && G0() && G0().g17 && G0().g17.gear ? G0().g17.gear[o.pl.id] : null);
    if (o.ns && gr && gr.stick) { gr = Object.assign({}, gr); delete gr.stick; }   // no stick: the plain stick (frame pixels only) is baked, then cut out
    if ((gr || o.ns) && V17.bakeGear) {
@@ -179,8 +181,21 @@
   if (FCV.size > 200) FCV.clear(); FCV.set(key, o); return o;
  }
  // a fan with his feet at (x, y); o: { sc, rot (radians, around the sprite's middle), alpha, shadow }
+ // Dec 24 (Charlie: 'the ref in the fan carry celly and the bodyguard and anyone else on the old sprite -> the new sprite'):
+ // fans and the bodyguard are the new players without a helmet, in their shirt / pants / skin colours. Kill: __rl_no1224fan
+ const hx3 = c => { const n = parseInt(String(c || '#888888').replace('#', '').slice(0, 6), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+ function chibiFan(name, x, y, pi, right, o) {
+  try {
+   const C = Wn.CHIBI; if (Wn.__rl_no1224fan || !C || !C.ok() || !C.has('nh_side') || !Wn.PRO730 || !PRO730.on() || !PRO730.drawFrame) return false;
+   const pal = pi === 'guard' ? GUARDPAL : fanPal(pi | 0), L = C.look({ jersey: pal.J, trim: pal.j, helm: pal.J, shorts: pal.P }, 0, null, { rgb: hx3(pal.S), num: '' });
+   const m = /run(\d)/.exec(name), n = m ? 'nh_run_' + ((+m[1] * 2) & 7) : /^hit/.test(name) && C.has('nh_punch_1') ? 'nh_punch_1' : 'nh_side';
+   const pk = { n: n, m: !!right, ns: 1 }; if (o.rot) pk.rot = o.rot * 180 / Math.PI;
+   const X = Math.round(x), Y = Math.round(y), s = K() * (o.sc || 1);
+   g.save(); try { g.translate(X, Y); g.scale(s, s); g.translate(-X, -Y); return !!PRO730.drawFrame(g, pk, X, Y, L, null, g.getTransform(), o.alpha, o.shadow === false || o.rot ? false : undefined); } finally { g.restore(); }
+  } catch (e) { fail('cfan', e); return false; }
+ }
  function fanSp(name, x, y, pi, right, o) {
-  o = o || {}; const F = fanCv(fr(name), pi, right), s = K() * (o.sc || 1);
+  o = o || {}; if (chibiFan(name, x, y, pi, right, o)) return; const F = fanCv(fr(name), pi, right), s = K() * (o.sc || 1);
   g.save();
   try {
    g.translate(Math.round(x), Math.round(y)); g.scale(s, s);
@@ -357,7 +372,7 @@
   if (!left) { out = D.createElement('canvas'); out.width = 22; out.height = 20; const y = out.getContext('2d'); y.translate(22, 0); y.scale(-1, 1); y.drawImage(c, 0, 0); }
   if (BODC.size > 60) BODC.clear(); BODC.set(key, out); return out;
  }
- function putC(cv, x, y) { if (!cv) return; const b = bbox(cv); P(x, y, () => g.drawImage(cv, b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1, -Math.round((b.x1 - b.x0 + 1) / 2), -(b.y1 - b.y0 + 1), b.x1 - b.x0 + 1, b.y1 - b.y0 + 1)); }
+ function putC(cv, x, y, f) { if (!cv) return; if (f && Wn.CREW751) { P(x, y, () => CREW751.stand(g, f, 0, 0)); return; } const b = bbox(cv), u = Wn.MAS752 && MAS752.up(cv); if (u) { const s = .92, w = u.width / 20 * s, h = u.height / 20 * s; P(x, y, () => { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(u, -w / 2, -h + 1.2, w, h); g.restore(); }); return; } P(x, y, () => g.drawImage(cv, b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1, -Math.round((b.x1 - b.x0 + 1) / 2), -(b.y1 - b.y0 + 1), b.x1 - b.x0 + 1, b.y1 - b.y0 + 1)); }
  function cape(flare) { const Rr = '#d8202c', Rd = '#96121c'; const pts = [[0, -10], [-3 - flare, -11], [-5 - flare * 2, -2], [-3 - flare, 2], [0, -1]];
   g.fillStyle = Rr; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.fill(); g.strokeStyle = OL; g.lineWidth = 1; g.stroke(); lineP(-2 - flare, -8, -3 - flare, -1, Rd); }
  const MASHIDE = new Map();
@@ -377,7 +392,7 @@
   const flare = i < 26 ? Math.floor(i / 2) % 3 : (i >= 28 && i < 34 ? 3 : 1);
   sp('idle', X(cx), Y(cy + side), sc.kit, false, { pl: sc.pl });
   P(X(cx - 3), Y(cy - 5 + side), () => cape(flare));
-  putC(b, bx, by);
+  putC(b, bx, by, i < 6 && Wn.MAS752 ? MAS752.fig('bull', E.tid || null, E.tid ? E.kit : null, null) : null);
   if (i >= 18 && i < 26 && Math.floor(i) % 2) P(bx, by, () => { for (let s = 0; s < 3; s++) sparkle(8 + s * 2, -1, '#dcc8a0', 0); });
  }
 
@@ -1026,7 +1041,7 @@
   const actors = [0, 1, 2, 3, 4, 5, 6].map(i => ({ kit: T.kit, pl: i ? null : me, x0: i ? Math.round(sx - 40 - r() * 80) : sx, y0: i ? Math.round(sy - 45 + r() * 90) : sy }));
   stage(cv, fake(t, T.tid, T.otid, T.kit, T.okit, ck === 'x664knight' ? { pv664me: { stick: ID.EXC } } : {}, 1), () => {
    world(camx);
-   inWorld(camx, () => sc[0]({ sx, sy, side: 0, FT, FB, actors, kit: T.kit, okit: T.okit, tid: T.tid, t: Math.min(t, sc[1]) }));
+   Wn.__cel753 = ck; try { inWorld(camx, () => sc[0]({ sx, sy, side: 0, FT, FB, actors, kit: T.kit, okit: T.okit, tid: T.tid, t: Math.min(t, sc[1]) })); } finally { Wn.__cel753 = null; }
   });
  }
  const SHOT = .55, GFX_T = 4.6;

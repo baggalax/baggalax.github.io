@@ -16,7 +16,7 @@
  const L = Wn.BALL638 = { n: 0, rec: 0, err: 0 };
  const S = () => Wn.STICK590 || null;
  const N = () => Wn.__pkN600 | 0;
- const carrierOf = G => { const sc = typeof screen !== 'undefined' ? screen : ''; const b = G && G.ball; if (!b || b.state !== 'held') return null; return sc === 'live' ? G.carrier : sc === 'defense' ? G.dcar : (!Wn.__rl_no640ball2 && sc === 'faceoff' && G.foa636) ? G.carrier : null; };   // 1.6.2: the FOA plays from the 'faceoff' screen
+ const carrierOf = G => { const sc = typeof screen !== 'undefined' ? screen : ''; const b = G && G.ball; if (!b || b.state !== 'held') return null; return sc === 'live' || sc === 'netview' && !G.scene ? G.carrier : sc === 'defense' ? G.dcar : (!Wn.__rl_no640ball2 && sc === 'faceoff' && G.foa636) ? G.carrier : null; };   // 1.6.2: the FOA plays from the 'faceoff' screen
  const DP0 = Wn.drawPlayer12;
  Wn.drawPlayer12 = function (p) {
   const st = S(); let G = null; try { G = game; } catch (e) {}

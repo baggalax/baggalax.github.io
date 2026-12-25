@@ -35,6 +35,7 @@
  }
  function spr(cx, name, x, y, kit, faceRight, k, skin) {
   const f = RL12.FR[name]; if (!f) return;
+  if (/^coach_/.test(name) ? window.CREW751 && (R(cx, x - 5 * k, y - k, 11 * k, 2 * k, 'rgba(0,0,0,.28)'), CREW751.coachOn(cx, name, x, y, kit, faceRight, k, 'SIGNING')) : window.PRO730 && PRO730.onCanvas && (R(cx, x - 5 * k, y - k, 11 * k, 2 * k, 'rgba(0,0,0,.28)'), PRO730.onCanvas(cx, name, x, y, kit, faceRight, k, { skin: skin }))) return;
   const c = RL12.bake(name, kit, !faceRight, skin), ax = faceRight ? f[0] : c.width - 1 - f[0];
   R(cx, x - 5 * k, y - k, 11 * k, 2 * k, 'rgba(0,0,0,.28)');
   cx.drawImage(c, 0, 0, c.width, c.height, Math.round(x - ax * k), Math.round(y - f[1] * k), c.width * k, c.height * k);
@@ -42,6 +43,7 @@
  // the career player through the game's gear path (all equipped items)
  function sprMe(cx, name, x, y, kit, faceRight, k, skin) {
   const f = RL12.FR[name]; if (!f) return;
+  if (window.PRO730 && PRO730.onCanvas && PRO730.on()) { R(cx, x - 5 * k, y - k, 11 * k, 2 * k, 'rgba(0,0,0,.28)'); let me = null; try { me = PP(heroPid()); } catch (e) {} if (PRO730.onCanvas(cx, name, x, y, kit, faceRight, k, { skin: skin, gr: gearMe(kit), pl: me })) return; }
   let c = null;
   try { const gr = gearMe(kit); c = V17.bakeGear(name, kit, !faceRight, skin, gr || {}, false, { nopad: true }); } catch (e) { A.fail('bakeGear', e); }
   if (!c) c = RL12.bake(name, kit, !faceRight, skin);
@@ -109,6 +111,8 @@
    const bob = signed && t < 4.4 ? Math.floor(t * 2) % 2 : 0;
    const blink = (t > .55 && t < .72) || (t > 5.0 && t < 5.17);
    const c = RL12.bake(poloName(blink), kit, false, SKIN), PX = 440, X0 = PX - 11 * KP, Y0 = 96 + (bob ? KP : 0), crop = 17;
+   const pf = window.CREW751 && CREW751.polo && CREW751.polo(heroPid(), SKIN, kit.jersey, kit.trim, blink);
+   if (pf) { cx.save(); cx.beginPath(); cx.rect(0, 0, 844, 96 + 17 * KP); cx.clip(); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; const s7 = .43; cx.drawImage(pf.c, PX - pf.mid * s7, 96 + 23.5 * KP - pf.h * s7 + (bob ? KP : 0), pf.w * s7, pf.c.height * s7); cx.restore(); cx.imageSmoothingEnabled = false; } else
    cx.drawImage(c, 0, 0, c.width, crop, X0, Y0, c.width * KP, crop * KP);
    const DT = 96 + 17 * KP;
    R(cx, 250, DT, 380, 26, '#9a6a3a'); R(cx, 250, DT, 380, 4, '#c99a68'); R(cx, 250, DT + 22, 380, 4, '#5c3c1c');
@@ -178,7 +182,7 @@
     const hop = t < 4.6 && Math.floor(t * 4) % 2 ? K : 0, hp0 = W0.__v17hp;
     W0.__v17hp = heroPid();
     const sc0 = screen;
-    try { lobbyPad(400, FEET + 1, p1, t); if (heroPid() !== ME) screen = 'card28'; /* the game reads a career card's items on the card screen */ lobbyHero(400, FEET - hop, pos, kitPro, SKIN, false, K, 0, 1, 0, false, false); } catch (e) { A.fail('drafthero', e); sprMe(cx, 'bench_cheer0', 400, FEET, kitPro, true, K, SKIN); } finally { W0.__v17hp = hp0; screen = sc0; }
+    try { lobbyPad(400, FEET + 1, p1, t); if (heroPid() !== ME) screen = 'card28'; /* the game reads a career card's items on the card screen */ lobbyHero(400, FEET - hop, pos, kitPro, SKIN, false, window.PRO730 && PRO730.on() ? 5 : K, 0, 1, 0, false, false); } catch (e) { A.fail('drafthero', e); sprMe(cx, 'bench_cheer0', 400, FEET, kitPro, true, K, SKIN); } finally { W0.__v17hp = hp0; screen = sc0; }
    }
    const ft = t - 3.4;
    if (ft >= 0 && ft < .25) { cx.globalAlpha = (1 - ft / .25) * .55; R(cx, 0, 0, 844, 390, p1); cx.globalAlpha = 1; }

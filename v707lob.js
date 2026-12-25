@@ -249,8 +249,9 @@
   if (s !== 'menu') { PR = null; return; }
   if (!quickLobby()) { PR = null; return; }
   const ends = re => uiSpecs.filter(u => re.test(u.key));
-  for (const u of ends(/\|FLOW609 LEAGUE FIELD$/)) { if (u.fn && u.fn.__l7) continue; const o = u.fn; u.fn = () => { const id = fieldLobby(); try { F9().league = false; } catch (e) {} if (id) { PR = { fmt: 'field', id: id, orig: o }; LOG.prompts.push('field'); } else o(); }; u.fn.__l7 = 1; }
-  for (const u of ends(/\|FLOW609 LEAGUE BOX$/)) { if (u.fn && u.fn.__l7) continue; const o = u.fn; u.fn = () => { const id = lobBox(); try { F9().league = false; } catch (e) {} if (id) { PR = { fmt: 'box', id: id, orig: o }; LOG.prompts.push('box'); } else o(); }; u.fn.__l7 = 1; }
+  // Dec 24 (Charlie): no USE LOBBY TEAM / PICK NEW TEAM pop-up any more - FIELD / BOX go straight to picking both teams (TEAM chip stays)
+  if (Wn.__rl_lobbyask707) for (const u of ends(/\|FLOW609 LEAGUE FIELD$/)) { if (u.fn && u.fn.__l7) continue; const o = u.fn; u.fn = () => { const id = fieldLobby(); try { F9().league = false; } catch (e) {} if (id) { PR = { fmt: 'field', id: id, orig: o }; LOG.prompts.push('field'); } else o(); }; u.fn.__l7 = 1; }
+  if (Wn.__rl_lobbyask707) for (const u of ends(/\|FLOW609 LEAGUE BOX$/)) { if (u.fn && u.fn.__l7) continue; const o = u.fn; u.fn = () => { const id = lobBox(); try { F9().league = false; } catch (e) {} if (id) { PR = { fmt: 'box', id: id, orig: o }; LOG.prompts.push('box'); } else o(); }; u.fn.__l7 = 1; }
   const b = lobBox();
   if (b && F9()) {
    for (const u of ends(/\|LOB604 PRACTICE$/)) u.fn = () => { try { const S = F9(); S.pt = { k: 'box', tid: b, box: true }; boxReg(true); PRAC18.open(); if (M37.pracFirst) M37.pracFirst(); } catch (e) { fail('prac', e); } };

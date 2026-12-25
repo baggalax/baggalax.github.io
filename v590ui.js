@@ -144,13 +144,13 @@
   if (lk) { // LOCKER RANK: a plain numbered list (server position), no tier badges; #1 shows the Davy Jones uni
    const cls = 'rk15row' + (r.me ? ' me' : '') + (r.r === 1 ? ' lk1' : '');
    const nm = (r.me ? 'YOU - ' : '') + R.safeName(r.u), tr = (r.lk | 0) > 0 ? 'RATING ' + (r.lk | 0).toLocaleString() + (r.r === 1 ? ' - DAVY JONES' : '') : 'EMPTY LOCKER';
-   return '<div class="' + cls + '" data-a="rk15pf" data-v="' + esc(r.u) + '"><span class="no">#' + r.r.toLocaleString() + '</span>' + (r.r === 1 ? '<img src="rk15/davy.webp" alt="DAVY JONES" style="width:22px;height:24px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto">' : '') + '<span class="nm">' + esc(nm) + '</span><span class="tr">' + esc(tr) + '</span></div>';
+   return '<div class="' + cls + '" data-a="rk15pf" data-v="' + esc(r.u) + '"><span class="no">#' + r.r.toLocaleString() + '</span>' + (r.r === 1 ? '<img src="rk15/davy.webp" alt="DAVY JONES" style="width:22px;height:24px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto">' : '') + '<span class="nm"' + (r.me && window.NAME750 && NAME750.tag(r.u, true) ? ' style="' + esc(NAME750.tag(r.u, true)) + '"' : '') + '>' + esc(nm) + '</span><span class="tr">' + esc(tr) + '</span></div>';
   }
   const cls = 'rk15row' + (r.me ? ' me' : '') + (r.jk ? ' jk' : '') + (r.tied ? ' tied' : '');
   const no = r.tied ? '<span class="no t">#' + r.r.toLocaleString() + '<br>TIED</span>' : '<span class="no">' + r.r.toLocaleString() + '</span>';
   const nm = (r.me ? 'YOU - ' : '') + R.safeName(r.u);
   const tr = r.tied ? 'SQUID I - NO RANKED GAME YET' : R.lbl(r.tier, r.div);
-  return '<div class="' + cls + '" data-a="rk15pf" data-v="' + esc(r.u) + '">' + no + R.tag(r.tied ? 'SQUID' : r.tier, r.tied ? 1 : r.div) /* 1.5d: tied = SQUID I badge (the bottom), same as its text */ + '<span class="nm">' + esc(nm) + '</span><span class="tr">' + esc(tr) + '</span></div>';
+  return '<div class="' + cls + '" data-a="rk15pf" data-v="' + esc(r.u) + '">' + no + R.tag(r.tied ? 'SQUID' : r.tier, r.tied ? 1 : r.div) /* 1.5d: tied = SQUID I badge (the bottom), same as its text */ + '<span class="nm"' + (r.me && window.NAME750 && NAME750.tag(r.u, true) ? ' style="' + esc(NAME750.tag(r.u, true)) + '"' : '') + '>' + esc(nm) + '</span><span class="tr">' + esc(tr) + '</span></div>';
  }
  function listHtml() {
   if (R.down) return '<div class="rk15box" style="margin-top:20px;text-align:center;font-size:13px;color:#ffe14d">RANKINGS COMING SOON<br><span style="color:#9fb8c4;font-size:10px">THE LEADERBOARD GOES LIVE WITH THE RANKED SERVER. EVERYTHING ELSE WORKS.</span></div>';

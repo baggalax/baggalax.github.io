@@ -5,7 +5,7 @@
  if (window.__rl_no445fit) return;
  if (typeof RL12 === 'undefined' || !window.V17 || !V17.bakeGear) return;
  const R = RL12, off = () => !!window.__rl_no445fit;
- const PRICE0 = 200, PRC568 = () => { try { const p = window.LIVEOPS && LIVEOPS.price && LIVEOPS.price('pack_fit45'); return p != null ? p : PRICE0; } catch (e) { return PRICE0; } }, LSK = 'fit45', IDS = { whale: 'fit45_whale', crown: 'fit45_crown' };
+ const PRICE0 = 240, PRC568 = () => { try { const p = window.LIVEOPS && LIVEOPS.price && LIVEOPS.price('pack_fit45'); return p != null ? p : PRICE0; } catch (e) { return PRICE0; } }, LSK = 'fit45', IDS = { whale: 'fit45_whale', crown: 'fit45_crown' };
  const NAME = { whale: 'THE WHALE', crown: 'THE CROWN' };
  const KH = '#d2bc8a', KHs = '#a8925f', KHz = '#e2d0a2';
  const FIT = { whale: { jersey: '#ff8cc6', navy: '#1d2a5e', navys: '#121a3e', white: '#f4f4f4', whites: '#c4c4cc', flop: '#7a4f2a' },
@@ -215,8 +215,9 @@
  }
  const urls = new Map;
  function playerUrl(w, frame, tid) {
-  const base = teamKit(tid), key = w + '|' + frame + '|' + tid + '|' + base.helm + base.trim + base.jersey;
+  const base = teamKit(tid), P7 = window.PRO730 && PRO730.on() && PRO730.pic, key = w + '|' + frame + '|' + tid + '|' + base.helm + base.trim + base.jersey + (P7 ? '|P' : '');
   if (urls.has(key)) return urls.get(key);
+  if (P7) { const h = PRO730.pic(frame, fitKit(base, w), null, { skin: 1, fits: [[32, 34, 33]] }); if (h) { const u7 = { u: h.toDataURL(), w: 32 }; if (h.wait) setTimeout(() => { const h2 = PRO730.pic(frame, fitKit(base, w), null, { skin: 1, fits: [[32, 34, 33]] }); if (!h2) return; const u2 = h2.toDataURL(); if (!h2.wait) urls.set(key, { u: u2, w: 32 }); document.querySelectorAll('img').forEach(i => { if (i.src === u7.u) i.src = u2; }); }, 700); else urls.set(key, u7); return u7; } }
   let u = null;
   try { const kit = fitKit(base, w), c = bakeFit(frame, kit, false, 1, {}, false, true); if (c) u = { u: c.toDataURL(), w: c.width }; } catch (e) {}
   if (urls.size > 60) urls.clear();
@@ -230,6 +231,7 @@
  const ICOL = { whale: { a: '#000000', c: '#ff8cc6', d: '#1d2a5e', e: '#f4f4f4', f: '#d2bc8a', g: '#e0ac7c', h: '#7a4f2a' },
                 crown: { a: '#ffcc33', b: '#000000', d: '#a6d8f7', e: '#4a6f8e', f: '#ffffff', g: '#d2bc8a', h: '#e0ac7c', i: '#7a4f2a' } };
  function iconUrl(w, helm) {
+  if (window.UNI753) { const u7 = UNI753.fit(w, helm); if (u7) return u7; } 
   const key = 'ic|' + w + '|' + helm; if (urls.has(key)) return urls.get(key);
   const c = document.createElement('canvas'); c.width = 20; c.height = 20; const x = c.getContext('2d');
   const pal = Object.assign({}, ICOL[w]); if (w === 'whale') pal.b = helm; else pal.c = helm;
@@ -244,6 +246,7 @@
    '#panel .fit45 .fr45{display:flex;gap:8px}#panel .fit45 .fh45{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}' +
    '#panel .fit45 .fn45{font-size:11px}#panel .fit45 .fw45 .fn45{color:#ff8cc6}#panel .fit45 .fc45 .fn45{color:#a6d8f7}' +
    '#panel .fld45{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:4px 10px 3px;border:2px solid #05080b;background:repeating-linear-gradient(90deg,#2f8a3a 0 12px,#2a7f35 12px 24px);border-radius:3px}' +
+   ':root.pro740 #panel .fld45 img{image-rendering:auto!important}' +
    '#panel .fld45 img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}' +
    '#panel .fit45 .fb45{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#panel .fit45 .fk45{font-size:8px;color:#ffe14d;text-align:center;padding:4px 0}#panel .fit45 .fl45{font-size:8px;color:#ff9a8a;text-align:center;padding:4px 0}' +
    '#panel .pv45 .fld45{gap:16px;padding:8px 12px 6px}#panel .pv45 .pt45{text-align:center;font-size:14px;color:#ffe14d}#panel .pv45 .pl45{display:flex;justify-content:space-around;font-size:7px;color:#9fb2bd}#panel .pv45 .pd45{font-size:8px;color:#e8f2ff;text-align:center;line-height:1.4}';

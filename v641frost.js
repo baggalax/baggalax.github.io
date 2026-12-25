@@ -18,7 +18,7 @@
  const off = () => !!(Wn.__rl_no641frost || Wn.__rl_v124gb);
  const LOG = { err: 0, errs: [], buys: 0, slow: 0, cards: 0 };
  const fail = (w, e) => { LOG.err++; if (LOG.errs.length < 10) LOG.errs.push(w + ': ' + String(e && e.message || e).slice(0, 160)); };
- const ID = 'crew_oc_x641frost', SANTA = 'crew_dc_w610santa', RUD = 'crew_dc_w612rudolph', COST = 30;
+ const ID = 'crew_oc_x641frost', SANTA = 'crew_dc_w610santa', RUD = 'crew_dc_w612rudolph', COST = 70;
  const ST = () => { try { return V17.ST(); } catch (e) { return null; } };
  const has = id => { const s = ST(); return !!(s && s.inv && (s.inv[id] | 0) > 0); };
 
@@ -190,7 +190,7 @@
   const c = KK.draw(s);
   try { if (!sil && Wn.X631 && X631.candy) X631.candy(c); } catch (e) { fail('candy', e); }
   if (sil) { const x = c.getContext('2d'); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }
-  const u = c.toDataURL(); CU.set(key, u); LOG.cards++; return u;
+  const u = c.toDataURL(); if (!Wn.CREW751 || CREW751.ready) CU.set(key, u); LOG.cards++; return u;
  }
  const NAMES = { 'JACK FROST': ID, 'SANTA': SANTA, 'RUDOLPH': RUD };
  function idOfEl(el) {

@@ -160,7 +160,7 @@
    N.armBtn('UNIFORM', M, by + 36, lw, 15, '#ffd23a', 'UNIFORM', back(() => { if (Wn.B590 && B590.openUnis) B590.openUnis(); }), live, 2);
    const hx = Math.round(LX * .48), stX = hx + 44, stW = Math.max(40, Math.min(50, LX - 24 - stX));
    if (statsFn) { const sf = statsFn; const f = () => sf(); f.direct = 1; N.armBtn('STATS', stX, 142, stW, 13, '#ffd23a', 'STATS', f, live); }
-   if (Wn.ED31 && ED31.open && !Wn.__rl_no32ed) N.armBtn('EDIT NAMES', stX, 160, stW, 13, '#b9a8ff', 'EDIT NAMES', back(() => ED31.open()), live);
+   if (Wn.ED31 && ED31.open && !Wn.__rl_no32ed) N.armBtn('EDIT NAMES', stX, 160, stW, 13, window.PRO749 && PRO749.nameCol ? PRO749.nameCol() : '#b9a8ff', 'EDIT NAMES', back(() => ED31.open()), live);
    // the crew card in the top-left CREW slot (regular lobby size), the player card next to STICK just under the tabs
    try {
     for (const s of uiSpecs) if (/\|CREWSLOT$/.test(s.key)) { s.x = 33; s.y = 17; s.w = 27; s.h = 40; }

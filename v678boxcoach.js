@@ -259,7 +259,7 @@
    try {
     if (s && !off() && s.kind === 'coach') {
      const k = bxOfEl(el);
-     if (k) { const a = sprite(k); if (a) { s.art = el.classList.contains('lk') ? silOf(a) : a; s.artFeet = 1; s.bx678 = k; if (/^BX/.test(k)) { s.box = 1; s.tags = (s.tags || []).filter(t => t[0] !== 'BOX').concat([BOXTAG]); } } }
+     if (k) { const lk = el.classList.contains('lk'), tc = teamCols(k), hiC = Wn.CREW751 && CREW751.coach(k, ALL[k].n, tc[0], tc[1], lk), a = hiC || sprite(k); if (a) { s.art = lk && !hiC ? silOf(a) : a; s.artFeet = 1; s.bx678 = k; if (/^BX/.test(k)) { s.box = 1; s.tags = (s.tags || []).filter(t => t[0] !== 'BOX').concat([BOXTAG]); } } }
     }
    } catch (e) { fail('spec', e); }
    return s;
@@ -277,6 +277,7 @@
   const key = k + '|' + lk + '|' + r + '|' + teamCols(k).join(',');
   let u = FACES.get(key); if (u) return u;
   const s = K604.specOf(el); if (!s || !s.bx678) return null;
+  if (Wn.CREW751 && s.art && !s.art.hi && !Wn.__rl_no751 && Wn.PRO730 && PRO730.on() || s.art && s.art.wait) return null;   // his new picture is still loading
   s.sil = !!lk;
   const c = K604.draw(s); u = c.toDataURL(); try { c.width = 0; c.height = 0; } catch (e) {}
   if (!u || u.length < 64) return null;

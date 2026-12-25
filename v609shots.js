@@ -347,7 +347,7 @@
    if (c.tx != null) { c.tx = c.x; c.ty = c.y; }
   }
   if (c) c.saveFr = 'x609|' + (J.dive ? 'dive' : 'jump') + '|' + k.toFixed(2) + '|' + J.ux.toFixed(2) + '|' + J.uy.toFixed(2) + (J.m ? '|' + J.m : '');
-  if (k >= 1 || !c || SCR() !== 'live' && SCR() !== 'banner') { J.on = false; if (!W0.__rl_no614btn) USED.jump = false;   /* 1.6 B12: JUMP works again after landing (was once per touch) */ if (c && /^x609/.test(c.saveFr || '')) c.saveFr = null; J.c = null; J.m = ''; }
+  if (k >= 1 || !c || SCR() !== 'live' && SCR() !== 'banner') { if (J.dive && c && !W0.__rl_no1224crease) { try { const dx = c.x - GX, dy = c.y - CY, q = Math.hypot(dx, dy); if (q < CREASE + 2) { const ux = q < .01 ? -1 : dx / q, uy = q < .01 ? 0 : dy / q; c.x = GX + ux * (CREASE + 3); c.y = CY + uy * (CREASE + 3); if (typeof c.vx === 'number') { c.vx = 0; c.vy = 0; } if (c.tx != null) { c.tx = c.x; c.ty = c.y; } } } catch (e) {} }   /* Dec 24 (Charlie): a missed dive left him inside the crease, stuck - he gets up on the crease edge */ J.on = false; if (!W0.__rl_no614btn) USED.jump = false;   /* 1.6 B12: JUMP works again after landing (was once per touch) */ if (c && /^x609/.test(c.saveFr || '')) c.saveFr = null; J.c = null; J.m = ''; }
  }
  // ------------------------------------------------ BTB ------------------------------------------------
  const BT = { armed: false, armT: 0, fire: null, firing: false, c: null };
@@ -385,7 +385,7 @@
   }
   const F = BT.fire; if (!F) return;
   const c = F.c, el = CLK - F.t, k = cl(el / BTB_DUR, 0, 1);
-  if (c && !(J.on && J.m && J.c === c)) c.saveFr = 'x609|btb|' + k.toFixed(2);   // 1.6 B29: a BTB shot in a dive keeps the dive look
+  if (c && !(J.on && J.m && J.c === c)) { c.saveFr = 'x609|btb|' + k.toFixed(2); c._bp1224 = 0; }   // 1.6 B29: a BTB shot in a dive keeps the dive look
   if (!F.done && k >= BTB_REL) {
    F.done = true;
    const G = G0();

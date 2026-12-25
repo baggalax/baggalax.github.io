@@ -35,7 +35,7 @@
  const OFF = () => !!Wn.__rl_no604card || !!Wn.__rl_v124gb;
  const LOG = Wn.K604 = { n: 0, drawn: 0, skip: 0, errs: [], kinds: {} };
  const fail = (w, e) => { LOG.errs.push(w + ': ' + (e && e.message || e)); if (LOG.errs.length > 40) LOG.errs.shift(); };
- const CW = 60, CH = 84, SC = 2;
+ const CW = 60, CH = 84; let SC = 2;   // new player models: SC 4 while such a card is drawn
 
  // ---------- colour helpers (same maths as Chucks's pix.py) ----------
  const hx = s => { s = String(s || '#000').replace('#', ''); if (s.length === 3) s = s.split('').map(c => c + c).join(''); return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0]; };
@@ -185,7 +185,7 @@
  //      rank, rankAb, box, art (canvas), artFeet (bool: draw art with feet at y 42), sil }
  function draw(s) {
   const key = s.pal, m = M[key], bm = M[s.bpal || key] || m;
-  const [c1x, x] = mk(CW, CH);
+  const hiA = s.art && s.art.hi && s.art.wide ? s.art : null, SC0 = SC; let [c1x, x] = mk(CW, CH), cTop = null, xb = null;
   x.drawImage(plate(key, s.box), 0, 0);
   if (s.ring) BOX(x, 4, 4, CW - 8, CH - 8, s.ring);
   const ax = 6, ay = 6, aw = 48, ah = 40;
@@ -202,7 +202,8 @@
    }
   }
   R(x, cx - 9, ay + 37, 18, 1, '#000000', 120);
-  if (s.art) {
+  if (hiA) { xb = x; [cTop, x] = mk(CW, CH); }   // the sharp player goes between the two layers
+  else if (s.art) {
    try {
     const a = s.art;
     if (s.artFeet) x.drawImage(a, Math.round(cx - a.width / 2), ay + 37 - a.height);
@@ -254,7 +255,7 @@
    });
    const rr = 14, fc = metal(m.base, .9);
    [[rr, rr, -1, -1], [CW - 1 - rr, rr, 1, -1], [rr, CH - 1 - rr, -1, 1], [CW - 1 - rr, CH - 1 - rr, 1, 1]].forEach(([c0, d0, sx, sy]) => {
-    for (let dy = 0; dy <= rr; dy++) for (let dx = 0; dx <= rr; dx++) { const X = c0 + sx * dx, Y = d0 + sy * dy, d = Math.hypot(dx, dy); if (d > rr + .5) x.clearRect(X, Y, 1, 1); else if (d > rr - .5) P(x, X, Y, m.lo); else if (d > rr - 1.5) P(x, X, Y, m.hi); else if (d > rr - 3.5) P(x, X, Y, fc); }
+    for (let dy = 0; dy <= rr; dy++) for (let dx = 0; dx <= rr; dx++) { const X = c0 + sx * dx, Y = d0 + sy * dy, d = Math.hypot(dx, dy); if (d > rr + .5) { x.clearRect(X, Y, 1, 1); if (xb) xb.clearRect(X, Y, 1, 1); } else if (d > rr - .5) P(x, X, Y, m.lo); else if (d > rr - 1.5) P(x, X, Y, m.hi); else if (d > rr - 3.5) P(x, X, Y, fc); }
    });
   }
   // overall badge + position chip (shapes)
@@ -269,8 +270,11 @@
   if (pos) { R(x, cx0, chipY, cw, 7, Tm.lo); R(x, cx0 + 1, chipY + 1, cw - 2, 5, '#ffffff'); }
   if (s.rank != null) { const k = s.rank, ab = s.rankAb, iw = insignia(null, 0, 0, k), tot = iw + 2 + tw(ab), x0 = Math.floor(CW / 2 - tot / 2); insignia(x, Math.max(6, x0), 63, k); }
   // ---- 2x pass: everything with letters ----
+  if (hiA) SC = 4;
+  try {
   const [c2, g] = mk(CW * SC, CH * SC);
   g.drawImage(c1x, 0, 0, CW * SC, CH * SC);
+  if (hiA) { g.save(); g.beginPath(); g.rect(ax * SC, ay * SC, aw * SC, ah * SC); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(hiA.wide, ax * SC, (ay - 1) * SC, 48 * SC, 40 * SC); g.restore(); g.imageSmoothingEnabled = false; g.drawImage(cTop, 0, 0, CW * SC, CH * SC); }
   TL.forEach(o => txt(g, o.n, o.x + 2, o.y + 1, o.tg[3] || m.lo));
   if (s.first) txt(g, s.first, CW / 2, 48, fg, shd, 50, 'center');
   txt(g, s.last, CW / 2, s.first ? 55 : 52, fg, shd, 50, 'center');
@@ -286,6 +290,7 @@
   if (s.sil) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, CW * SC, CH * SC); g.globalCompositeOperation = 'source-over'; }
   LOG.drawn++;
   return c2;
+  } finally { SC = SC0; }
  }
 
  // ---------- coach sprite (coach.py, approved coach_crew_v1) ----------
@@ -394,6 +399,7 @@
  function boxArt(pid, tid) {
   const p = PPs(pid);
   if (!p || typeof RL12 === 'undefined' || !RL12.FR) return null;
+  if (Wn.PRO730 && PRO730.on() && PRO730.card) { let kit = null; try { kit = V22.kitOf(pid, tid); } catch (e) {} const h = PRO730.card(pid, kit, true); if (h) return h; }
   const gk = p.pos === 'G', name = gk ? (RL12.FR.bxgoalie_stand_front ? 'bxgoalie_stand_front' : 'g_idle') : (RL12.FR.bx_idle ? 'bx_idle' : 'idle'), f = RL12.FR[name];
   if (!f) return null;
   const [c, x] = mk(48, 40), ax = Math.round(24 - f[3][0].length / 2 + f[0]), ay = 38;
@@ -413,6 +419,10 @@
    const [o, x] = mk(c.width, yb + 1); x.drawImage(c, 0, 0); return o;
   } catch (e) { return c; }
  }
+ function lazyArt(s, key, mkA) {   // drawn at paint time; a new-model picture whose textures still load is asked again
+  let A = null, got = false; s.artKey = key + (Wn.PRO730 && PRO730.on() ? '|P' : '');
+  Object.defineProperty(s, 'art', { enumerable: true, configurable: true, get() { if (!got) { got = true; try { A = mkA(); } catch (e) { fail('art22', e); } if (A && A.wait) got = false; } return A; }, set(v) { A = v; got = true; } });
+ }
  function playerSpec(pid, sil) {
   const p = PPs(pid);
   if (!p) return null;
@@ -425,14 +435,12 @@
   const isBox = /^BX/.test(sp) || (!Wn.__rl_no671 && /^U_BX/.test(sp));   // Dec 12: a box card's ULTIMATE keeps the box face (v671ultall). Kill __rl_no671
   if (isBox || p.box601) s.box = 1;   // B8: legacy box cards (Johnny Tally) get the rink corners too
   try { if (s.box && !Wn.__rl_no631cpos && !Wn.__rl_no629bxpos && Wn.BXPOS629 && BXPOS629.SH && BXPOS629.SH[s.pos]) s.pos = BXPOS629.SH[s.pos]; } catch (e) {}   // B30h: box cards show box positions (F / T / D / FO / G), never SSDM / LSM
-  if (isBox) { s.kind = 'box'; art = boxArt(pid, tid); if (art) { art = cropFeet(art); s.artFeet = 1; } }
+  if (isBox) { s.kind = 'box'; if (Wn.PRO730 && PRO730.on() && !Wn.__rl_no606lazy) lazyArt(s, 'bx|' + pid + '|' + (tid || ''), () => boxArt(pid, tid)); else { art = boxArt(pid, tid); if (art) { art = art.hi ? art : cropFeet(art); s.artFeet = 1; } } }
   // 1.6 B8 perf: the sprite is drawn only when the face is painted (visible cards first), not for all 2,500 cards at
   // open. Same canvas, same cache (V22.artCanvas), same face key (pid + team + silhouette). Kill: __rl_no606lazy
-  if (!art && !Wn.__rl_no606lazy) {
-   let A = null, got = false;
-   s.artKey = 'a22|' + pid + '|' + (tid || '') + '|' + (sil ? 1 : 0);
-   Object.defineProperty(s, 'art', { enumerable: true, configurable: true, get() { if (!got) { got = true; try { A = V22.artCanvas(pid, tid, sil); } catch (e) { fail('art22', e); } } return A; }, set(v) { A = v; got = true; } });
-  } else {
+  if (!art && !s.artKey && !Wn.__rl_no606lazy) {
+   lazyArt(s, 'a22|' + pid + '|' + (tid || '') + '|' + (sil ? 1 : 0), () => V22.artCanvas(pid, tid, sil));
+  } else if (!s.artKey) {
    if (!art) { try { art = V22.artCanvas(pid, tid, sil); } catch (e) { fail('art22', e); } }
    s.art = art;
   }
@@ -507,7 +515,7 @@
   const r = Math.max(0, Math.min(2, it.rar | 0)), m = M[RP[r]];
   let [first, last] = splitName(it.n);
   if (!first) first = CREW_WORD[it.crew] || 'CREW';
-  let art = null; try { const ic = V17.icon(it.id, sil); const b = crewScale(ic); if (b) art = b.c; } catch (e) { fail('crew', e); }
+  let art = Wn.CREW751 && CREW751.crew(it.id, sil); if (!art) try { const ic = V17.icon(it.id, sil); const b = crewScale(ic); if (b) art = b.c; } catch (e) { fail('crew', e); }
   return { pal: RP[r], first, last, pos: CREW_POS[it.crew] || 'CRW', label: RN[r] + ' CREW', ab: 'CREW', c1: m.base, c2: m.lo, tags: [['CREW', '#1e1404', '#d9a520', '#ffe7a0']], art: art, artFeet: 1, kind: 'crew' };
  }
  // Dec 12 (v671ultall): an ULTIMATE coach card (won the Ultimate tournament as your coach) gets the Ultimate look. Kill __rl_no671
@@ -521,8 +529,8 @@
   const tid = el.getAttribute('data-tid') || '', nmEl = el.querySelector('.nm'), nm = (nmEl ? nmEl.textContent : '') || String(el.getAttribute('aria-label') || '').split(' - ')[0];
   const t = Ts(tid), tb = teamBits(tid);
   const team = t ? [tb.c1, tb.c2] : ['#3a4148', '#c0c8d0'];
-  let art = coachSprite((tid || '') + '|' + nm, team);
-  if (sil) { const [c, x] = mk(art.width, art.height); x.drawImage(art, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#05080b'; x.fillRect(0, 0, c.width, c.height); art = c; }
+  let art = Wn.CREW751 && CREW751.coach(tid, nm, team[0], team[1], sil); const hi751 = !!art; if (!art) art = coachSprite((tid || '') + '|' + nm, team);
+  if (sil && !hi751) { const [c, x] = mk(art.width, art.height); x.drawImage(art, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#05080b'; x.fillRect(0, 0, c.width, c.height); art = c; }
   return { pal: RP[r], first: 'HEAD COACH', last: String(nm).toUpperCase().trim(), pos: 'HC', box: /^BX/.test(tid) && !Wn.__rl_no630bxcoach, label: RN[r] + ' - COACH', ab: t ? tb.ab : (el.classList.contains('dc30') ? 'DRAFT' : ''), c1: tb.c1, c2: tb.c2, tags: [['COACH', '#1e1404', '#d9a520', '#ffe7a0']], art: art, artFeet: 1, kind: 'coach' };
  }
  function itemOf(el) {
@@ -570,12 +578,19 @@
   const k = keyOf(s) + '|' + (s.artKey || artId(s.art));
   let u = urls.get(k);
   if (u) return u;
-  if (budget.left > 0 && performance.now() < budget.end) { try { return paint(k, s); } catch (e) { if (Wn.__rl_no631cvf) throw e; } }
+  if (budget.left > 0 && performance.now() < budget.end) { try { return paint(k, s); } catch (e) { if (Wn.__rl_no631cvf && !(s.art && s.art.wait)) throw e; } }
   let q = pend.get(k); if (!q) { q = { s, els: [] }; pend.set(k, q); }
   return '\u0001' + k;   // placeholder marker: upgrade() shows the NEW-design placeholder and queues the element
  }
- function paint(k, s) {
+ const again = new Map; let againT = 0;
+ function retry(k, s, els) {   // textures were still loading: paint this face again in a moment
+  const n = (s.tryP | 0) + 1; if (n > 25) return; s.tryP = n; again.set(k, { s: s, els: els });
+  if (!againT) againT = setTimeout(() => { againT = 0; for (const [q, v] of again) if (!pend.has(q)) pend.set(q, v); again.clear(); work(); }, 250);
+ }
+ function paint(k, s, els) {
+  const a0 = s.art; if (a0 && a0.wait && !els) throw new Error('art loading');
   const c = draw(s), u = c.toDataURL();
+  if (a0 && a0.wait && els) { retry(k, s, els); return u; }
   if (!Wn.__rl_no631cvf) { try { c.width = 0; c.height = 0; } catch (e) {} if (!u || u.length < 64) { LOG.blank = (LOG.blank | 0) + 1; throw new Error('blank face'); } }   // B30h: free the canvas now; a blank face (canvas memory full) is never cached - painted again later
   urls.set(k, u); if (urls.size > 8000) urls.delete(urls.keys().next().value);
   return u;
@@ -623,6 +638,7 @@
 :is(.c17,.cd).k604.k604l::after,:is(.c17,.cd).k604.k604aa::after,:is(.c17,.cd).k604.k604ult::after,:is(.c17,.cd).k604.k604car::after{animation-duration:2.6s!important}
 :is(.c17,.cd).k604.k604l,:is(.c17,.cd).k604.k604aa,:is(.c17,.cd).k604.k604car,:is(.c17,.cd).k604.k604ult{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 6px var(--k604g)!important}
 :is(.c17,.cd).k604.k604l{--k604g:#ffcc33}:is(.c17,.cd).k604.k604aa{--k604g:#ff3344}:is(.c17,.cd).k604.k604car{--k604g:#3dffc8}:is(.c17,.cd).k604.k604ult{--k604g:#bfefff}
+:root.pro740 :is(.c17,.cd).k604>img.k604i{image-rendering:auto}
 :is(.c17,.cd).k604.lk>img.k604i{filter:grayscale(.85) brightness(.5)}
 :is(.c17,.cd).k604.lk::after{display:none!important}
 :is(.c17,.cd).k604.sel{outline:2px solid #fff;outline-offset:1px}
@@ -697,7 +713,7 @@
   if (lazy636 && !order.length) { LOG.warm = (LOG.warm || 0) + 1; return; }   // nothing on screen needs a face: rest (the observer wakes us on scroll)
   for (const k of order) {
    const q = pend.get(k); pend.delete(k);
-   let u; try { u = urls.get(k) || paint(k, q.s); } catch (e) { if (!Wn.__rl_no631cvf) { if (Wn.__rl_no636back) { pend.set(k, q); break; } q.f636 = (q.f636 | 0) + 1; LOG.back = (LOG.back | 0) + 1; if (q.f636 <= 6) pend.set(k, q); else LOG.gaveUp = (LOG.gaveUp | 0) + 1; pauseT = performance.now() + Math.min(8000, 200 * Math.pow(2, q.f636)); break; } fail('paint', e); continue; }   // B30h: a face that failed is painted again (B32: after a wait)
+   let u; try { u = urls.get(k) || paint(k, q.s, q.els); } catch (e) { if (!Wn.__rl_no631cvf) { if (Wn.__rl_no636back) { pend.set(k, q); break; } q.f636 = (q.f636 | 0) + 1; LOG.back = (LOG.back | 0) + 1; if (q.f636 <= 6) pend.set(k, q); else LOG.gaveUp = (LOG.gaveUp | 0) + 1; pauseT = performance.now() + Math.min(8000, 200 * Math.pow(2, q.f636)); break; } fail('paint', e); continue; }   // B30h: a face that failed is painted again (B32: after a wait)
    for (const el of q.els) { const im = el.querySelector(':scope > img.k604i'); if (im && im.getAttribute('src') !== u) im.src = u; }
    if (performance.now() - t0 > (vis && !Wn.__rl_no606lazy && order.indexOf(k) < vis ? Math.max(B, lazy636 ? 14 : 10) : idle608 ? Math.max(B, 10) : B)) break;
   }

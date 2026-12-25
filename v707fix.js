@@ -350,7 +350,7 @@
    if (want && !el) {
     el = D.createElement('div'); el.id = 'dime707';
     el.style.cssText = 'margin:2px 6px 4px;padding:3px 6px;background:#0f1c24;border-left:2px solid #ffe14d;color:#ffe14d;font:bold 10px/1.3 "Courier New",ui-monospace,monospace;text-transform:uppercase;flex:0 0 auto';
-    el.textContent = 'EARN DIMES: WIN A GAME = +10. WEEKLY CHALLENGES PAY TOO.';
+    el.textContent = 'EARN DIMES: WIN A GAME = +4, LOSE = +2. WEEKLY CHALLENGES PAY TOO.';
     const hd = P.querySelector('.hd'); if (hd && hd.parentNode) hd.parentNode.insertBefore(el, hd.nextSibling); else P.insertBefore(el, P.firstChild);
     cnt('dime');
    } else if (!want && el) el.remove();

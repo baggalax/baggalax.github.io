@@ -426,9 +426,13 @@ const V22 = (() => {
  };
  const artCache = new Map;
  function artCanvas(pid, tid, sil) {
-  const key = pid + '|' + (tid || '') + (sil ? '|s' : '');
+  const key = pid + '|' + (tid || '') + (sil ? '|s' : '') + (window.PRO730 && PRO730.on() ? '|P' : '');
   let c = artCache.get(key);
   if (c) return c;
+  if (window.PRO730 && PRO730.on() && !(window.HON25 && HON25.kindOf && HON25.kindOf(pid))) {   // new player models
+   const h = PRO730.card(pid, (window.V22 && V22.kitOf || kitOf)(pid, tid), !!(PP(pid) && (PP(pid).box601 || /^(U_)?BX/.test(pid))), sil);
+   if (h) { if (!h.wait) artCache.set(key, h); return h; }
+  }
   if (window.HON25 && HON25.art) {
    const h = HON25.art(pid, tid, sil);
    if (h) {
@@ -466,11 +470,12 @@ const V22 = (() => {
  }
  const urlCache = new Map;
  function artUrl(pid, tid, sil) {
-  const k = pid + '|' + (tid || '') + (sil ? '|s' : '');
+  const k = pid + '|' + (tid || '') + (sil ? '|s' : '') + (window.PRO730 && PRO730.on() ? '|P' : '');
   let u = urlCache.get(k);
   if (!u) {
-   u = artCanvas(pid, tid, sil).toDataURL();
-   urlCache.set(k, u);
+   const c = artCanvas(pid, tid, sil);
+   u = c.toDataURL();
+   if (!c.wait) urlCache.set(k, u);
   }
   return u;
  }

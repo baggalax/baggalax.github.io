@@ -9339,6 +9339,7 @@ function drawCeleb15() {
   a.y = y0 - z;
   if (a.sad) {
    const m = a.moving;
+   a.walk740 = m;
    a.moving = false;
    drawActor14(a, t);
    a.moving = m;
@@ -9350,6 +9351,7 @@ function drawCeleb15() {
   if (e < 0) continue;
   const T0 = it.vz / 95, k = Math.min(1, e / T0), ee = Math.min(e, T0);
   const zz = Math.max(0, it.vz * ee - 95 * ee * ee), x = Math.round(it.x + it.vx * ee), y = Math.round(it.y - 10 + (it.gy - (it.y - 10)) * k - zz);
+  if (window.CREW751 && CREW751.ground && CREW751.ground(g, it, x, y)) continue;
   if (it.type === 'helm') {
    rect(x - 3, y - 2, 6, 4, '#0d0d0d');
    rect(x - 2, y - 2, 4, 3, it.col);
@@ -13137,6 +13139,7 @@ function lobbyEllipse(cx, cy, rx, ry, col) {
 }
 
 function lobbyRoom(L, kit, locked, t) {
+ if (window.ROOM755 && ROOM755.draw(L, kit, locked, t)) return;   // the 3D locker room (v755room)
  const c1 = locked ? '#5a6168' : kit.jersey, c2 = locked ? '#3c4248' : kit.trim;
  rect(0, 0, L, H, '#141c24');
  rect(0, 0, L, 10, '#0c1218');
@@ -13674,11 +13677,12 @@ function pen32(x, y, nsc, pid) {
    console.error(e);
   }
  }, 'PEN NAME');
+ const gy = !!(window.PRO749 && PRO749.locked && PRO749.locked() && !/^mas660:/.test(String(pid)));   // renaming is PRO: a gray pencil opens the PRO page
  rect(x - 1, py - 1, 10, 9, 'rgba(0,0,0,.6)');
- for (let i = 0; i < 5; i++) rect(x + 1 + i, py + 4 - i, 2, 2, '#ffd23a');
- rect(x + 6, py - 1, 2, 2, '#ff8fc8');
- rect(x + 7, py - 1, 1, 1, '#ffb3d9');
- rect(x, py + 5, 2, 2, '#f1d6a8');
+ for (let i = 0; i < 5; i++) rect(x + 1 + i, py + 4 - i, 2, 2, gy ? '#8b8f99' : '#ffd23a');
+ rect(x + 6, py - 1, 2, 2, gy ? '#a4a8b2' : '#ff8fc8');
+ rect(x + 7, py - 1, 1, 1, gy ? '#b9bdc6' : '#ffb3d9');
+ rect(x, py + 5, 2, 2, gy ? '#c9ccd4' : '#f1d6a8');
  rect(x, py + 6, 1, 1, '#0b1a20');
 }
 
@@ -13735,6 +13739,7 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
  };
  if (live) hit('LOBBY PLAYER', lobby.hero.x, lobby.hero.y, lobby.hero.w, lobby.hero.h, () => {
   if (now() < lobby.swallow) return;
+  if (!locked && window.HAIR748 && HAIR748.can && HAIR748.can(st.pid)) return HAIR748.open(st.pid);   // tap your player = CUSTOMIZE (his stats are on the STATS button)
   lobby.card = locked ? {
    kind: 'locked'
   } : {
@@ -13755,6 +13760,7 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
  if (ul) {
   const uw = textW(ul.txt, 1) + 6;
   let ux0 = Math.round(L / 2 - uw / 2);
+  if (window.ROOM755 && ROOM755.on()) ux0 = Math.max(2, Math.min(hx + 29, L - 26 - uw));   // right of the room's light
   try { // B6 fix (QA): a SANTA HAT (tall, pompom to the right) ran under this plate: the plate moves right of the pompom
    const it = !window.__rl_no603hatu && st.pid && window.V17 && V17.eqOf && V17.BY[(V17.eqOf(st.pid) || {}).helmet];
    const it2 = !window.__rl_no610 && st.pid && window.V17 && V17.heroGear ? V17.BY[(V17.heroGear(st.pid) || {}).helmet] : null; // 1.6 B10: ANTLERS / ELF HAT are tall too
@@ -14657,6 +14663,7 @@ function cityShort32(tm, up) {
  let city = null, rest = null;
  if (d && d.name) {
   const dc = String(d.name).toUpperCase().trim();
+  if (dc === up) return null;   // the tile name is the place itself (LONG ISLAND): never cut to LON ISLAND
   if (dc && up.indexOf(dc + ' ') === 0) {
    city = dc;
    rest = up.slice(dc.length + 1);
@@ -17434,6 +17441,7 @@ function drawPenTag() {
 
 function drawPenaltyBox() {
  const G = game;
+ if (!window.__rl_penbox) return; // Dec 24 (Charlie): no picture of the penalized player over the boards - the MAN-UP / MAN-DOWN clock says it
  if (!G || !G.pen) return;
  const x = MIDX + 34, y = FT - 1, pen = G.pen;
  rect(x - 9, 17, 19, FT - 17, 'rgba(0,0,0,.55)');
@@ -27573,6 +27581,9 @@ function injDone14(sc) {
   });
   v.helmLanded = true;
  }
+ // Dec 25 (Charlie: 'helmets staying on field after injuries for next play'): dropped gear was only picked up at a faceoff or after a
+ // fight. Now it fades out as soon as the injury scene ends, before the next play. Kill: window.__rl_no1225gear
+ if (!window.__rl_no1225gear) for (const it of V.gear) if (it.fade181 == null) it.fade181 = menuT;
  if (!sc.chirps.length) {
   const k = say14('faking_it', null, null);
   if (k) V.fakeClips.push(k);
@@ -28026,6 +28037,7 @@ function drawGear() {
  for (const it of V.gear) {
   const x = Math.round(it.x), y = Math.round(it.y);
   g.globalAlpha = it.fade181 == null ? 1 : clamp(1 - (menuT - it.fade181) / .8, 0, 1);
+  if (window.CREW751 && CREW751.ground && CREW751.ground(g, it, x, y)) continue;
   if (it.type === 'helm') {
    rect(x - 3, y - 2, 6, 4, '#0d0d0d');
    rect(x - 2, y - 2, 4, 3, it.col);
@@ -28063,7 +28075,8 @@ function drawActor14(a, t) {
  if (a.pl && a.pl.gho16 && window.GHO16 && GHO16.on()) n = GHO16.hairFrame(n);
  const bob = a.moving && !a.down ? Math.floor(a.anim / 3) % 2 : 0;
  scaled12(a.x, a.y - bob, () => RL12.draw(g, n, a.x, a.y - bob, a.kit, a.face > 0, {
-  skin: a.skin || 0
+  skin: a.skin || 0,
+  act: { moving: a.moving || !!a.walk740, anim: a.anim, down: a.down, kneel: a.kneel, hit: t - a.punchT < .16, pl: a.pl, bare: a.gloves === false }
  }));
  if (a.pl && !a.trainer && !a.bench && tagQ) tagQ.set({
   pl: a.pl

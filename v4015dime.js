@@ -53,11 +53,27 @@
  }
  const spr = {};
  function sprite(map, cell, kind) {
-  const k = kind + ':' + cell + ':' + map.join('');
+  const k = (window.DIME744 && DIME744.ok() ? 'n' : '') + kind + ':' + cell + ':' + map.join('');
   if (spr[k]) return spr[k];
   const P = pal(), N = map.length, c = document.createElement('canvas');
   c.width = c.height = N * cell;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d'), Z = window.DIME744;
+  if (Z && Z.ok() && !window.__rl_no744dime) {   // v744: Charlie's dime picture. Heads = the picture, tails = its rim with the silver BL
+   const S = N * cell, im = Z.pic(S);
+   x.drawImage(im, 0, 0);
+   if (kind === 'shadow' || kind === 'edge') {
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = kind === 'edge' ? '#0a6f86' : '#000';
+    x.fillRect(0, 0, S, S);
+   } else if (map !== headsMap()) {
+    const q = x.createLinearGradient(0, 0, S, S);
+    q.addColorStop(0, '#0fb4c6'); q.addColorStop(.5, '#0893a8'); q.addColorStop(1, '#04607c');
+    x.fillStyle = q; x.beginPath(); x.arc(S / 2, S / 2, S * .415, 0, 7); x.fill();
+    const gw = GLYPH[0].length, gh = GLYPH.length, u = S * .5 / gw, ox = S / 2 - gw * u / 2, oy = S / 2 - gh * u / 2;
+    for (const [d, col] of [[.55, '#04485c'], [0, '#dfe3ea']]) for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (GLYPH[j][i] === '#') { x.fillStyle = d ? col : j && GLYPH[j - 1][i] === '#' ? '#c3c9d4' : '#ffffff'; x.fillRect(ox + (i + d) * u, oy + (j + d) * u, u + .6, u + .6); }
+   }
+   return spr[k] = c;
+  }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
    const ch = map[j][i];
    if (ch === '.') continue;

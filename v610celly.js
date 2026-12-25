@@ -49,7 +49,7 @@
   try {
    scaled12(Math.round(x), Math.round(y), () => {
     if (rot) { g.save(); g.translate(Math.round(x), Math.round(y) - 6); g.rotate(rot); g.translate(-Math.round(x), -(Math.round(y) - 6)); }
-    try { RL12.draw(g, fr(n), Math.round(x), Math.round(y), kit, face, { skin: skinA(a), shadow: false }); } finally { if (rot) g.restore(); }
+    try { if (window.PRO730 && PRO730.body && PRO730.body(fr(n), Math.round(x), Math.round(y), kit, face, a && a.pl, 0, true, { raw: 1, shadow: false })) return; RL12.draw(g, fr(n), Math.round(x), Math.round(y), kit, face, { skin: skinA(a), shadow: false }); } finally { if (rot) g.restore(); }
    });
   } catch (e) { fail('body', e); }
  }
@@ -70,11 +70,10 @@
   if (t < .6) { const u = t / .6; body('run' + (Math.floor(t * 10) % 4), x0 + d * 10 * u, y, kit, d > 0, a); return; }
   if (t < 1.0) { const u = (t - .6) / .4; R(lx - 4, ly, 9, 2, 'rgba(0,0,0,.2)'); body('idle', lx, y - 2 * Math.sin(u * Math.PI), kit, true, a, -u * Math.PI / 2); return; }   // flops back
   if (t < 2.8) {
-   body('idle', lx, y, kit, true, a, -Math.PI / 2);
+   const pro = !!(window.PRO730 && PRO730.on()); body(pro ? 'bench_cheer' + (Math.sin((t - 1) * 12) > 0 ? 1 : 0) : 'idle', lx, y, kit, true, a, -Math.PI / 2);   // new models: face up, his own arms flap
    const ph = Math.sin((t - 1) * 12), ay = Math.round(ph * 3);                   // arms + legs sweep in the snow
    const jc = kit.jersey || '#c8202a', sk = '#f0c090';
-   R(lx - 6, ly - 5 + ay, 1, 3, jc); R(lx - 6, ly - 6 + ay, 1, 1, sk);
-   R(lx - 6, ly + 1 - ay, 1, 3, jc); R(lx - 6, ly + 4 - ay, 1, 1, sk);
+   if (!pro) { R(lx - 6, ly - 5 + ay, 1, 3, jc); R(lx - 6, ly - 6 + ay, 1, 1, sk); R(lx - 6, ly + 1 - ay, 1, 3, jc); R(lx - 6, ly + 4 - ay, 1, 1, sk); }
    if (Math.floor(t * 10) % 2) for (let i = 0; i < 3; i++) R(lx - 8 + i * 5, ly - 6 - (i % 2), 1, 1, '#ffffff');
    return;
   }

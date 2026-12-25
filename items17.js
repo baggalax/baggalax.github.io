@@ -1241,7 +1241,7 @@ const V17 = (() => {
   save();
   toast((n >= 0 ? '+' : '') + n + ' CHINOS' + (why ? '  ' + why : ''), '#ffe14d');
  }
- const SLOTS = [ [ 'helmet', 'HELMET' ], [ 'visor', 'VISOR' ], [ 'collar', 'COLLAR' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICK' ], [ 'tape', 'TAPE' ], [ 'throat', 'THROAT GUARD' ], [ 'pads', 'PADS' ], [ 'gloves', 'GLOVES' ] ]; // 1.6 B8: goalies wear a throat guard AND a collar (own slot). 1.6 B9 (v609slots): BADGE/PADS box = chest (badge) + pads (rib pads) + gloves
+ const SLOTS = [ [ 'helmet', 'HELMET' ], [ 'visor', 'VISOR' ], [ 'shell', 'CHROME' ], [ 'collar', 'COLLAR' ], [ 'chest', 'CHEST' ], [ 'legs', 'SHORTS' ], [ 'cleats', 'CLEATS' ], [ 'stick', 'STICK' ], [ 'tape', 'TAPE' ], [ 'throat', 'THROAT GUARD' ], [ 'pads', 'PADS' ], [ 'gloves', 'GLOVES' ] ]; // 1.6 B8: goalies wear a throat guard AND a collar (own slot). 1.6 B9 (v609slots): BADGE/PADS box = chest (badge) + pads (rib pads) + gloves
  let EQ = 'main';
  let MTEAM = null;
  const no2314 = () => !!window.__rl_no2314;
@@ -1305,9 +1305,6 @@ const V17 = (() => {
  }
  function freeCount(id) {
   if (BY[id] && BY[id].b35 && window.V35 && V35.b35) return V35.b35.free(id);
-  // 1.6 B12 (v613vault ALL ACCESS): an all-access save owns every item for every player in every mode - an owned item is
-  // never "all in use" (one copy used to block every other player / mode / picker). Kill: window.__rl_no612vfree.
-  if (!window.__rl_no612vfree && (ST.inv[id] || 0) > 0 && ST.vault613 && ST.vault613.on && !window.__rl_no613vault) return Math.max(1, (ST.inv[id] || 0) - inUse(id));
   return (ST.inv[id] || 0) - inUse(id);
  }
  const spare = id => Math.max(0, freeCount(id));
@@ -1315,6 +1312,7 @@ const V17 = (() => {
   const it = BY[id], p = PP(pid);
   if (!it || !p || !it.slot) return 'NOT GEAR';
   if (!window.__rl_no603bxg && window.BOXGEAR602 && /^BX[A-Z]{3}-\d+$/.test(String(pid)) && BOXGEAR602.banned(pid, it.slot, id)) return 'NOT ALLOWED IN BOX LAX'; // 1.6 B6: never offered / equipped / auto-picked for a box player
+  if (it.pro749 && window.PRO749 && PRO749.noWear) { const w = PRO749.noWear(pid, id, eqOf(pid)); if (w) return w; }   // PRO chrome helmets: field or box only, not with leather
   if (it.fo && p.pos !== 'FO') return 'FACEOFF STICKS ARE FOR FOGOS';
   if (it.gscGk && p.pos !== 'G') return 'GOALIES ONLY';
   if (it.gscField && p.pos === 'G') return 'FIELD PLAYERS ONLY - NOT GOALIES';
@@ -1346,6 +1344,7 @@ const V17 = (() => {
    grant('stick_reg', 1);
   }
   e[it.slot] = id;
+  if (!window.__rl_no1224lth) { if (it.slot === 'shell' && /leather/.test(e.helmet || '')) delete e.helmet; else if (it.slot === 'helmet' && /leather/.test(id) && e.shell) delete e.shell; }   // Dec 24 (Charlie): chrome + leather helmet never together
   if (it.slot === 'tape' && !mlike() && !tc) {
    ST.tape[(EQ === 'world' ? 'w:' : '') + pid] = 0;
   }
@@ -1806,7 +1805,7 @@ const V17 = (() => {
  }
  let lastPack = null;
  const on30s = () => !window.__rl_no30stacks && !window.__rl_v124gb;
- const GEAR332 = new Set([ 'helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves' ]); // 1.6 B8: throat guard slot
+ const GEAR332 = new Set([ 'helmet', 'visor', 'shell', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves' ]); // 1.6 B8: throat guard slot
  function bq332(it) {
   if (!on332('bundle') || !on30s() || !it || !it.slot || !GEAR332.has(it.slot) || it.crew || it.leg20 || it.pc27 || it.st28 || it.tew25 || it.b35 || it.trophy || it.sec === 'uni21') return 1;
   if (it.sec === 'tape' && on332('tape')) return TAPE332;
@@ -1859,7 +1858,7 @@ const V17 = (() => {
    h8claim('d');
    ST.daily = todayKey();
   } else if ((ST.freePacks[kind] || 0) > 0) ST.freePacks[kind]--; else if (ST.chinos < P.cost) {
-   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +10', '#ff9a8a');
+   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +4', '#ff9a8a');
    return null;
   } else {
    ST.chinos -= P.cost;
@@ -1978,7 +1977,7 @@ const V17 = (() => {
    return null;
   }
   if (ST.chinos < HW_PACK.cost) {
-   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +10', '#ff9a8a');
+   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +4', '#ff9a8a');
    return null;
   }
   ST.chinos -= HW_PACK.cost;
@@ -2031,7 +2030,7 @@ const V17 = (() => {
    return null;
   }
   if (ST.chinos < P.cost) {
-   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +10', '#ff9a8a');
+   toast('NOT ENOUGH CHINOS - WIN GAMES FOR +4', '#ff9a8a');
    return null;
   }
   ST.chinos -= P.cost;
@@ -2154,7 +2153,7 @@ const V17 = (() => {
  function buyPass() {
   if (ST.pass.owned) return false;
   if (ST.chinos < LOP568('pack_pass', 50)) {
-   toast('THE PASS IS ' + LOP568('pack_pass', 50) + ' CHINOS - WIN GAMES FOR +10', '#ff9a8a');
+   toast('THE PASS IS ' + LOP568('pack_pass', 50) + ' CHINOS - WIN GAMES FOR +4', '#ff9a8a');
    return false;
   }
   ST.chinos -= LOP568('pack_pass', 50);
@@ -3260,12 +3259,10 @@ const V17 = (() => {
  function gameOver(G, win) {
   if (!G || G.tutorial || G.mode === 'tutorial' || G.g17over) return;
   G.g17over = true;
-  const earn = win ? 10 : 0;
-  if (earn) {
-   ST.chinos += earn;
-   ST.stats.earned += earn;
-   ST.stats.wins++;
-  }
+  const earn = win ? 4 : 2;   // Charlie, Dec 24: 4 for a win, 2 for a loss, finished games only (was 10 / 0)
+  ST.chinos += earn;
+  ST.stats.earned += earn;
+  if (win) ST.stats.wins++;
   const xp35 = (win ? 3 : 1) * bp35x();
   ST.pass.notch = (ST.pass.notch || 0) + xp35;
   ST.pass.stars = Math.floor(ST.pass.notch / 5);
@@ -3930,6 +3927,7 @@ const V17 = (() => {
   if (it.crew) return [ 0, 'CREW ARE ONE OF EACH - NOT FOR SALE' ];
   if (it.leg20) return [ 0, 'LEGACY PLAYERS ARE KEPT FOREVER' ];
   if (it.st28) return [ 0, 'STADIUMS ARE KEPT FOREVER' ];
+  if (it.pro749) return [ 0, 'CHROME HELMETS ARE KEPT FOREVER' ];
   if (!window.__rl_no598sell) { // 1.5f (Charlie): uniforms, player cards and reward-only unlocks are never sold
    if (it.sec === 'uni21' || /^uni21\|/.test(id)) return [ 0, 'UNIFORMS ARE KEPT FOREVER' ];
    if (it.sec === 'pc27' || it.pc27) return [ 0, 'PLAYER CARDS ARE KEPT FOREVER' ];
@@ -5275,6 +5273,7 @@ const V17 = (() => {
  }
  const urlCache = new Map;
  function iconUrl(id, sil) {
+  if (window.CHIBI && CHIBI.iconUrl) { const n = CHIBI.iconUrl(id, sil); if (n) return n; }   // new models on: the new item art (v740chibi)
   const k = id + (sil ? '#s' : '');
   let u = urlCache.get(k);
   if (!u) {
@@ -5294,7 +5293,11 @@ const V17 = (() => {
   }
  }
  let backUrl = null;
+ // new pack + card-back pictures (new head model, purple helmet): pack743/. Kill switch window.__rl_no743art = the old ones
+ const PK743 = window.PK743 = k => !window.__rl_no743art && /^(adv|b2504c|b2504l|back|basic|bxl601|bxp601|chirp|cl631|crew|cu38|cw631|d12610|daily|el631|gb631|gear|gift598|halloween|hw581|legendary|mas661|pc38c|pc38l|pc38r|pr610|rare|sk610|st610|stick|tape|tk565|unic|unip|uniw|vets489)$/.test(k) ? 'pack743/' + k + '.webp?v=17430' : null;
+ try { const st = document.createElement('style'); st.textContent = 'img[src*="pack743/"]{image-rendering:auto!important}'; document.head.appendChild(st); } catch (e) {}
  function cardBackUrl() {
+  if (PK743('back')) return PK743('back');
   if (backUrl) return backUrl;
   const [c, x] = mkc(40, 56);
   x.fillStyle = '#05080b';
@@ -5321,6 +5324,8 @@ const V17 = (() => {
  }
  const packUrls = {};
  function packUrl(kind) {
+  if (PK743(kind)) return PK743(kind);
+  if (kind === 'gsc581' && !window.__rl_no743art) return 'gs486pack.png';   // the collab keeps its own art
   if (packUrls[kind]) return packUrls[kind];
   const a38 = window.V38P && V38P.art(kind);
   const col = a38 ? a38.col : kind === 'legendary' ? '#ffcc33' : kind === 'rare' ? '#3d8bff' : kind === 'daily' ? '#7dff7a' : {
@@ -5928,6 +5933,7 @@ const V17 = (() => {
   text(lab, x + w / 2, y + Math.round((h - 5) / 2), 1, fg || '#0b1a20', 'center');
  }
  function drawIcon(id, x, y, s, sil) {
+  if (window.CHIBI && CHIBI.drawIcon && CHIBI.drawIcon(g, id, x, y, s, sil)) return;
   const c = icon(id, sil);
   if (c) g.drawImage(c, Math.round(x), Math.round(y), s, s);
  }
@@ -5978,7 +5984,7 @@ const V17 = (() => {
  function trayIds(slot, pid) {
   const p = PP(pid);
   if (!p) return [];
-  const list = I.filter(it => it.slot && (slot === 'helmet' ? it.slot === 'helmet' || it.slot === 'visor' : slot === 'collar' ? it.slot === 'collar' || it.slot === 'throat' : slot === 'chest' ? it.slot === 'chest' || it.slot === 'gloves' : it.slot === slot) && has(it.id)); // 1.6 B10: the CHEST box also lists GLOVES (mittens) // 1.6 B8: the COLLAR box also lists the throat guards (like helmet + visor)
+  const list = I.filter(it => it.slot && (slot === 'helmet' ? it.slot === 'helmet' || it.slot === 'visor' || it.slot === 'shell' : slot === 'collar' ? it.slot === 'collar' || it.slot === 'throat' : slot === 'chest' ? it.slot === 'chest' || it.slot === 'gloves' : it.slot === slot) && has(it.id)); // 1.6 B10: the CHEST box also lists GLOVES (mittens) // 1.6 B8: the COLLAR box also lists the throat guards (like helmet + visor)
   return list.filter(it => !canEquip(pid, it.id) || eqOf(pid)[it.slot] === it.id).map(it => it.id);
  }
  function drawTray(L, pid, live) {
@@ -6023,7 +6029,7 @@ const V17 = (() => {
      tray.page = (tray.page + 1) % pages;
     }, '#8fe3f0', live);
    }
-   const slots = tray.slot === 'helmet' ? [ 'helmet', 'visor' ] : tray.slot === 'collar' ? [ 'collar', 'throat' ] : tray.slot === 'chest' ? [ 'chest', 'gloves' ] : [ tray.slot ], cur = slots.filter(s => eqOf(pid)[s]);
+   const slots = tray.slot === 'helmet' ? [ 'helmet', 'visor', 'shell' ] : tray.slot === 'collar' ? [ 'collar', 'throat' ] : tray.slot === 'chest' ? [ 'chest', 'gloves' ] : [ tray.slot ], cur = slots.filter(s => eqOf(pid)[s]);
    if (cur.length) smallBtn('TAKE OFF', L - 52, y + 32, 46, 11, () => {
     for (const s of slots) unequip(pid, s);
    }, '#ff9a8a', live);
@@ -6232,7 +6238,7 @@ const V17 = (() => {
      }
      }
      smallBtn('LOCKER ROOM', 2, 146, 50, 11, () => openLocker(), '#8fe3f0', live);
-     if (ed32()) smallBtn('EDIT NAMES', 2, 134, 50, 11, () => ED31.open(), '#b9a8ff', live);
+     if (ed32()) smallBtn('EDIT NAMES', 2, 134, 50, 11, () => ED31.open(), window.PRO749 && PRO749.nameCol ? PRO749.nameCol() : '#b9a8ff', live);
      smallBtn('TEAM CREW', L - 46, 146, 44, 11, () => openCrew(), '#ff9a4a', live);
      if (on2402()) {
       const cx = L - 46, cy = 133;
@@ -6294,7 +6300,7 @@ const V17 = (() => {
    text('HOW TO GET CHINOS', x + w / 2, y + 4, 1, '#0b1a20', 'center');
    chinoCoin(x + 10, y + 22);
    text('YOU HAVE ' + ST.chinos + ' CHINOS', x + 22, y + 23, 1, '#ffe14d');
-   const L2 = [ '+10 CHINOS FOR EVERY WIN IN ANY GAME:', 'SEASON, QUICK PLAY, ONLINE, WORLD GAMES.', '+10 TO +50 FOR WEEKLY CHALLENGES.', 'SELL ITEMS: HOLD ONE IN THE LOCKER ROOM.', 'STRING SHOP: PACKS 3 TO 50, SEASON 1 GAME PASS 50.', 'ONE FREE PACK EVERY DAY.' ];
+   const L2 = [ '+4 CHINOS FOR A WIN, +2 FOR A LOSS:', 'SEASON, QUICK PLAY, ONLINE, WORLD GAMES.', '+10 TO +50 FOR WEEKLY CHALLENGES.', 'SELL ITEMS: HOLD ONE IN THE LOCKER ROOM.', 'STRING SHOP: PACKS 3 TO 50, SEASON 1 GAME PASS 50.', 'ONE FREE PACK EVERY DAY.' ];
    L2.forEach((s, i) => text(s, x + 8, y + 36 + i * 9, 1, i === 0 ? '#7dff7a' : '#cfe'));
    button('STRING SHOP', x + 10, y + h - 22, 90, 16, () => {
     pop = null;
@@ -6398,7 +6404,7 @@ const V17 = (() => {
    swallow = now() + .4;
    const pid = heroPid(), it = BY[d.id];
    if (!pid || !it) return;
-   const bslot = window.SLOTS609 && SLOTS609.tile ? SLOTS609.tile(it.slot) : it.slot === 'visor' ? 'helmet' : it.slot, b = box[bslot], hb = lobby.hero;
+   const bslot = window.SLOTS609 && SLOTS609.tile ? SLOTS609.tile(it.slot) : it.slot === 'visor' || it.slot === 'shell' ? 'helmet' : it.slot, b = box[bslot], hb = lobby.hero;
    const inB = b && d.x >= b.x - 4 && d.x <= b.x + b.w + 4 && d.y >= b.y - 4 && d.y <= b.y + b.h + 4;
    const inH = hb && d.x >= hb.x && d.x <= hb.x + hb.w && d.y >= hb.y && d.y <= hb.y + hb.h;
    if (inB || inH) {
@@ -6625,7 +6631,7 @@ const V17 = (() => {
   }) + '<small>' + esc(BY[id].d || '') + '</small></div>').join('');
   return '<div class="hd"><div><div class="tt">HALLOWEEN PACK</div><div class="st">YOU GET ALL OF THESE - ' + HW_IDS.length + ' ITEMS, ONE PRICE. ONE PER SAVE. ' + (window.__rl_no32hw ? 'GONE AFTER OCT 31 11:59 PM.' : 'LIMITED TIME.') + '</div></div><div class="sp"></div>' + bal() + btn('BACK', 'v17shop', null, 'g') + '</div>' + '<div class="scroll" id="hw16list"><div class="hwg16">' + cards + '</div></div><div class="row" style="justify-content:center">' + (own ? '<button type="button" class="d" aria-label="HALLOWEEN PACK OWNED">OWNED - ALL ' + HW_IDS.length + ' ARE YOURS</button>' : '<button type="button" data-a="v17buy" data-v="halloween" class="' + (ok ? 'y' : 'd') + '" aria-label="BUY HALLOWEEN PACK">BUY ALL ' + HW_IDS.length + ' - ' + coinHtml + HW_PACK.cost + '</button>') + '</div>';
  }
- const RELAX27 = 'chirp_c173_relax_01', RELAX27C0 = 30;
+ const RELAX27 = 'chirp_c173_relax_01', RELAX27C0 = 70;
  function LOP568(id, d) { try { const p = window.LIVEOPS && LIVEOPS.price && LIVEOPS.price(id); return p != null ? p : d; } catch (e) { return d; } }
  const relax27on = () => !window.__rl_no27relax && !window.__rl_no27 && !window.__rl_v124gb && !!BY[RELAX27];
  function relaxTile27() {
@@ -6660,7 +6666,7 @@ const V17 = (() => {
    return '<div class="pk17 ' + k + '"><img alt="" src="' + packUrl(k) + '"><b>' + P.n + '</b><small>' + ODDS[k] + '</small>' + '<button type="button" data-a="v17buy" data-v="' + k + '" class="' + (ok ? k === 'legendary' ? 'y' : '' : 'd') + '" aria-label="BUY ' + P.n + '">' + price + '</button></div>';
   }).join('');
   const sr = stickReady(), fstick = '<div class="spk17 stick fs17"><img alt="" src="' + packUrl('stick') + '"><b>FREE STICK PACK</b><small>' + (sr ? 'FREE TODAY - SAME AS A STICK PACK' : 'CLAIMED TODAY - NEW ONE IN ' + nextDayIn()) + '</small>' + '<button type="button" data-a="v17buy" data-v="stickfree" class="' + (sr ? 'y' : 'd') + '" aria-label="' + (sr ? 'CLAIM FREE STICK PACK' : 'FREE STICK PACK CLAIMED') + '">' + (sr ? 'FREE' : 'NEXT IN ' + nextDayIn()) + '</button></div>';
-  return head('STRING SHOP', 'CARD PACKS COST CHINOS (+10 FOR EVERY WIN). CARDS: GRAY COMMON - BLUE RARE - GOLD LEGENDARY') + '<div class="scroll" id="shopList">' + hwTile() + relaxTile27() + bundles2504() + '<div class="sh17 fst17">FREE STICK PACK <span>ONE FREE EVERY DAY - RESETS AT MIDNIGHT</span></div><div class="shop17 sp17">' + fstick + '</div><div class="shop17">' + packs + '<div class="pk17 pass"><div class="bp17">GAME<br>PASS</div><b>SEASON 1 GAME PASS</b><small>' + (ST.pass.owned ? 'OWNED - LEVEL ' + Math.min(ST.pass.stars, PASS.length) + ' / ' + PASS.length : '21 LEVELS: OLD FOXWORTH (LEVEL 21), 3 LEGENDARIES, 3 CREW, CARD PACKS + MORE') + '</small>' + btn(ST.pass.owned ? 'OPEN' : LOP568('pack_pass', 50) + ' CHINOS', 'v17pass', null, ST.pass.owned ? 'g' : 'y') + '</div></div>' + (window.V38P ? V38P.shopHtml(coinHtml) : '') + '<div class="sh17 spt17">SPECIFIC PACKS <span>ONLY THAT KIND OF CARD - SAME ODDS AS A BASIC PACK - 5 CARDS</span></div><div class="shop17 sp17">' + SPEC_KEYS.map(k => {
+  return head('STRING SHOP', 'CARD PACKS COST CHINOS (+4 A WIN, +2 A LOSS). CARDS: GRAY COMMON - BLUE RARE - GOLD LEGENDARY') + '<div class="scroll" id="shopList">' + hwTile() + relaxTile27() + bundles2504() + '<div class="sh17 fst17">FREE STICK PACK <span>ONE FREE EVERY DAY - RESETS AT MIDNIGHT</span></div><div class="shop17 sp17">' + fstick + '</div><div class="shop17">' + packs + '<div class="pk17 pass"><div class="bp17">GAME<br>PASS</div><b>SEASON 1 GAME PASS</b><small>' + (ST.pass.owned ? 'OWNED - LEVEL ' + Math.min(ST.pass.stars, PASS.length) + ' / ' + PASS.length : '21 LEVELS: OLD FOXWORTH (LEVEL 21), 3 LEGENDARIES, 3 CREW, CARD PACKS + MORE') + '</small>' + btn(ST.pass.owned ? 'OPEN' : LOP568('pack_pass', 50) + ' CHINOS', 'v17pass', null, ST.pass.owned ? 'g' : 'y') + '</div></div>' + (window.V38P ? V38P.shopHtml(coinHtml) : '') + '<div class="sh17 spt17">SPECIFIC PACKS <span>ONLY THAT KIND OF CARD - SAME ODDS AS A BASIC PACK - 5 CARDS</span></div><div class="shop17 sp17">' + SPEC_KEYS.map(k => {
    const P = PACKS[k], fp = ST.freePacks[k] || 0, ok = fp > 0 || ST.chinos >= P.cost;
    return '<div class="spk17 ' + k + '"><img alt="" src="' + packUrl(k) + '"><b>' + P.n + '</b><small>' + ODDS[k] + '</small><button type="button" data-a="v17buy" data-v="' + k + '" class="' + (fp > 0 ? 'y' : ok ? '' : 'd') + '" aria-label="BUY ' + P.n + '">' + (fp > 0 ? 'OPEN FREE (' + fp + ')' : coinHtml + P.cost) + '</button></div>';
   }).join('') + '</div></div>';
@@ -6899,7 +6905,8 @@ const V17 = (() => {
   if (o231 && lockSec === 'crew') lockSec = 'legacy';
   if (o231 && lockSec === 'fostick') lockSec = 'stick';
   const tabSecs = o231 ? secs.filter(([k]) => k !== 'crew' && k !== 'fostick') : secs;
-  const tabs = '<div class="row tabs">' + btn('ALL', 'v17sec', 'all', lockSec === 'all' ? 'on' : 'd') + tabSecs.map(([k, n]) => btn(k === 'legacy' && window.V22 && V22.on() ? o231 ? 'CARDS' : 'PLAYERS' : n, 'v17sec', k, lockSec === k ? 'on' : 'd')).join('') + (uniOn17() ? btn('UNIFORMS', 'v17sec', 'uni', lockSec === 'uni' ? 'on' : 'd') : '') + (on2402() ? '' : btn('CHIRP LOADOUT', 'v17sec', 'cload', lockSec === 'cload' ? 'on' : 'd')) + btn('ACHIEVEMENTS', 'v17sec', 'ach', lockSec === 'ach' ? 'on' : 'd') + '</div>';
+  const noAll = !window.__rl_no1224all; if (noAll && lockSec === 'uni' && !uniOn17()) lockSec = 'all'; if (noAll && lockSec === 'all' && tabSecs.length) lockSec = tabSecs[0][0];   // Dec 24 (Charlie): no ALL tab
+  const tabs = '<div class="row tabs">' + (noAll ? '' : btn('ALL', 'v17sec', 'all', lockSec === 'all' ? 'on' : 'd')) + tabSecs.map(([k, n]) => btn(k === 'legacy' && window.V22 && V22.on() ? o231 ? 'CARDS' : 'PLAYERS' : n, 'v17sec', k, lockSec === k ? 'on' : 'd')).join('') + (uniOn17() ? btn('UNIFORMS', 'v17sec', 'uni', lockSec === 'uni' ? 'on' : 'd') : '') + (on2402() ? '' : btn('CHIRP LOADOUT', 'v17sec', 'cload', lockSec === 'cload' ? 'on' : 'd')) + btn('ACHIEVEMENTS', 'v17sec', 'ach', lockSec === 'ach' ? 'on' : 'd') + '</div>';
   const tot = I.filter(vis16).length, got = I.filter(it => vis16(it) && unlocked(it.id)).length;
   let det, body;
   if (lockSec === 'uni' && !uniOn17()) lockSec = 'all';
@@ -7445,7 +7452,7 @@ const V17 = (() => {
   const gearRows = I.filter(it => it.slot && it.sec !== 'tape').map(it => '<li><b style="color:' + rarC(it) + '">' + esc(it.n) + '</b> (' + rarN(it) + ') - ' + esc(effectText(it).replace(/ ITEMS WORK IN SEASON.*$/, '')) + '</li>').join('');
   const crewRows = CREW_SLOTS.map(([k, lab]) => '<li><b>' + lab + '</b>: ' + CREW[k].map(([n], r) => '<span style="color:' + RCOL[r] + '">' + esc(n) + '</span>').join(' / ') + ' - ' + esc(CREW_FX[k](0)) + ' FOR A COMMON (X2 RARE, X3 LEGENDARY)</li>').join('');
   const spec = SPEC_KEYS.map(k => PACKS[k].n + ' ' + PACKS[k].cost).join(', ');
-  return [ [ 'chinos', 'CHINOS', [ 'CHINOS ARE THE GAME MONEY. THE WHITE RECTANGLE NEXT TO YOUR NUMBER (TOP LEFT OF HOME).', '+10 CHINOS FOR EVERY WIN IN ANY MODE: SEASON, QUICK PLAY, ONLINE, WORLD GAMES. A LOSS PAYS NO CHINOS (BUT +1 PASS XP).', 'WEEKLY CHALLENGES PAY +10 (EASY) OR +20 (MEDIUM) - SOME PAY AN ITEM INSTEAD. THE HARD 3-STEP ONE PAYS A LEGENDARY ITEM. EACH ONE ALSO GIVES +3 PASS XP (+5 THE 3-STEP).', 'SELL ITEMS YOU DON\'T NEED: HOLD AN ITEM IN THE LOCKER ROOM. COMMON 1, RARE 3, LEGENDARY 15 CHINOS EACH.', 'SPEND THEM IN THE SHOP ON CARD PACKS AND THE SEASON 1 GAME PASS. TAP YOUR CHINOS ON HOME TO SEE HOW TO GET MORE.' ] ], [ 'shop', 'STRING SHOP + CARD PACKS', [ 'STRING SHOP (THE SHOP, TOP RIGHT OF HOME). A RED ! MEANS A FREE PACK IS READY.', 'FREE DAILY PACK: 5 CARDS, ONCE A DAY. FREE STICK PACK: ONE A DAY TOO, SAME AS A STICK PACK. BASIC PACK 5 CHINOS: MOSTLY COMMONS (ABOUT 88%), RARE ABOUT 10%, LEGENDARY ABOUT 1% A CARD.', 'RARE PACK 15: 4 NORMAL CARDS + 1 GUARANTEED RARE OR BETTER. ' + (lb27() ? 'LEGENDARY PACK 50: CARD 1 IS A GUARANTEED LEGENDARY, CARDS 2-5 ARE 30% LEGENDARY EACH (ABOUT 2 A PACK).' : 'LEGENDARY PACK 50: BEST LEGENDARY ODDS (8% A CARD, 25% ON THE LAST) BUT STILL MOSTLY COMMONS + RARES.'), 'SPECIFIC PACKS (ONLY THAT KIND OF CARD, BASIC ODDS): ' + spec + ' CHINOS.', 'EVERY PACK IS 5 CARDS. TAP A CARD TO FLIP IT (OR FLIP ALL). NEW! = FIRST TIME YOU GOT IT.' ].concat(!window.__rl_no27packs && !window.__rl_no27 && !window.__rl_v124gb ? [ 'PLAYER CARDS IN PACKS: FREE DAILY + BASIC PACK 10% (COMMON OR RARE), RARE PACK 25% (1 IN 10 OF THEM LEGENDARY), LEGENDARY PACK 40% ONE + 10% TWO (1 IN 4 LEGENDARY). ANY PRO, COLLEGE, WORLD OR NEW ORLEANS GHOSTS PLAYER, ON HIS REAL TEAM. ONE YOU ALREADY HAVE = CHINOS.' ] : []).concat(!window.__rl_no27norepeat && !window.__rl_no27 && !window.__rl_v124gb ? [ 'NO REPEAT UNIFORMS OR CHIRPS: A PACK ONLY GIVES ONES YOU DON\'T HAVE. OWN THEM ALL = THAT CARD PAYS CHINOS. BUNDLE UNIFORMS (HALLOWEEN, ' + U332('CHROME DOME, LUCKY', 'SKY CHROME, GOLD CROWN') + ') ARE NEVER IN PACKS.' ] : []) ], [ 'cards', 'CARDS + RARITY', [ 'GRAY = COMMON, BLUE (SHINY) = RARE, GOLD (GLOWING) = LEGENDARY.', 'TAPE, REGULAR STICKS AND CHIRPS ARE ALWAYS COMMON. THE BEST GEAR AND CREW ARE LEGENDARY.', 'EVERY CARD GOES STRAIGHT INTO YOUR LOCKER ROOM. A CREW CARD YOU ALREADY HAVE SAYS ALREADY IN CREW AND DOES NOTHING.' ] ], [ 'locker', 'LOCKER ROOM + ITEMS', [ 'LOCKER ROOM (BOTTOM LEFT OF HOME) SHOWS EVERY ITEM IN THE GAME BY SECTION. BLACK SILHOUETTE = NEVER FOUND YET.', 'XN (BOTTOM LEFT OF THE PICTURE) = SPARES: HOW MANY YOU HAVE THAT ARE NOT ON A PLAYER. ONCE YOU FIND AN ITEM IT STAYS IN COLOR FOREVER, EVEN AT X0.', 'TAP AN ITEM = ITS INFO CARD (WHAT IT IS + WHAT IT DOES). HOLD AN ITEM = SELL (PICK HOW MANY).', 'YOU CAN\'T SELL EQUIPPED COPIES, YOUR LAST REGULAR STICK, YOUR 2 STARTING CHIRPS, CREW, LEGACY PLAYERS, PLAYER CARDS OR TROPHIES.', 'PLAYERS TAB: YOUR LEGACY CARDS + PLAYER CARDS. WIN A TITLE (SEASON OR WORLD GAMES) = EVERY PLAYER ON THAT ROSTER AS A CARD. LEGENDARY 88+ OVR, RARE 78-87, COMMON UNDER 78. SUB THEM ONTO YOUR TEAM IN QUICK PLAY + ONLINE (YOUR LINEUP).', 'TAKING GEAR OFF (OR SWAPPING IT) PUTS IT BACK IN YOUR LOCKER - NOTHING DISAPPEARS. A SWAPPED-OUT BASIC STICK GOES INTO YOUR LOCKER TOO.', 'ONLY TWO THINGS USE ITEMS UP: TAPE (ONE ROLL = 3 GAMES) AND A STICK THAT SNAPS ON A CHECK.', 'GEAR STAYS ON YOUR SEASON TEAM UNTIL YOU START A NEW SEASON (THEN IT ALL COMES BACK TO YOUR LOCKER). SAME FOR A NEW WORLD GAMES RUN.' ] ], [ 'cellys', 'CELLYS + STICK BREAKS', [ 'CELLYS = GOAL CELEBRATIONS. EQUIP ONE PER PLAYER IN THE CELLY BOX (RIGHT OF YOUR BIG PLAYER). WHEN HE SCORES HE DOES IT (ABOUT 2 SECONDS). TAP SKIP TO CUT IT.', 'COMMON = ONE GUY (SWEEP THE FLOOR, THE HEEL CLICK...). RARE = FLASHIER OR 2 GUYS (CHEST BUMP IN THE AIR, REEL HIM IN...). LEGENDARY = THE WHOLE TEAM (BOWLING: THE SIDELINE LINES UP AS PINS).', 'NO CELLY ON THE SCORER = A CELLY BUTTON SHOWS AFTER YOUR GOAL. THE CPU CELLIES TOO (SKIP IT). TAP A CELLY IN THE LOCKER ROOM TO SEE IT.', __x("U1RJQ0sgQlJFQUtTOiBBQk9VVCBPTkUgQSBHQU1FLCBNT1NUTFkgQkFTSUMgU1RJQ0tTIChSQVJFIFNUSUNLUyBNVUNIIExFU1MsIFRIRSBTQUJFUiBORVZFUikuIEhFIFJVTlMgT0ZGIEFORCBZT1UgUElDSyBISVMgU1VCLiBBIFNQQVJFIFJFR1VMQVIgU1RJQ0sgR09FUyBPTiBISU0gQlkgSVRTRUxGOyBOTyBTUEFSRSA9IEhFIFNJVFMgKE5PIFNUSUNLKSBUSUxMIFlPVSBFUVVJUCBPTkUu"), 'KEEP PLAYING A GUY WITH NO STICK (TOUCH THE BALL, OR STAY OUT THERE) = PLAYING WITHOUT A STICK: THEIR BALL + A FREE CLEAR.', 'STICK DROPS: A CHECK CAN KNOCK HIS STICK OUT (LESS FOR GOOD STICK SKILLS). HE RUNS BACK, GRABS IT, KEEPS PLAYING.' ] ], [ 'gear', 'GEAR + WHAT IT DOES', [ 'EQUIP: TAP A GEAR BOX NEXT TO YOUR BIG PLAYER ON HOME (HELMET, COLLAR, CHEST, SHORTS, CLEATS ON THE LEFT, STICK + TAPE ON THE RIGHT), THEN TAP OR DRAG AN ITEM. TAKE OFF = BACK TO YOUR LOCKER.', 'GEAR COUNTS IN YOUR SEASON + WORLD GAMES GAMES (WORLD GAMES BAR ON HOME SWITCHES THE BIG PLAYER TO THAT TEAM). QUICK / ONLINE: TAP GEAR ON THE MATCHUP / LOBBY SCREEN - THOSE ITEMS GO BACK TO YOUR LOCKER AFTER THE MATCH. THE CPU GETS GEAR AT YOUR PACE.', (window.__rl_no333set || window.__rl_v124gb ? 'SETTINGS > ITEM EFFECTS OFF' : 'ITEM EFFECTS OFF (ASKED BEFORE EACH GAME / SEASON)') + ' = EVERY ITEM IS LOOKS ONLY (ONLINE: THE HOME TEAM PICKS ITEMS ON / OFF).', 'TAPE (ANY COLOR): +2 STICK SKILLS. THE BAR UNDER THE TAPE BOX GOES GREEN TO RED OVER 3 GAMES.' ], '<ul class="hl17">' + gearRows + '</ul>' ], [ 'hands', 'LEFTY / RIGHTY', [ 'EVERY PLAYER IS A LEFTY OR A RIGHTY (REAL LIFE WHERE WE KNOW IT). HIS STRONG HAND IS HIS STICK SKILL; HIS OFF HAND IS LOWER (WAY LOWER FOR CANADA).', 'A SPLIT DODGE SWITCHES HANDS: SPLIT RIGHT = RIGHT HAND, SPLIT LEFT = LEFT HAND. SHOOT + PASS WITH HIS STRONG HAND WHEN YOU CAN.' ] ], [ 'crew', 'TEAM CREW + HEAD COACH', [ 'TEAM CREW (BOTTOM RIGHT OF HOME): 7 STAFF SPOTS. TAP A SPOT, THEN HIRE ONE OF YOUR CREW CARDS. EFFECTS BUILD UP AS YOUR SEASON GOES.', 'YOUR CREW HOLDS ONE OF EACH MEMBER. PULLING ONE AGAIN DOES NOTHING (ALREADY IN CREW).', __x("SEVBRCBDT0FDSDogQSBORVcgU0VBU09OIFNUQVJUUyBXSVRIIEEgUkVRVUlSRUQgSEVBRCBDT0FDSCBEUkFGVCAtIFJFQUwgUExMIC8gTUxMIENPQUNIRVMsIEVBQ0ggV0lUSCBBIFNUWUxFIEJPT1NULg==") ], '<ul class="hl17">' + crewRows + '</ul>' ], [ 'pass', 'SEASON 1 GAME PASS', [ '50 CHINOS (STRING SHOP OR THE GOLD PASS BUTTON ON HOME - IT SHOWS YOUR LEVEL, ! = A REWARD WAITING). +' + 3 * bp35x() + ' XP A WIN, +' + bp35x() + ' XP A LOSS, +3 XP A WEEKLY (+5 THE 3-STEP). 5 XP = 1 LEVEL.', __x("MjEgTEVWRUxTOiBMRVZFTCAyMSA9IE9MRCBGT1hXT1JUSCAoQSBMRUdBQ1kgUExBWUVSKS4gRVhBQ1RMWSAzIExFR0VOREFSSUVTIChMRVZFTCAxMCBHT0xERU4gVklTT1IsIDE1IEhFUk1FUyBDTEVBVFMsIDIwIFRIRSBTQUJFUiksIDMgVEVBTSBDUkVXIChMRVZFTFMgNiwgMTEsIDE3KSwgMiBDRUxMWVMgKExFVkVMIDEgVEhFIEhFRUwgQ0xJQ0ssIExFVkVMIDcgQ0hFU1QgQlVNUCksIENBUkQgUEFDS1MgKEJBU0lDLCBDSElSUCwgUkFSRSwgR0VBUiAtIFRIRVkgV0FJVCBJTiBUSEUgU0hPUCBBUyBPUEVOIEZSRUUpICsgVEFQRSwgQ0hJUlBTLCBDT01NT05TICsgUkFSRVMu"), 'XP COUNTS EVEN BEFORE YOU BUY: BUYING HANDS YOU EVERY LEVEL YOU ALREADY REACHED.' ] ], [ 'trophies', 'TROPHIES', [ '3 TROPHIES: GOLD GLOBE = WIN PLAY WORLD GAMES. PRO BAGGA LAX TROPHY = WIN THE PRO SEASON. GOLD ONLINE TROPHY (PHONE) = WIN AN ONLINE SEASON.', 'TROPHIES STAND ON THE GROUND NEXT TO YOUR BIG PLAYER ON HOME AND LIVE IN THE LOCKER ROOM. NOT FOR SALE.' ] ], [ 'chirps', 'CHIRPS', [ 'CHIRPS ARE VOICE LINES YOUR TEAM YELLS IN GAMES (SAVES, HITS, GOALS, DODGES, FACEOFFS + MORE).', 'YOU START WITH 2 SIDELINE CHIRPS. EVERY OTHER CHIRP IS A COMMON CARD - UNLOCK THEM IN PACKS (CHIRP PACK = ONLY CHIRPS) OR THE SEASON 1 GAME PASS.', (on2402() ? 'CHIRP LOADOUT (HOME, THE BUTTON ABOVE TEAM CREW)' : 'CHIRP LOADOUT (LOCKER ROOM TAB)') + ': PICK ONE LINE FOR EACH MOMENT. THE CHIRP BUTTON IN GAMES PLAYS YOUR LINE FOR WHAT JUST HAPPENED. AUTO CHIRP ON = YOUR TEAM YELLS IT BY ITSELF (ON TO START - SWITCH IT IN SETTINGS OR THE LOADOUT).', 'RANDOM (FIRST BUTTON IN EACH MOMENT OF THE LOADOUT) = IT GOES THROUGH ALL YOUR CHIRPS FOR THAT MOMENT, ONE AFTER ANOTHER, INSTEAD OF ONE PICKED LINE.', 'RELAX PAL = THE ONE LEGENDARY CHIRP. IT FITS ANY MOMENT - PICK IT FOR ANY OF THEM.', 'A MOMENT WITH NO UNLOCKED CHIRP STAYS QUIET. TAP A CHIRP IN THE LOCKER ROOM TO HEAR IT.' ] ], [ 'ot', 'OVERTIME + BRAVEHEART', [ 'TIED AFTER REGULATION = OVERTIME: ONE MORE FULL QUARTER (SAME LENGTH), STARTING WITH A FACEOFF. THE SCOREBOARD SAYS OT.', 'STILL TIED = A 2ND OVERTIME QUARTER (2OT).', 'STILL TIED AFTER THAT = BRAVEHEART: 1 ON 1 (EACH TEAM\'S FACEOFF MAN) + BOTH GOALIES, FROM A FACEOFF. NO CLOCK - NEXT GOAL WINS. NO PENALTIES, FIGHTS OR STICK BREAKS IN BRAVEHEART.', 'SAME IN EVERY MODE: SEASON, QUICK PLAY, WORLD GAMES AND ONLINE.' ] ], [ 'practice', 'PRACTICE', [ 'PRACTICE (HOME, NEXT TO HOW TO PLAY): PICK OFFENSE OR DEFENSE, HOW MANY OF YOUR GUYS (1-6), HOW MANY GHOSTS (SEE-THROUGH GRAY, NO TEAM) AND A DRILL. A LIVE GOALIE IS IN THE NET.', 'TAP START, THEN PICK WHO PRACTICES. N/A = YOUR LEGACY CARDS + ALL THE CUSTOM GUYS.', 'DRILLS: FREE PLAY, SHOOTING, DODGING, GROUND BALLS (BEAT THE GHOSTS TO IT) AND RIDES (FULL FIELD: RIDE THEIR CLEAR ON OFFENSE, BEAT THEIR RIDE ON DEFENSE).', 'NO CLOCK, NO SCORE, NO PENALTIES. EACH REP RESETS ON ITS OWN. TAP EXIT (TOP RIGHT) ANY TIME.', 'TAP THE COACH ON THE SIDELINE (BOTTOM LEFT): HE GIVES A TIP FOR THE DRILL, THEN THE CONTROLS (DODGES, SHOOTING, CHECKS, HITS...) ONE TAP AT A TIME.', 'PRACTICE BOOST: WITH YOUR SEASON TEAM, 60 SECONDS OF PRACTICE = ONE SESSION. THE FIRST 2 SESSIONS BETWEEN SEASON GAMES EACH GIVE THE WHOLE TEAM +1 OVR, AND +2 TO THE GUY YOU CONTROLLED THE MOST. MORE PRACTICE THAN THAT DOES NOTHING UNTIL YOUR NEXT GAME.', 'BOOSTS LAST THE REST OF THE SEASON (PRAC +N ON YOUR SEASON ROSTER, UP TO +6 A PLAYER) AND GO AWAY WHEN IT ENDS. THEY ONLY COUNT IN SEASON GAMES - NOT QUICK OR ONLINE GAMES.' ] ], [ 'ach', 'ACHIEVEMENTS', [ '' + ACH.length + ' ACHIEVEMENTS (LOCKER ROOM > ACHIEVEMENTS TAB). A POPUP SAYS ACHIEVEMENT UNLOCKED WHEN YOU GET ONE. JUST FOR BRAGGING RIGHTS.', 'EXAMPLES: ONLINE BEAST (WIN AN ONLINE GAME), HAT TRICK HERO, BRICK WALL (10 SAVES), KING OF THE WORLD (WIN WORLD GAMES), BAGGA LAX PRO (PRO TITLE), KING OF THE INTERNET (ONLINE TITLE).' ] ], [ 'weekly', 'WEEKLY CHALLENGES', [ 'WEEKLY (UNDER STRING SHOP ON HOME): 4 CHALLENGES - 1 EASY, 2 MEDIUM, 1 HARD 3-STEP. NEW CHALLENGES EVERY SUNDAY AT 11:59 PM (YOUR PHONE\'S TIME), THE SAME FOR EVERYONE. UNFINISHED ONES ARE TOSSED - NO PROGRESS CARRIES OVER.', 'PROGRESS COUNTS IN EVERY MODE (NOT THE TUTORIAL). FINISH ONE AND IT PAYS RIGHT AWAY: EASY 10, MEDIUM 20 CHINOS - OR SOMETIMES A COMMON / RARE ITEM INSTEAD (THE CARD SHOWS IT).', 'THE HARD ONE IS 3 STEPS IN ORDER (1/3, 2/3, 3/3) AND PAYS A LEGENDARY ITEM THAT IS NOT IN THE SEASON 1 GAME PASS.', 'EVERY WEEKLY YOU FINISH ALSO GIVES SEASON 1 GAME PASS XP: +3 XP (THE 3-STEP ONE +5 XP), EVEN BEFORE YOU BUY THE PASS.', 'THE NUMBER ON THE WEEKLY BUTTON = HOW MANY ARE STILL OPEN THIS WEEK.' ] ], [ 'world', 'WORLD GAMES', [ __x("UExBWSBXT1JMRCBHQU1FUyAoQklHIEdSRUVOIEJBUiBVTkRFUiBTRUFTT04pOiBQSUNLIEEgQ09VTlRSWSwgUExBWSBUSEUgV09STEQgVE9VUk5BTUVOVCBXSVRIIElUUyBPV04gU0FWRS4gV0lOIElUID0gR09MRCBHTE9CRSBUUk9QSFku"), '16 WORLD TEAMS. THE PRO / WORLD TABS IN THE TEAM PICKER LET YOU PLAY THEM IN QUICK GAMES TOO.' ] ], [ 'settings', 'DEFENSE + SETTINGS', [ 'ON DEFENSE YOU AUTO-SWITCH TO THE DEFENDER CLOSEST TO THEIR BALL CARRIER: RIGHT AFTER THEY PASS, AND WHILE HE RUNS IF ANOTHER DEFENDER IS CLEARLY CLOSER. TAP ANY OF YOUR DEFENDERS TO TAKE HIM YOURSELF.', 'SETTINGS: AUTO SWITCH DEFENDER ON / OFF (OFF = YOU ONLY SWITCH BY TAPPING). CHIRPS ON / OFF (OFF = NO VOICE LINES AT ALL). ' + (window.__rl_no333set || window.__rl_v124gb ? 'ITEM EFFECTS ON / OFF (OFF = ITEMS ARE LOOKS ONLY). ' : '') + 'AUTO CHIRP ON / OFF (ON = YOUR TEAM YELLS ITS CHIRPS BY ITSELF). AUTO CELLY ON / OFF (ON = A SCORER WITH A CELLY DOES IT BY HIMSELF; OFF = TAP THE CELLY BUTTON). BOTH START ON.', 'BIG HITS: A SHORT RUN AT HIM IS ENOUGH NOW - THE LONGER YOUR RUN-UP, THE HARDER THE HIT (MORE KNOCK-BACK, MORE LIKELY TO LEVEL HIM). LOOSE BALL: HOLD-HIT THEIR GUY GOING FOR IT = YOU LEVEL HIM (LEGAL).' ] ], [ 'online', 'ONLINE + SEASON', [ (window.__rl_no2312 ? 'ONLINE: PLAY A FRIEND HEAD-TO-HEAD WITH A CODE, OR RUN AN ONLINE SEASON.' : 'ONLINE: SIGN IN, THEN INVITE A FRIEND HEAD-TO-HEAD (HE TAPS JOIN), OR RUN AN ONLINE SEASON.') + ' WINNING THE ONLINE SEASON = GOLD ONLINE TROPHY.', 'SEASON: DRAFT YOUR TEAM, DRAFT A HEAD COACH, PLAY THE SCHEDULE + PLAYOFFS. YOUR GEAR + CREW WORK HERE. SEASON TEAM CAN PLAY QUICK + ONLINE GAMES TOO.', 'DAY / NIGHT: PICK IT ON THE MATCHUP SCREEN (LOOKS ONLY - GAMEPLAY IS THE SAME).' ] ] ];
+  return [ [ 'chinos', 'CHINOS', [ 'CHINOS ARE THE GAME MONEY. THE COIN NEXT TO YOUR NUMBER (TOP LEFT OF HOME).', '+4 CHINOS FOR A WIN, +2 FOR A LOSS, IN ANY MODE: SEASON, QUICK PLAY, ONLINE, WORLD GAMES. A LOSS PAYS NO CHINOS (BUT +1 PASS XP).', 'WEEKLY CHALLENGES PAY +10 (EASY) OR +20 (MEDIUM) - SOME PAY AN ITEM INSTEAD. THE HARD 3-STEP ONE PAYS A LEGENDARY ITEM. EACH ONE ALSO GIVES +3 PASS XP (+5 THE 3-STEP).', 'SELL ITEMS YOU DON\'T NEED: HOLD AN ITEM IN THE LOCKER ROOM. COMMON 1, RARE 3, LEGENDARY 15 CHINOS EACH.', 'SPEND THEM IN THE SHOP ON CARD PACKS AND THE SEASON 1 GAME PASS. TAP YOUR CHINOS ON HOME TO SEE HOW TO GET MORE.' ] ], [ 'shop', 'STRING SHOP + CARD PACKS', [ 'STRING SHOP (THE SHOP, TOP RIGHT OF HOME). A RED ! MEANS A FREE PACK IS READY.', 'FREE DAILY PACK: 5 CARDS, ONCE A DAY. FREE STICK PACK: ONE A DAY TOO, SAME AS A STICK PACK. BASIC PACK 5 CHINOS: MOSTLY COMMONS (ABOUT 88%), RARE ABOUT 10%, LEGENDARY ABOUT 1% A CARD.', 'RARE PACK 15: 4 NORMAL CARDS + 1 GUARANTEED RARE OR BETTER. ' + (lb27() ? 'LEGENDARY PACK 50: CARD 1 IS A GUARANTEED LEGENDARY, CARDS 2-5 ARE 30% LEGENDARY EACH (ABOUT 2 A PACK).' : 'LEGENDARY PACK 50: BEST LEGENDARY ODDS (8% A CARD, 25% ON THE LAST) BUT STILL MOSTLY COMMONS + RARES.'), 'SPECIFIC PACKS (ONLY THAT KIND OF CARD, BASIC ODDS): ' + spec + ' CHINOS.', 'EVERY PACK IS 5 CARDS. TAP A CARD TO FLIP IT (OR FLIP ALL). NEW! = FIRST TIME YOU GOT IT.' ].concat(!window.__rl_no27packs && !window.__rl_no27 && !window.__rl_v124gb ? [ 'PLAYER CARDS IN PACKS: FREE DAILY + BASIC PACK 10% (COMMON OR RARE), RARE PACK 25% (1 IN 10 OF THEM LEGENDARY), LEGENDARY PACK 40% ONE + 10% TWO (1 IN 4 LEGENDARY). ANY PRO, COLLEGE, WORLD OR NEW ORLEANS GHOSTS PLAYER, ON HIS REAL TEAM. ONE YOU ALREADY HAVE = CHINOS.' ] : []).concat(!window.__rl_no27norepeat && !window.__rl_no27 && !window.__rl_v124gb ? [ 'NO REPEAT UNIFORMS OR CHIRPS: A PACK ONLY GIVES ONES YOU DON\'T HAVE. OWN THEM ALL = THAT CARD PAYS CHINOS. BUNDLE UNIFORMS (HALLOWEEN, ' + U332('CHROME DOME, LUCKY', 'SKY CHROME, GOLD CROWN') + ') ARE NEVER IN PACKS.' ] : []) ], [ 'cards', 'CARDS + RARITY', [ 'GRAY = COMMON, BLUE (SHINY) = RARE, GOLD (GLOWING) = LEGENDARY.', 'TAPE, REGULAR STICKS AND CHIRPS ARE ALWAYS COMMON. THE BEST GEAR AND CREW ARE LEGENDARY.', 'EVERY CARD GOES STRAIGHT INTO YOUR LOCKER ROOM. A CREW CARD YOU ALREADY HAVE SAYS ALREADY IN CREW AND DOES NOTHING.' ] ], [ 'locker', 'LOCKER ROOM + ITEMS', [ 'LOCKER ROOM (BOTTOM LEFT OF HOME) SHOWS EVERY ITEM IN THE GAME BY SECTION. BLACK SILHOUETTE = NEVER FOUND YET.', 'XN (BOTTOM LEFT OF THE PICTURE) = SPARES: HOW MANY YOU HAVE THAT ARE NOT ON A PLAYER. ONCE YOU FIND AN ITEM IT STAYS IN COLOR FOREVER, EVEN AT X0.', 'TAP AN ITEM = ITS INFO CARD (WHAT IT IS + WHAT IT DOES). HOLD AN ITEM = SELL (PICK HOW MANY).', 'YOU CAN\'T SELL EQUIPPED COPIES, YOUR LAST REGULAR STICK, YOUR 2 STARTING CHIRPS, CREW, LEGACY PLAYERS, PLAYER CARDS OR TROPHIES.', 'PLAYERS TAB: YOUR LEGACY CARDS + PLAYER CARDS. WIN A TITLE (SEASON OR WORLD GAMES) = EVERY PLAYER ON THAT ROSTER AS A CARD. LEGENDARY 88+ OVR, RARE 78-87, COMMON UNDER 78. SUB THEM ONTO YOUR TEAM IN QUICK PLAY + ONLINE (YOUR LINEUP).', 'TAKING GEAR OFF (OR SWAPPING IT) PUTS IT BACK IN YOUR LOCKER - NOTHING DISAPPEARS. A SWAPPED-OUT BASIC STICK GOES INTO YOUR LOCKER TOO.', 'ONLY TWO THINGS USE ITEMS UP: TAPE (ONE ROLL = 3 GAMES) AND A STICK THAT SNAPS ON A CHECK.', 'GEAR STAYS ON YOUR SEASON TEAM UNTIL YOU START A NEW SEASON (THEN IT ALL COMES BACK TO YOUR LOCKER). SAME FOR A NEW WORLD GAMES RUN.' ] ], [ 'cellys', 'CELLYS + STICK BREAKS', [ 'CELLYS = GOAL CELEBRATIONS. EQUIP ONE PER PLAYER IN THE CELLY BOX (RIGHT OF YOUR BIG PLAYER). WHEN HE SCORES HE DOES IT (ABOUT 2 SECONDS). TAP SKIP TO CUT IT.', 'COMMON = ONE GUY (SWEEP THE FLOOR, THE HEEL CLICK...). RARE = FLASHIER OR 2 GUYS (CHEST BUMP IN THE AIR, REEL HIM IN...). LEGENDARY = THE WHOLE TEAM (BOWLING: THE SIDELINE LINES UP AS PINS).', 'NO CELLY ON THE SCORER = A CELLY BUTTON SHOWS AFTER YOUR GOAL. THE CPU CELLIES TOO (SKIP IT). TAP A CELLY IN THE LOCKER ROOM TO SEE IT.', __x("U1RJQ0sgQlJFQUtTOiBBQk9VVCBPTkUgQSBHQU1FLCBNT1NUTFkgQkFTSUMgU1RJQ0tTIChSQVJFIFNUSUNLUyBNVUNIIExFU1MsIFRIRSBTQUJFUiBORVZFUikuIEhFIFJVTlMgT0ZGIEFORCBZT1UgUElDSyBISVMgU1VCLiBBIFNQQVJFIFJFR1VMQVIgU1RJQ0sgR09FUyBPTiBISU0gQlkgSVRTRUxGOyBOTyBTUEFSRSA9IEhFIFNJVFMgKE5PIFNUSUNLKSBUSUxMIFlPVSBFUVVJUCBPTkUu"), 'KEEP PLAYING A GUY WITH NO STICK (TOUCH THE BALL, OR STAY OUT THERE) = PLAYING WITHOUT A STICK: THEIR BALL + A FREE CLEAR.', 'STICK DROPS: A CHECK CAN KNOCK HIS STICK OUT (LESS FOR GOOD STICK SKILLS). HE RUNS BACK, GRABS IT, KEEPS PLAYING.' ] ], [ 'gear', 'GEAR + WHAT IT DOES', [ 'EQUIP: TAP A GEAR BOX NEXT TO YOUR BIG PLAYER ON HOME (HELMET, COLLAR, CHEST, SHORTS, CLEATS ON THE LEFT, STICK + TAPE ON THE RIGHT), THEN TAP OR DRAG AN ITEM. TAKE OFF = BACK TO YOUR LOCKER.', 'GEAR COUNTS IN YOUR SEASON + WORLD GAMES GAMES (WORLD GAMES BAR ON HOME SWITCHES THE BIG PLAYER TO THAT TEAM). QUICK / ONLINE: TAP GEAR ON THE MATCHUP / LOBBY SCREEN - THOSE ITEMS GO BACK TO YOUR LOCKER AFTER THE MATCH. THE CPU GETS GEAR AT YOUR PACE.', (window.__rl_no333set || window.__rl_v124gb ? 'SETTINGS > ITEM EFFECTS OFF' : 'ITEM EFFECTS OFF (ASKED BEFORE EACH GAME / SEASON)') + ' = EVERY ITEM IS LOOKS ONLY (ONLINE: THE HOME TEAM PICKS ITEMS ON / OFF).', 'TAPE (ANY COLOR): +2 STICK SKILLS. THE BAR UNDER THE TAPE BOX GOES GREEN TO RED OVER 3 GAMES.' ], '<ul class="hl17">' + gearRows + '</ul>' ], [ 'hands', 'LEFTY / RIGHTY', [ 'EVERY PLAYER IS A LEFTY OR A RIGHTY (REAL LIFE WHERE WE KNOW IT). HIS STRONG HAND IS HIS STICK SKILL; HIS OFF HAND IS LOWER (WAY LOWER FOR CANADA).', 'A SPLIT DODGE SWITCHES HANDS: SPLIT RIGHT = RIGHT HAND, SPLIT LEFT = LEFT HAND. SHOOT + PASS WITH HIS STRONG HAND WHEN YOU CAN.' ] ], [ 'crew', 'TEAM CREW + HEAD COACH', [ 'TEAM CREW (BOTTOM RIGHT OF HOME): 7 STAFF SPOTS. TAP A SPOT, THEN HIRE ONE OF YOUR CREW CARDS. EFFECTS BUILD UP AS YOUR SEASON GOES.', 'YOUR CREW HOLDS ONE OF EACH MEMBER. PULLING ONE AGAIN DOES NOTHING (ALREADY IN CREW).', __x("SEVBRCBDT0FDSDogQSBORVcgU0VBU09OIFNUQVJUUyBXSVRIIEEgUkVRVUlSRUQgSEVBRCBDT0FDSCBEUkFGVCAtIFJFQUwgUExMIC8gTUxMIENPQUNIRVMsIEVBQ0ggV0lUSCBBIFNUWUxFIEJPT1NULg==") ], '<ul class="hl17">' + crewRows + '</ul>' ], [ 'pass', 'SEASON 1 GAME PASS', [ '50 CHINOS (STRING SHOP OR THE GOLD PASS BUTTON ON HOME - IT SHOWS YOUR LEVEL, ! = A REWARD WAITING). +' + 3 * bp35x() + ' XP A WIN, +' + bp35x() + ' XP A LOSS, +3 XP A WEEKLY (+5 THE 3-STEP). 5 XP = 1 LEVEL.', __x("MjEgTEVWRUxTOiBMRVZFTCAyMSA9IE9MRCBGT1hXT1JUSCAoQSBMRUdBQ1kgUExBWUVSKS4gRVhBQ1RMWSAzIExFR0VOREFSSUVTIChMRVZFTCAxMCBHT0xERU4gVklTT1IsIDE1IEhFUk1FUyBDTEVBVFMsIDIwIFRIRSBTQUJFUiksIDMgVEVBTSBDUkVXIChMRVZFTFMgNiwgMTEsIDE3KSwgMiBDRUxMWVMgKExFVkVMIDEgVEhFIEhFRUwgQ0xJQ0ssIExFVkVMIDcgQ0hFU1QgQlVNUCksIENBUkQgUEFDS1MgKEJBU0lDLCBDSElSUCwgUkFSRSwgR0VBUiAtIFRIRVkgV0FJVCBJTiBUSEUgU0hPUCBBUyBPUEVOIEZSRUUpICsgVEFQRSwgQ0hJUlBTLCBDT01NT05TICsgUkFSRVMu"), 'XP COUNTS EVEN BEFORE YOU BUY: BUYING HANDS YOU EVERY LEVEL YOU ALREADY REACHED.' ] ], [ 'trophies', 'TROPHIES', [ '3 TROPHIES: GOLD GLOBE = WIN PLAY WORLD GAMES. PRO BAGGA LAX TROPHY = WIN THE PRO SEASON. GOLD ONLINE TROPHY (PHONE) = WIN AN ONLINE SEASON.', 'TROPHIES STAND ON THE GROUND NEXT TO YOUR BIG PLAYER ON HOME AND LIVE IN THE LOCKER ROOM. NOT FOR SALE.' ] ], [ 'chirps', 'CHIRPS', [ 'CHIRPS ARE VOICE LINES YOUR TEAM YELLS IN GAMES (SAVES, HITS, GOALS, DODGES, FACEOFFS + MORE).', 'YOU START WITH 2 SIDELINE CHIRPS. EVERY OTHER CHIRP IS A COMMON CARD - UNLOCK THEM IN PACKS (CHIRP PACK = ONLY CHIRPS) OR THE SEASON 1 GAME PASS.', (on2402() ? 'CHIRP LOADOUT (HOME, THE BUTTON ABOVE TEAM CREW)' : 'CHIRP LOADOUT (LOCKER ROOM TAB)') + ': PICK ONE LINE FOR EACH MOMENT. THE CHIRP BUTTON IN GAMES PLAYS YOUR LINE FOR WHAT JUST HAPPENED. AUTO CHIRP ON = YOUR TEAM YELLS IT BY ITSELF (ON TO START - SWITCH IT IN SETTINGS OR THE LOADOUT).', 'RANDOM (FIRST BUTTON IN EACH MOMENT OF THE LOADOUT) = IT GOES THROUGH ALL YOUR CHIRPS FOR THAT MOMENT, ONE AFTER ANOTHER, INSTEAD OF ONE PICKED LINE.', 'RELAX PAL = THE ONE LEGENDARY CHIRP. IT FITS ANY MOMENT - PICK IT FOR ANY OF THEM.', 'A MOMENT WITH NO UNLOCKED CHIRP STAYS QUIET. TAP A CHIRP IN THE LOCKER ROOM TO HEAR IT.' ] ], [ 'ot', 'OVERTIME + BRAVEHEART', [ 'TIED AFTER REGULATION = OVERTIME: ONE MORE FULL QUARTER (SAME LENGTH), STARTING WITH A FACEOFF. THE SCOREBOARD SAYS OT.', 'STILL TIED = A 2ND OVERTIME QUARTER (2OT).', 'STILL TIED AFTER THAT = BRAVEHEART: 1 ON 1 (EACH TEAM\'S FACEOFF MAN) + BOTH GOALIES, FROM A FACEOFF. NO CLOCK - NEXT GOAL WINS. NO PENALTIES, FIGHTS OR STICK BREAKS IN BRAVEHEART.', 'SAME IN EVERY MODE: SEASON, QUICK PLAY, WORLD GAMES AND ONLINE.' ] ], [ 'practice', 'PRACTICE', [ 'PRACTICE (HOME, NEXT TO HOW TO PLAY): PICK OFFENSE OR DEFENSE, HOW MANY OF YOUR GUYS (1-6), HOW MANY GHOSTS (SEE-THROUGH GRAY, NO TEAM) AND A DRILL. A LIVE GOALIE IS IN THE NET.', 'TAP START, THEN PICK WHO PRACTICES. N/A = YOUR LEGACY CARDS + ALL THE CUSTOM GUYS.', 'DRILLS: FREE PLAY, SHOOTING, DODGING, GROUND BALLS (BEAT THE GHOSTS TO IT) AND RIDES (FULL FIELD: RIDE THEIR CLEAR ON OFFENSE, BEAT THEIR RIDE ON DEFENSE).', 'NO CLOCK, NO SCORE, NO PENALTIES. EACH REP RESETS ON ITS OWN. TAP EXIT (TOP RIGHT) ANY TIME.', 'TAP THE COACH ON THE SIDELINE (BOTTOM LEFT): HE GIVES A TIP FOR THE DRILL, THEN THE CONTROLS (DODGES, SHOOTING, CHECKS, HITS...) ONE TAP AT A TIME.', 'PRACTICE BOOST: WITH YOUR SEASON TEAM, 60 SECONDS OF PRACTICE = ONE SESSION. THE FIRST 2 SESSIONS BETWEEN SEASON GAMES EACH GIVE THE WHOLE TEAM +1 OVR, AND +2 TO THE GUY YOU CONTROLLED THE MOST. MORE PRACTICE THAN THAT DOES NOTHING UNTIL YOUR NEXT GAME.', 'BOOSTS LAST THE REST OF THE SEASON (PRAC +N ON YOUR SEASON ROSTER, UP TO +6 A PLAYER) AND GO AWAY WHEN IT ENDS. THEY ONLY COUNT IN SEASON GAMES - NOT QUICK OR ONLINE GAMES.' ] ], [ 'ach', 'ACHIEVEMENTS', [ '' + ACH.length + ' ACHIEVEMENTS (LOCKER ROOM > ACHIEVEMENTS TAB). A POPUP SAYS ACHIEVEMENT UNLOCKED WHEN YOU GET ONE. JUST FOR BRAGGING RIGHTS.', 'EXAMPLES: ONLINE BEAST (WIN AN ONLINE GAME), HAT TRICK HERO, BRICK WALL (10 SAVES), KING OF THE WORLD (WIN WORLD GAMES), BAGGA LAX PRO (PRO TITLE), KING OF THE INTERNET (ONLINE TITLE).' ] ], [ 'weekly', 'WEEKLY CHALLENGES', [ 'WEEKLY (UNDER STRING SHOP ON HOME): 4 CHALLENGES - 1 EASY, 2 MEDIUM, 1 HARD 3-STEP. NEW CHALLENGES EVERY SUNDAY AT 11:59 PM (YOUR PHONE\'S TIME), THE SAME FOR EVERYONE. UNFINISHED ONES ARE TOSSED - NO PROGRESS CARRIES OVER.', 'PROGRESS COUNTS IN EVERY MODE (NOT THE TUTORIAL). FINISH ONE AND IT PAYS RIGHT AWAY: EASY 10, MEDIUM 20 CHINOS - OR SOMETIMES A COMMON / RARE ITEM INSTEAD (THE CARD SHOWS IT).', 'THE HARD ONE IS 3 STEPS IN ORDER (1/3, 2/3, 3/3) AND PAYS A LEGENDARY ITEM THAT IS NOT IN THE SEASON 1 GAME PASS.', 'EVERY WEEKLY YOU FINISH ALSO GIVES SEASON 1 GAME PASS XP: +3 XP (THE 3-STEP ONE +5 XP), EVEN BEFORE YOU BUY THE PASS.', 'THE NUMBER ON THE WEEKLY BUTTON = HOW MANY ARE STILL OPEN THIS WEEK.' ] ], [ 'world', 'WORLD GAMES', [ __x("UExBWSBXT1JMRCBHQU1FUyAoQklHIEdSRUVOIEJBUiBVTkRFUiBTRUFTT04pOiBQSUNLIEEgQ09VTlRSWSwgUExBWSBUSEUgV09STEQgVE9VUk5BTUVOVCBXSVRIIElUUyBPV04gU0FWRS4gV0lOIElUID0gR09MRCBHTE9CRSBUUk9QSFku"), '16 WORLD TEAMS. THE PRO / WORLD TABS IN THE TEAM PICKER LET YOU PLAY THEM IN QUICK GAMES TOO.' ] ], [ 'settings', 'DEFENSE + SETTINGS', [ 'ON DEFENSE YOU AUTO-SWITCH TO THE DEFENDER CLOSEST TO THEIR BALL CARRIER: RIGHT AFTER THEY PASS, AND WHILE HE RUNS IF ANOTHER DEFENDER IS CLEARLY CLOSER. TAP ANY OF YOUR DEFENDERS TO TAKE HIM YOURSELF.', 'SETTINGS: AUTO SWITCH DEFENDER ON / OFF (OFF = YOU ONLY SWITCH BY TAPPING). CHIRPS ON / OFF (OFF = NO VOICE LINES AT ALL). ' + (window.__rl_no333set || window.__rl_v124gb ? 'ITEM EFFECTS ON / OFF (OFF = ITEMS ARE LOOKS ONLY). ' : '') + 'AUTO CHIRP ON / OFF (ON = YOUR TEAM YELLS ITS CHIRPS BY ITSELF). AUTO CELLY ON / OFF (ON = A SCORER WITH A CELLY DOES IT BY HIMSELF; OFF = TAP THE CELLY BUTTON). BOTH START ON.', 'BIG HITS: A SHORT RUN AT HIM IS ENOUGH NOW - THE LONGER YOUR RUN-UP, THE HARDER THE HIT (MORE KNOCK-BACK, MORE LIKELY TO LEVEL HIM). LOOSE BALL: HOLD-HIT THEIR GUY GOING FOR IT = YOU LEVEL HIM (LEGAL).' ] ], [ 'online', 'ONLINE + SEASON', [ (window.__rl_no2312 ? 'ONLINE: PLAY A FRIEND HEAD-TO-HEAD WITH A CODE, OR RUN AN ONLINE SEASON.' : 'ONLINE: SIGN IN, THEN INVITE A FRIEND HEAD-TO-HEAD (HE TAPS JOIN), OR RUN AN ONLINE SEASON.') + ' WINNING THE ONLINE SEASON = GOLD ONLINE TROPHY.', 'SEASON: DRAFT YOUR TEAM, DRAFT A HEAD COACH, PLAY THE SCHEDULE + PLAYOFFS. YOUR GEAR + CREW WORK HERE. SEASON TEAM CAN PLAY QUICK + ONLINE GAMES TOO.', 'DAY / NIGHT: PICK IT ON THE MATCHUP SCREEN (LOOKS ONLY - GAMEPLAY IS THE SAME).' ] ] ];
  }
  function renderHelp() {
   const pages = helpPages().concat(window.V28 && V28.helpPages ? V28.helpPages() : []);
@@ -7480,7 +7487,7 @@ const V17 = (() => {
   _drawFinal.apply(this, arguments);
   const G = game, e = lastEarn;
   if (!G || !e || e.gid !== newGameCount) return;
-  const cx = W / 2, s = e.n ? '+' + e.n + ' CHINOS  -  ' + ST.chinos + ' TOTAL  -  +' + e.stars + ' PASS XP' : '+' + e.stars + ' PASS XP  -  WIN FOR +10 CHINOS';
+  const cx = W / 2, s = e.n ? '+' + e.n + ' CHINOS  -  ' + ST.chinos + ' TOTAL  -  +' + e.stars + ' PASS XP' : '+' + e.stars + ' PASS XP  -  WIN FOR +4 CHINOS';
   const w = textW(s) + 20;
   rect(cx - w / 2, 142, w, 11, 'rgba(0,0,0,.75)');
   chinoCoin(cx - w / 2 + 3, 144);
@@ -8096,6 +8103,7 @@ const V17 = (() => {
   };
  }
  function drawBody(fr, x, y, kit, faceRight, pl, rot, ns) {
+  if (window.PRO730 && PRO730.body && PRO730.body(fr, x, y, kit, faceRight, pl, rot, ns)) return;   // new player models
   if (!RL12.FR[fr]) fr = 'idle';
   const X = Math.round(x), Y = Math.round(y);
   g.save();

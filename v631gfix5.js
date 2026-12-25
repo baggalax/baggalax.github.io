@@ -121,7 +121,7 @@
 
  /* ================= 3) slot pickers: as many lines as fit ================= */
  const offTr = () => !!(Wn.__rl_no631tray2 || Wn.__rl_no631);
- const KINDS = { helmet: [['helmet', 'HELMETS'], ['visor', 'VISORS']], collar: [['collar', 'COLLARS'], ['throat', 'THROAT', 'GUARDS']], chest: [['chest', 'BADGES'], ['pads', 'RIB PADS'], ['gloves', 'GLOVES']],
+ const KINDS = { helmet: [['helmet', 'HELMETS'], ['visor', 'VISORS'], ['shell', 'CHROME']], collar: [['collar', 'COLLARS'], ['throat', 'THROAT', 'GUARDS']], chest: [['chest', 'BADGES'], ['pads', 'RIB PADS'], ['gloves', 'GLOVES']],
   legs: [['legs', 'SHORTS']], cleats: [['cleats', 'CLEATS', 'SHOES']], stick: [['stick', 'STICKS']], tape: [['tape', 'TAPE']], celly: [['celly', 'CELLYS']] };
  const NM = { helmet: 'HELMET', collar: 'COLLAR', chest: 'BADGE/PADS', legs: 'SHORTS', cleats: 'CLEATS', stick: 'STICK', tape: 'TAPE', celly: 'CELLY' };
  let srt = null, srtSrc = null, srtLen = -1;

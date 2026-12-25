@@ -189,6 +189,7 @@
                 crown: { a: '#ffcc33', b: '#000000', d: '#a6d8f7', e: '#4a6f8e', f: '#ffffff', g: '#d2bc8a', h: '#e0ac7c', i: '#7a4f2a' } };
  const icons = new Map;
  function iconUrl(w, helm) {
+  if (window.UNI753) { const u7 = UNI753.fit(w, helm); if (u7) return u7; } 
   const key = w + '|' + helm; if (icons.has(key)) return icons.get(key);
   const c = document.createElement('canvas'); c.width = 20; c.height = 20; const x = c.getContext('2d');
   const pal = Object.assign({}, ICOL[w]); if (w === 'whale') pal.b = helm; else pal.c = helm;

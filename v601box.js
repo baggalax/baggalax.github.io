@@ -185,7 +185,7 @@
   if (typeof LR0 === 'function') Wn.lobbyRoom = function (L) {
    const r = LR0.apply(this, arguments);
    try {
-    if (inLobby()) {
+    if (inLobby() && !(Wn.ROOM755 && ROOM755.snowy())) {   // the 3D room has its own snow + lights
      const bot = 102, t = (typeof menuT === 'number' ? menuT : 0);
      rect(0, bot, L, H - bot, '#e9f1f7'); rect(0, bot, L, 2, '#c9d6e0');                   // snow floor
      for (let i = 0; i < 70; i++) { const x = (i * 53) % L, y = bot + 4 + (i * 17) % Math.max(1, H - bot - 6); px(x, y, i % 3 ? '#d6e2ec' : '#ffffff'); }
@@ -218,7 +218,7 @@
   if (typeof DL0 === 'function') Wn.drawLobbyLeftIn = function (L) {
    const r = DL0.apply(this, arguments);
    try {
-    if (inLobby()) {                                                                         // light, slow snowfall
+    if (inLobby() && Wn.__rl_1224snowfall) {   // Dec 24 (Charlie): no more falling snow after the loading screen (was: light, slow snowfall)
      const t = (typeof menuT === 'number' ? menuT : 0);
      g.save(); g.globalAlpha = .8;
      for (let i = 0; i < 26; i++) { const x = (i * 37.3 + Math.sin(t * .7 + i) * 4) % L, y = (i * 23.1 + t * (6 + i % 4 * 2)) % H; px(Math.round(x), Math.round(y), '#ffffff'); }

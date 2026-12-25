@@ -115,6 +115,7 @@
  /* ================= art: 44x60 pack pictures ================= */
  const ART = {};
  function packArt(k) {
+  if (Wn.PK743 && PK743(k)) return PK743(k);
   if (ART[k]) return ART[k];
   const c = D.createElement('canvas'); c.width = 44; c.height = 60; const x = c.getContext('2d');
   const r = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };

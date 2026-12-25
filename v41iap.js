@@ -138,7 +138,7 @@
   var box = null;
   function el(tag, attrs, kids) { var e = document.createElement(tag); for (var k in attrs || {}) { if (k === 'on') e.addEventListener('click', attrs.on); else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
   function bt(label, cls, fn, id) { return el('button', { 'class': cls || '', id: id || '', type: 'button', on: function (e) { e.preventDefault(); e.stopPropagation(); fn(); } }, [label]); }
-  function coinSrc() { try { var c = document.querySelector('#panel .bal17 img, #panel .bal17 canvas'); if (c && c.src) return c.src; if (c && c.toDataURL) return c.toDataURL(); } catch (e) { } return ''; }
+  function coinSrc() { if (W.DIME744) return 'pack743/dime.webp?v=17440'; try { var c = document.querySelector('#panel .bal17 img, #panel .bal17 canvas'); if (c && c.src) return c.src; if (c && c.toDataURL) return c.toDataURL(); } catch (e) { } return ''; }
   function mount() {
     if (box) return;
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);

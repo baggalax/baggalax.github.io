@@ -21,10 +21,10 @@
  const fail = (w, e) => { if (S.errs.length < 12) S.errs.push(w + ': ' + String(e && e.message || e).slice(0, 160)); };
  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
  const NAMES = { helmet: 'HELMET', collar: 'NECK', chest: 'BADGE / PADS', legs: 'SHORTS', cleats: 'CLEATS', stick: 'STICK', tape: 'TAPE', celly: 'CELLY' };
- const KN = { helmet: 'HELMETS', visor: 'VISORS', collar: 'COLLARS', throat: 'THROAT GUARDS', chest: 'BADGES', pads: 'RIB PADS', gloves: 'GLOVES', legs: 'SHORTS', cleats: 'CLEATS', stick: 'STICKS', tape: 'TAPE', celly: 'CELLYS' };
+ const KN = { helmet: 'HELMETS', visor: 'VISORS', shell: 'CHROME', collar: 'COLLARS', throat: 'THROAT GUARDS', chest: 'BADGES', pads: 'RIB PADS', gloves: 'GLOVES', legs: 'SHORTS', cleats: 'CLEATS', stick: 'STICKS', tape: 'TAPE', celly: 'CELLYS' };
  function kinds(slot) {
   try { const T = Wn.SLOTS609 && !Wn.__rl_no609slots && SLOTS609.TILES && SLOTS609.TILES[slot]; if (T) return T.map(r => r[0]); } catch (e) {}
-  return slot === 'helmet' ? ['helmet', 'visor'] : slot === 'collar' ? ['collar', 'throat'] : slot === 'chest' ? ['chest', 'pads', 'gloves'] : [slot];
+  return slot === 'helmet' ? ['helmet', 'visor', 'shell'] : slot === 'collar' ? ['collar', 'throat'] : slot === 'chest' ? ['chest', 'pads', 'gloves'] : [slot];
  }
  const nm = pid => { try { const p = typeof PP === 'function' ? PP(pid) : null; return p ? String(p.n || pid).toUpperCase() : String(pid); } catch (e) { return String(pid); } };
  let el = null, cur = null;
@@ -232,7 +232,7 @@
      const b = tg && tg.hasAttribute('data-s637') ? tg : null, t = tg && tg.hasAttribute('data-x637') ? tg : null;
      if (!b && !t) return; if (e && e.cancelable) e.preventDefault(); if (e) e.stopPropagation();
      try { if (Wn.SFX && SFX.tap) SFX.tap(); } catch (x) {}
-     if (t && cur) { const id = t.getAttribute('data-x637'), k = t.getAttribute('data-k637'); cur.sel[k] = cur.sel[k] === id ? null : id; cur.arm = false; updSel(); return; }
+     if (t && cur) { const id = t.getAttribute('data-x637'), k = t.getAttribute('data-k637'); cur.sel[k] = cur.sel[k] === id ? null : id; try { if (cur.sel[k] === id && !Wn.__rl_no1224lth) { const it = V().BY[id], lth = q => !!q && /leather/.test(q); if (it && it.slot === 'shell') { for (const k2 in cur.sel) if (lth(cur.sel[k2])) cur.sel[k2] = null; } else if (lth(id)) { for (const k2 in cur.sel) { const q = cur.sel[k2], i2 = q && V().BY[q]; if (i2 && i2.slot === 'shell') cur.sel[k2] = null; } } } } catch (e) {} cur.arm = false; updSel(); return; }   // Dec 24 (Charlie): chrome and leather helmets never together
      const v = b.getAttribute('data-s637');
      if (v === 'back') close();
      else if (v === 'save') inCtx(save);

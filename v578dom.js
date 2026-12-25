@@ -86,11 +86,11 @@
   b.classList.add('u578price');
   b.innerHTML = '<small>BUY</small><span class="coin17"></span>' + p;
   const have = dimes();
-  if (have != null && have < p && !(opt && opt.noNeed)) b.insertAdjacentHTML('afterend', '<div class="u578need">YOU HAVE ' + have + ' - WIN A GAME = +10</div>');
+  if (have != null && have < p && !(opt && opt.noNeed)) b.insertAdjacentHTML('afterend', '<div class="u578need">YOU HAVE ' + have + ' - WIN A GAME = +4</div>');
  }
  function shop(root) {
   header(root.querySelector('.hd'), 'YARD SALE', '#7dff7a',
-   '<span class="u578chips"><span class="u578c u578g">+10 DIMES EVERY WIN</span><span class="u578c">CARDS:</span><span class="u578c"><i style="background:#9aa3ab"></i>COMMON</span><span class="u578c"><i style="background:#3d8bff"></i>RARE</span><span class="u578c"><i style="background:#ffcc33"></i>LEGENDARY</span></span>');
+   '<span class="u578chips"><span class="u578c u578g">WIN +4 DIMES, LOSS +2</span><span class="u578c">CARDS:</span><span class="u578c"><i style="background:#9aa3ab"></i>COMMON</span><span class="u578c"><i style="background:#3d8bff"></i>RARE</span><span class="u578c"><i style="background:#ffcc33"></i>LEGENDARY</span></span>');
   // limited featured tiles: the timer chip moves next to the title (timers stay in the DOM, only hidden, so v489/v502 keep updating them)
   root.querySelectorAll('.hw16').forEach(tile => {
    const lt = tile.querySelector('.lt489') || tile.querySelector('.lo502left:not(.tile)');

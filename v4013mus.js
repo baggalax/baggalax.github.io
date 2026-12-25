@@ -7,9 +7,10 @@
   };
   return;
  }
- const SRC = 'audio/music/lobby.m4a', SR0 = 44100, N = 3681280, PRE = 2048, FP0 = 46148;
- const FP = [ -3444, -3433, -3416, -3392, -3363, -3330, -3295, -3257, -3213, -3162, -3105, -3044, -2978, -2909, -2837, -2761, -2683, -2601, -2514, -2422, -2329, -2234, -2140, -2044, -1946, -1848, -1749, -1650, -1552, -1457, -1361, -1265, -1167, -1070, -974, -874, -768, -659, -547, -434, -319, -201, -78, 47, 176, 308, 442, 579, 717, 857, 995, 1130, 1263, 1396, 1524, 1646, 1761, 1869, 1970, 2064, 2150, 2226, 2293, 2351, 2400, 2437, 2464, 2482, 2492, 2495, 2488, 2469, 2441, 2404, 2359, 2305, 2243, 2176, 2103, 2027, 1948, 1864, 1777, 1686, 1594, 1501, 1405, 1309, 1214, 1120, 1024, 927, 832, 739, 645, 551, 458, 367, 280, 196, 113, 32, -49, -126, -201, -275, -349, -423, -496, -566, -635, -703, -769, -833, -896, -956, -1015, -1072, -1122, -1169, -1215, -1258, -1295, -1324, -1346, -1362, -1374, -1380, -1379, -1372, -1359, -1340, -1315, -1282, -1241, -1193, -1139, -1079, -1011, -935, -852, -763, -665, -559, -446, -326, -198, -62, 80, 228, 383, 546, 719, 900, 1086, 1274, 1468, 1665, 1859, 2055, 2253, 2449, 2642, 2834, 3024, 3212, 3397, 3577, 3753, 3927, 4097, 4260, 4413, 4560, 4702, 4837, 4963, 5084, 5199, 5305, 5402, 5492, 5574, 5649, 5716, 5773, 5822, 5861, 5893, 5917, 5935, 5947, 5951, 5948, 5941, 5927, 5903, 5872, 5835, 5793, 5743, 5684, 5615, 5539, 5458, 5369, 5270, 5161, 5042, 4915, 4782, 4642, 4494, 4337, 4175, 4009, 3838, 3663, 3484, 3300, 3116, 2933, 2749, 2564, 2377, 2193, 2010, 1825, 1639, 1452, 1264, 1075, 887, 698, 510, 320, 129, -62, -256, -452, -646, -839, -1030, -1224, -1420, -1618, -1815, -2009, -2201, -2391, -2579, -2766, -2949, -3126, -3294, -3457, -3615, -3766, -3907, -4036, -4154, -4261, -4359, -4444, -4515, -4570, -4613, -4644, -4663, -4673, -4674, -4664, -4644, -4615, -4577, -4532, -4482, -4428, -4371, -4311, -4250, -4190, -4130, -4071, -4015, -3963, -3914, -3870, -3828, -3787, -3749, -3712, -3675, -3638, -3602, -3565, -3530, -3495, -3459, -3419, -3376, -3330, -3279, -3224, -3168, -3107, -3041, -2972, -2901, -2826, -2748, -2666, -2584, -2500, -2415, -2328, -2239, -2153, -2070, -1988, -1907, -1829, -1758, -1691, -1626, -1566, -1512, -1461, -1414, -1373, -1340, -1311, -1286, -1266, -1249, -1234, -1219, -1204, -1191, -1180, -1168, -1155, -1142, -1127, -1111, -1094, -1079, -1063, -1044, -1024, -1002, -983, -964, -946, -927, -910, -896, -882, -871, -863, -859, -858, -859, -861, -866, -874, -884, -894, -904, -913, -921, -928, -932, -934, -930, -921, -908, -889, -866, -838, -805, -767, -721, -671, -616, -558, -498, -437, -374, -309, -245, -181, -115, -50, 15, 77, 135, 190, 242, 289, 332, 371, 408, 441, 468, 490, 507, 518, 525, 527, 526, 521, 513, 502, 490, 476, 459, 441, 424, 409, 397, 387, 380, 373, 369, 368, 370, 373, 379, 389, 400, 412, 423, 435, 446, 459, 474, 490, 505, 517, 528, 538, 547, 555, 564, 574, 582, 589, 597, 605, 612, 616, 619, 623, 626, 626, 625, 621, 616, 611, 606, 600, 595, 591, 587, 585, 582, 581, 581, 582, 585, 589, 595, 604, 614, 628, 644, 663, 686, 711, 738, 768, 803, 842, 886, 932, 984, 1041, 1101, 1165, 1234, 1306, 1381, 1461, 1545, 1632, 1721, 1811, 1904, 1997, 2088, 2177, 2267, 2358, 2449, 2538, 2624, 2707, 2785, 2858, 2928, 2995 ];
- const FADE_IN = 1.5, FADE_OUT = .6, VOL0 = .25;
+ // Dec 24 (Charlie): his new song (150 BPM), the old lobby song is gone. Plays from the loading screen until a game starts. The file
+ // holds the start + one 25.6 s round + a bit of the next round, so the loop has no gap wherever the phone's decoder begins.
+ const SRC = 'audio/music/menu150.m4a?v=17630', SR0 = 44100, N = 1129032, LOOP0 = .59;
+ const FADE_IN = .5, FADE_OUT = .6, VOL0 = .25;
  const KEY = 'mus4013';
  const S = (() => {
   let s = null;
@@ -40,8 +41,6 @@
   gain: null,
   ls: 0,
   le: 0,
-  off: 0,
-  match: null,
   t0: 0,
   p0: 0,
   level: 0,
@@ -80,6 +79,8 @@
  const vis = () => !document.hidden && document.visibilityState !== 'hidden';
  function lobby() {
   try {
+   const I = window.__rl30intro; if (I && I.shown && !I.done) return true;   // the loading screen
+   if (typeof screen === 'string' && screen === 'pregame' && !(window.RLNET && RLNET.inGame)) return true;   // GET READY: not in the game yet
    if (typeof game !== 'undefined' && game) return false;
    if (typeof screen !== 'string') return false;
    if (screen === 'netview' || typeof GAME_SCREENS !== 'undefined' && GAME_SCREENS.includes(screen)) return false;
@@ -94,41 +95,12 @@
   const a = ac();
   return S.on && !isMuted() && vis() && lobby() && !!a && a.state === 'running';
  }
- function findStart(b) {
-  const r = b.sampleRate / SR0, d0 = b.getChannelData(0), d1 = b.numberOfChannels > 1 ? b.getChannelData(1) : d0;
-  const at = i => {
-   const x = i * r, k = Math.floor(x), f = x - k;
-   if (k < 0 || k + 1 >= d0.length) return 0;
-   return ((d0[k] + d1[k]) * (1 - f) + (d0[k + 1] + d1[k + 1]) * f) / 2;
-  };
-  let best = 0, bestE = Infinity, ref = 0;
-  for (let j = 0; j < FP.length; j++) ref += FP[j] / 32767 * (FP[j] / 32767);
-  for (let o = -2600; o <= 2600; o++) {
-   let e = 0;
-   for (let j = 0; j < FP.length; j += 2) {
-    const v = at(FP0 + o + j) - FP[j] / 32767;
-    e += v * v;
-    if (e > bestE) break;
-   }
-   if (e < bestE) {
-    bestE = e;
-    best = o;
-   }
-  }
-  M.match = {
-   o: best,
-   err: +(bestE / (ref / 2 || 1)).toFixed(5)
-  };
-  if (!(M.match.err < .05)) best = 0;
-  M.off = best;
-  return (PRE + best) / SR0;
- }
  function load() {
   const a = ac();
   if (M.buf || M.loading || !a || M.failed > 2) return;
   M.loading = true;
   fetch(SRC).then(r => {
-   if (!r.ok) throw new Error('HTTP ' + r.status);
+   if (!r.ok && r.status !== 0) throw new Error('HTTP ' + r.status);
    return r.arrayBuffer();
   }).then(ab => new Promise((res, rej) => {
    let done = false;
@@ -150,7 +122,7 @@
     no(e);
    }
   })).then(b => {
-   M.ls = findStart(b);
+   M.ls = LOOP0;
    M.le = M.ls + N / SR0;
    if (M.le > b.duration) {
     M.le = b.duration;
@@ -214,8 +186,8 @@
    s.loopStart = M.ls;
    s.loopEnd = M.le;
    s.connect(M.gain);
-   let p = M.pos == null ? M.ls : M.pos;
-   if (!(p >= M.ls && p < M.le)) p = M.ls;
+   let p = M.pos == null ? 0 : M.pos;   // the first time from the very start of the song
+   if (!(p >= 0 && p < M.le)) p = M.ls;
    M.t0 = a.currentTime;
    M.p0 = p;
    s.start(M.t0, p);
@@ -286,6 +258,11 @@
  };
  requestAnimationFrame(loop);
  setInterval(frame, 250);
+ if (S.on && !isMuted()) {
+  M.tapped = true;
+  try { audioInit(); } catch (e) {}
+  frame();
+ }
  [ 'touchend', 'click', 'pointerup', 'keydown' ].forEach(ev => window.addEventListener(ev, e => {
   if (e && e.isTrusted === false) return;
   M.tapped = true;
@@ -399,8 +376,6 @@
     want: want(),
     ls: M.ls,
     le: M.le,
-    off: M.off,
-    match: M.match,
     pos: M.src ? posNow() : M.pos,
     bufLen: M.buf ? M.buf.length : 0,
     bufRate: M.buf ? M.buf.sampleRate : 0,

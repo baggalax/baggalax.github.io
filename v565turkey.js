@@ -548,6 +548,7 @@
   // the pack picture: a Pilgrim turkey with a rainbow tail fan on a harvest-gold pack
   let packUrlC = null;
   function packArt() {
+   if (window.PK743 && PK743('tk565')) return PK743('tk565');
    if (packUrlC) return packUrlC;
    const cv = document.createElement('canvas'); cv.width = 44; cv.height = 60;
    const x = cv.getContext('2d'), r = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };

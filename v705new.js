@@ -249,7 +249,7 @@
  O.bubble = bubble;
  setInterval(() => { try { if (bub && bub.style.display === 'block' && SCR() !== bub.__scr) bub.style.display = 'none'; } catch (e) {} }, 200);
  function cssPt(x, y) { const u = D.getElementById('ui') || D.getElementById('game'); if (!u) return { x: x, y: y }; const r = u.getBoundingClientRect(); return { x: r.left + x / W * r.width, y: r.top + y / H * r.height }; }
- const DIMES = '<div style="color:#ffe14d;font-size:12px;margin-bottom:3px">HOW TO EARN DIMES</div>WIN A GAME: +10<br>WEEKLY CHALLENGES<br>LOCKER SALES BAR FULL (50): +10<br>RANKED RUSH HOUR WINS (4:00-5:30 PM ET)<div style="margin-top:5px;text-align:right"><button type="button" data-ob="1" style="font:inherit;background:#7dff7a;color:#0b1a20;border:2px solid #0b1a20;box-shadow:0 2px 0 #000;padding:4px 8px">GET DIMES</button></div>';
+ const DIMES = '<div style="color:#ffe14d;font-size:12px;margin-bottom:3px">HOW TO EARN DIMES</div>WIN A GAME: +4<br>LOSE A GAME: +2<br>WEEKLY CHALLENGES<br>LOCKER SALES BAR FULL (50): +10<br>RANKED RUSH HOUR WINS (4:00-5:30 PM ET)<div style="margin-top:5px;text-align:right"><button type="button" data-ob="1" style="font:inherit;background:#7dff7a;color:#0b1a20;border:2px solid #0b1a20;box-shadow:0 2px 0 #000;padding:4px 8px">GET DIMES</button></div>';
  const SLOT = { HELMET: 'helmet', COLLAR: 'collar', 'BADGE/PADS': 'pads', SHORTS: 'shorts', CLEATS: 'cleats', STICK: 'stick', TAPE: 'tape', CELLY: 'celly' };
  function ownsSlot(lab) {
   try {

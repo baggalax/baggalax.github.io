@@ -344,7 +344,7 @@
   const P = BP.on; if (!P) return;
   const G = G0(), c = P.c, k = cl((CLK - P.t) / BTBP, 0, 1);
   if (!G || G.carrier !== c || !G.ball || G.ball.state !== 'held' || SCR() !== 'live') { if (c && /^x609\|btb/.test(c.saveFr || '')) c.saveFr = null; BP.on = null; return; }
-  c.saveFr = 'x609|btb|' + k.toFixed(2);
+  c.saveFr = 'x609|btb|' + k.toFixed(2); c._bp1224 = P.to && P.to.x < c.x ? -1 : 1;   // a pass: which way it goes
   if (k < BTBR) return;
   BP.on = null; if (/^x609\|btb/.test(c.saveFr || '')) c.saveFr = null;
   if (!G.players.includes(P.to)) return;

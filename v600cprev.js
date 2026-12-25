@@ -110,6 +110,7 @@
   return (pxC[k] = '<span class="pxw" aria-label="' + esc(str) + '">' + out + '</span>');
  }
  function bigIcon(id) {   // the item's own icon, as big pixel art (integer scale, no smoothing)
+  try { const it7 = itemOf(id); if (window.CHIBI && CHIBI.icons()[id] || window.UNI753 && it7 && it7.art === 'uni21') { const u = V17.iconUrl(id); if (u) return u; } } catch (e) {}   // new-model icons are already sharp
   let ic = null; try { ic = V17.icon(id, false); } catch (e) {}
   if (!ic || !ic.width) return null;
   const S = Math.max(2, Math.floor(120 / Math.max(ic.width, ic.height))), c = document.createElement('canvas'); c.width = ic.width * S; c.height = ic.height * S;

@@ -481,7 +481,7 @@
  const cardKit = tid => kitOf(tid, Wn.__rl_no660cardkit ? curK(tid) : 0);
  function cardSpec(k, tid, nm) {
   const [c1, c2] = tid ? teamCols(tid) : [DATA.M[k].basecol, '#ffffff'], t = tid ? Tm(tid) : null;
-  const art = body(k, tid || null, tid ? cardKit(tid) : null);
+  const f752 = Wn.MAS752 && Wn.CREW751 && MAS752.fig(k, tid || null, tid ? cardKit(tid) : null, null), art = f752 ? CREW751.hiOf(f752) : body(k, tid || null, tid ? cardKit(tid) : null);
   return Object.assign({}, crewBase(), { pal: 'MAS', bpal: 'MAS', first: nm || nameOf(k), last: '', pos: 'MAS', label: rarOf(k) + ' MASCOT',
    ab: tid ? String((t && (t.abbr || t.name)) || tid).toUpperCase().slice(0, 4) : 'NO TEAM', num: null, c1: c1, c2: c2, banner: GOLD, dark: ['#4b1d86', '#14052a'],
    halo: '#b98cff', artedge: '#ffd24a', ring: '#e2ad1c', tags: [], art: art, artFeet: 1, artKey: null, kind: 'mascot', sil: false });
@@ -489,8 +489,8 @@
  function subText(c, ty) {   // (TEAM TYPE) small under the name (Chucks's m3page sub())
   const x = c.getContext('2d'); let sv;
   try { sv = (0, eval)('g'); Wn.__m660g = x; (0, eval)('g = window.__m660g');
-   const parts = ty.match(/.{1,6}/g) || [], w = parts.reduce((a, q) => a + textW(q, 1), 0); let xx = Math.round((c.width - w) / 2);
-   for (const q of parts) { text(q, xx, 110, 1, '#e6d8ff'); xx += textW(q, 1); }
+   const z = c.width / 120; x.save(); x.scale(z, z); const parts = ty.match(/.{1,6}/g) || [], w = parts.reduce((a, q) => a + textW(q, 1), 0); let xx = Math.round((120 - w) / 2);
+   for (const q of parts) { text(q, xx, 110, 1, '#e6d8ff'); xx += textW(q, 1); } x.restore();
   } catch (e) { fail('sub', e); } finally { Wn.__m660g = sv; try { (0, eval)('g = window.__m660g'); } catch (e) {} }
   return c;
  }
@@ -498,19 +498,30 @@
  function cardCanvas(k, tid, name, ty) {
   const nm = name || nameOf(k), tt = ty || typeOf(k), key = k + '|' + (tid || '') + '|' + nm + '|' + tt + '|' + (tid ? JSON.stringify(cardKit(tid)) : '');
   if (CARDC.has(key)) return CARDC.get(key);
-  let c = null;
-  try { c = subText(K604.draw(cardSpec(k, tid, nm)), '(' + tt + ')'); } catch (e) { fail('card', e); }
-  if (c) CARDC.set(key, c);
+  let c = null, sp = null;
+  try { sp = cardSpec(k, tid, nm); c = subText(K604.draw(sp), '(' + tt + ')'); } catch (e) { fail('card', e); }
+  if (c && (!Wn.MAS752 || Wn.__rl_no752 || sp && sp.art && sp.art.hi && !sp.art.wait)) CARDC.set(key, c);   // the old art while the new one loads is never kept
   return c;
  }
  const URLC = new Map();
  function cardUrl(k, tid, name, ty) { const c = cardCanvas(k, tid, name, ty); if (!c) return ''; let u = URLC.get(c); if (!u) { u = c.toDataURL(); URLC.set(c, u); } return u; }
+ const LZ = new Map; let lzn = 0, lzt = 0;
+ function urlIf(k, tid, name, ty) { const c = CARDC.get(k + '|' + (tid || '') + '|' + (name || nameOf(k)) + '|' + (ty || typeOf(k)) + '|' + (tid ? JSON.stringify(cardKit(tid)) : '')); return c ? URLC.get(c) || '' : ''; }
+ function lzRun() {   // one card, then let the screen move; the ones he can see first
+  try {
+   const L = [...document.querySelectorAll('img[data-lz]')]; if (!L.length) { LZ.clear(); return; }
+   const H = innerHeight, vis = L.find(e => { const r = e.parentNode.getBoundingClientRect(); return r.width && r.bottom > -40 && r.top < H + 40; }), e = vis || L[0], a = LZ.get(+e.dataset.lz); LZ.delete(+e.dataset.lz); e.removeAttribute('data-lz');
+   if (a) e.src = cardUrl(a[0], a[1], a[2], a[3]); e.style.opacity = 1; lzt = setTimeout(lzRun, vis ? 24 : 90);
+  } catch (er) { fail('lz', er); }
+ }
  const RCLS = { COMMON: 'c', RARE: 'r', LEGENDARY: 'l' };
  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
  function cardHtml(k, tid, extra) {   // the game's own card shine (v605): c common soft white, r rare ice-blue, l legendary gold + glow
   extra = extra || {};
+  // Dec 24 (Charlie: 'locker room is worse'): the locker room asks for 27 mascot cards at once - they open empty and fill in one at a time. Kill: __rl_no1224mlz
+  let u0 = '', lz = ''; if (extra.lazy && !Wn.__rl_no1224mlz) { u0 = urlIf(k, tid, extra.name, extra.ty); if (!u0) { LZ.set(++lzn, [k, tid, extra.name, extra.ty]); lz = ' data-lz="' + lzn + '" style="opacity:0;transition:opacity .15s"'; u0 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; clearTimeout(lzt); lzt = setTimeout(lzRun, 60); } } else u0 = cardUrl(k, tid, extra.name, extra.ty);
   return '<div class="c17 k604 k604' + RCLS[rarOf(k)] + ' k604v mas660c' + (extra.cls ? ' ' + extra.cls : '') + '" data-k604="mas660" data-mk="' + k + '"' + (extra.u ? ' data-mu="' + esc(extra.u) + '"' : '') +
-   ' aria-label="' + esc(label(k, extra.name, extra.ty) + ' - ' + rarOf(k) + ' MASCOT') + '"><img class="k604i" alt="" src="' + cardUrl(k, tid, extra.name, extra.ty) + '">' + (extra.badge ? '<b class="mas660n">' + esc(extra.badge) + '</b>' : '') + '</div>';
+   ' aria-label="' + esc(label(k, extra.name, extra.ty) + ' - ' + rarOf(k) + ' MASCOT') + '"><img class="k604i" alt=""' + lz + ' src="' + u0 + '">' + (extra.badge ? '<b class="mas660n">' + esc(extra.badge) + '</b>' : '') + '</div>';
  }
 
  /* ================= which team a kit belongs to ================= */
@@ -740,7 +751,13 @@
   if (OVC.size > 600) OVC.clear();
   OVC.set(kk, c); return c;
  }
+ // Dec 25 (Charlie: 'the logo stays still / decal on the injured player, sometimes'): these hooks are tried again every 250 ms while
+ // the app loads. On a fast start a try could land AFTER v730pro had taken over the player draw, so the old blocky logo + helmet
+ // decal were pasted on top of the new model (which already wears them). Once v730pro is there, none of the player hooks go on any more (the sideline mascot still does).
+ // Kill: window.__rl_no1225paste
+ const proOn = () => !!(Wn.PRO730 && !Wn.__rl_no1225paste && !Wn.__rl_nopro);
  function hookDraw() {
+ if (proOn()) return true;
   if (typeof RL12 === 'undefined') return false; if (RL12.draw.__m660) return true;
   const d0 = RL12.draw;
   const d1 = function (gx, name, x, y, kit, faceRight, opts) {
@@ -792,7 +809,7 @@
   const mo = gearMasked(ov, b0, g0, g0.pad17 || 0, !faceRight), s0 = gx.imageSmoothingEnabled; gx.imageSmoothingEnabled = false;
   gx.drawImage(mo, X - ax, Y - f[1], w, h); gx.imageSmoothingEnabled = s0; return true;
  }
- function hookDrawP() {
+ function hookDrawP() { if (proOn()) return true;
   if (!Wn.V17 || typeof V17.drawP !== 'function') return false; if (V17.drawP.__m660) return true;
   const P0 = V17.drawP;
   const P1 = function (gx, n, p, kit, faceRight) {
@@ -816,7 +833,7 @@
   for (const q in P0) try { P1[q] = P0[q]; } catch (e) {} P1.__m660 = 1; V17.drawP = P1; return true;
  }
  // players drawn WITHOUT a stick (game.js draw12ns: dodges, stick-less subs) - same overlay, gear-masked when he wears gear
- function hookNS() {
+ function hookNS() { if (proOn()) return true;
   const N0 = Wn.draw12ns; if (typeof N0 !== 'function') return false; if (N0.__m660) return true;
   const N1 = function (name, x, y, kit, faceRight, skin) {
    const r = N0.apply(this, arguments);
@@ -896,7 +913,7 @@
   p1.__m706 = 1; HL.push = p1; return true;
  }
  setTimeout(() => { try { if (Wn.__rlHeroLog === undefined && !Wn.__rl_no713hero) Wn.__rlHeroLog = { push: function () { return 0; } }; hookLog(); } catch (e) {} }, 4000);
- function hookHero() {
+ function hookHero() { if (proOn()) return true;
   const LH0 = Wn.lobbyHero; if (typeof LH0 !== 'function' || LH0.__m660) return typeof LH0 === 'function';
   hookGeo();
   const LH1 = function (cx, feetY, pos, kit, skin, gray, k, t, alpha, slide, flip, side) {
@@ -970,7 +987,7 @@
   } catch (e) {}
   FLIPC.set(img, r); return r;
  }
- function hookDodge() {
+ function hookDodge() { if (proOn()) return true;
   const D0 = Wn.drawDodger12s; if (typeof D0 !== 'function' || D0.__m713) return;
   const D1 = function (p, kit) {
    if (Wn.__rl_no713dodge || off() || !p || !kit || !p.dodgeA) return D0.apply(this, arguments);
@@ -1025,15 +1042,15 @@
     const kit = side === 'u' ? G.uk : G.ok;
     const nA = animN(c.k), t = typeof menuT === 'number' ? menuT : performance.now() / 1000;
     const fr = animFrame(c.k, t);
-    const art = body(c.k, tid, kit, fr); if (!art) continue;
+    const f752 = Wn.MAS752 && Wn.CREW751 && MAS752.fig(c.k, tid, kit, fr), art = f752 ? { width: 17, height: 25 } : body(c.k, tid, kit, fr); if (!art) continue;
     const bx = benchX(side), X = side === 'u' ? bx + 86 : bx + 90, Y = H - 1;
     const won = !!(G.over && G.score && (side === 'u' ? G.score[0] > G.score[1] : G.score[1] > G.score[0]));
     const ph = won ? (t * 1.6) % 1 : 0, hop = won ? Math.round(Math.sin(ph * Math.PI) * 6) : 0;
     scaled12(X, Y, () => {
      const s0 = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X - 5, Y, 11, 2);
-     g.drawImage(art, Math.round(X - art.width / 2), Y - art.height + 1 - hop);
-     if (!Wn.__rl_no660gsside) { const L = gsSide(c.k, tid, kit, fr); if (L) gsLogoDraw(g, L, Math.round(X - art.width / 2), Y - art.height + 1 - hop, 1); }
+     if (f752) CREW751.stand(g, f752, X + .5, Y + 1 - hop); else g.drawImage(art, Math.round(X - art.width / 2), Y - art.height + 1 - hop);
+     if (!f752 && !Wn.__rl_no660gsside) { const L = gsSide(c.k, tid, kit, fr); if (L) gsLogoDraw(g, L, Math.round(X - art.width / 2), Y - art.height + 1 - hop, 1); }
      if (won) { const hy = Math.round(Y - art.height - 4 - Math.sin(ph * Math.PI) * 22), hx2 = Math.round(X - 3 + (side === 'u' ? 1 : -1) * Math.sin(ph * Math.PI) * 4); helmetPx(g, hx2, hy, kit); }
      g.imageSmoothingEnabled = s0;
     });
@@ -1113,7 +1130,16 @@
  function init() { wrapUni(); hookG27(); hookDraw(); hookHero(); hookBench(); hookDrawP(); hookBadge(); hookNS(); }
  init(); let tries = 0; const iv = setInterval(() => { init(); if (++tries > 40) clearInterval(iv); }, 250);
 
- Wn.MAS660 = { LOG, DATA, off, store, save, grant, stackN, owned, assign, withdraw, cardOfTeam, cardName, cardType, setCard, NM_MAX, TY_MAX, mascotFor, nameOf, rename, typeOf, rarOf, label,
+ // the team mascot's head as one image for the new player models (v740chibi stamps it on the chest); null = no logo on this kit
+ const CHL = new Map();
+ function chestLogo(kit) {
+  if (off() || !kit) return null; const tid = tidOfKit(kit); if (!tid) return null; const m = mascotFor(tid); if (!m || !teamUniform(tid, kit)) return null;
+  const key = m.k + '|' + tid + '|' + [kit.jersey, kit.trim, kit.helm].join(); if (CHL.has(key)) return CHL.get(key);
+  const [c1, c2] = teamCols(tid), kp = {}, aw = kitOf(tid, 1), ap = {}; for (const q of ['jersey', 'trim', 'helm', 'shorts', 'acc', 'gloves']) { if (kit[q]) kp[q] = kit[q]; if (aw && aw[q]) ap[q] = aw[q]; }
+  const L = headLogo(m.k, c1, c2, kp, ap), r = L ? { c: toCanvas(L), key: key } : null; if (r) try { const hc = kp.helm || kit.helm; if (DATA.TEXTDEC.indexOf(m.k) >= 0) { const T = decalRoles(c1, c2, hc, kp); r.word = toCanvas(wordImg(String(DATA.type[m.k]), T.m, mix(hc, '#000000', .4))); } else { const P = DATA.pat[m.k] ? patternImg(m.k, c1, c2, hc, kp) : null, d = P ? null : decalImg(m.k, c1, c2, hc, kp); if (P) r.pat = toCanvas(P); if (d) r.dec = toCanvas(d); } } catch (e) { fail('dec', e); }   // his helmet decal, for the new helmets
+  if (CHL.size > 60) CHL.clear(); CHL.set(key, r); return r;
+ }
+ Wn.MAS660 = { LOG, chestLogo, DATA, off, store, save, grant, stackN, owned, assign, withdraw, cardOfTeam, cardName, cardType, setCard, NM_MAX, TY_MAX, mascotFor, nameOf, rename, typeOf, rarOf, label,
   body, animN, cardCanvas, cardUrl, cardHtml, cardSpec, teamCols, kitOf, curK, teamKits, teamUniform, tidOfKit, tag, overlay, headLogo, decalImg, patternImg,
   wordImg, lobbyArt, fxData, animFrame, decalRoles, teamPal, logoMain, accent, logoRender, homeLogo, featCells, bodyFor, geo, frameKind, toCanvas, fromCanvas, pget, PUB, SIDE, KEY,
   mix, lum, hx, dist, esc, RCLS, teamLogo, drawGeared, noTeamKit, isCollab, chestBox, effKit, gsChest, gsLogoDraw, gsSide, netCard, clear: () => { CARDC.clear(); URLC.clear(); OVC.clear(); TUC.clear(); } };

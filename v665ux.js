@@ -73,6 +73,7 @@
  }
  const skinOfPl = pl => { try { return typeof skinOf === 'function' ? skinOf(pl) : 0; } catch (e) { return 0; } };
  function drawRunner(fr, x, y, kit, faceRight, pl) {
+  if (window.PRO730 && PRO730.body && PRO730.body(fr, x, y, kit, faceRight, pl, 0)) return;
   const X = Math.round(x), Y = Math.round(y);
   scaled12(X, Y, () => {
    const G = G0(), gr = pl && G && G.g17 && G.g17.gear ? G.g17.gear[pl.id] : null, f0 = RL12.FR[fr];

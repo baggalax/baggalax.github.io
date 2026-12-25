@@ -212,7 +212,7 @@
  const shade = (rgb, k) => { const v = rgb.match(/\d+/g).map(Number); return 'rgb(' + v.map(x => Math.round(x * k)).join(',') + ')'; };
  function headCanvas(I, big) {
   big = !!(big && I.glow && bigOn());
-  const key = I.M + I.m + I.n + (I.glow || '') + (Wn.GLOW609 && Wn.GLOW609(I.glow) ? '|t609' : '') + (big ? '|big' : '') + (hero622() ? '|bx622' : '') + (fade622() ? '|f622' : ''); let c = HC.get(key); if (c) return c;
+  const key = I.M + I.m + I.n + (I.glow || '') + (Wn.GLOW609 && Wn.GLOW609(I.glow) ? '|t609' : '') + (big ? '|big' : '') + (hero622() ? '|bx622' : '') + (fade622() ? '|f622' : '') + (Wn.__p730pv ? '|pv' : ''); let c = HC.get(key); if (c) return c;
   const fade = !!(I.glow && fade622() && (big || hero622())); /* 1.6 B22 (v622fldstk): see-through glow fading outward, no dark ring */
   const v = I.M.match(/\d+/g).map(Number), grayish = Math.max(...v) - Math.min(...v) < 28;
   const P = grayish ? { W: '#f4f4f4', w: '#e1e4e6', g: '#b0b0b0', m: '#a9b2b8', n: '#848b90' } : { W: I.M, w: shade(I.M, .93), g: shade(I.M, .72), m: I.m, n: I.n };
@@ -228,7 +228,7 @@
    const on = new Set(); HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) <= 3) on.add((q + a) + ',' + (r + b)); });
    x.fillStyle = gc; on.forEach(k => { const [q, r] = k.split(',').map(Number); x.fillRect(q + O, r + O, 1, 1); });
   }
-  if ((!I.glow || Wn.__rl_no595glow || big) && !hero622() && !fade) { // 1.6 B22: no dark head ring on the box lobby hero (v622bxstk). 1.5c: glow sticks have no black outline - the glow wraps the head on every side (top too)
+  if ((!I.glow || Wn.__rl_no595glow || big) && !hero622() && !fade && !Wn.__p730pv) { /* Dec 24 (Charlie): no black ring on item previews */ // 1.6 B22: no dark head ring on the box lobby hero (v622bxstk). 1.5c: glow sticks have no black outline - the glow wraps the head on every side (top too)
    x.fillStyle = '#0d0d0d'; HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') { x.clearRect(q + O - 1, r + O - 1, 3, 3); } });
    HEAD.forEach((row, r) => { for (let q = 0; q < 10; q++) if (row[q] !== '.') x.fillRect(q + O - 1, r + O - 1, 3, 3); });
   }

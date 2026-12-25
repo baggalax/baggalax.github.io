@@ -340,6 +340,7 @@
  }
  let packArt = null;
  function packUrl() {
+  if (window.PK743 && PK743('vets489')) return PK743('vets489');
   if (packArt) return packArt;
   const [c, x] = mk(36, 48);
   x.fillStyle = '#000'; x.fillRect(1, 1, 35, 47);

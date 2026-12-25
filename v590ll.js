@@ -76,7 +76,7 @@
   let rku = null; try { rku = Wn.RK15U ? (RK15U.pubKey && !Wn.__rl_no591uni ? RK15U.pubKey(tid) : RK15U.wornKey(tid)) : null; } catch (e) {} // 1.5c: exact variant ('k:N') or ranked uni key, in the existing rku field
   return { name: tname(tid), uni: SZ_REG[tid] ? SZ_REG[tid].szBase : '', rku: rku, crew: store.crew || '', pl: pl };
  }
- LL.myPublic = myPublic;
+ LL.myPublic = myPublic; LL.pushTeam = f => pushTeam(f);
  let pushT = 0;
  function pushTeam(force) { if (!R.signedIn() || R.down || (!force && Date.now() - pushT < 3e4)) return; pushT = Date.now(); let items = [], cards = []; try { const inv = V17.ST().inv || {}; items = Object.keys(inv).filter(k => (inv[k] | 0) > 0); } catch (e) {} try { cards = Wn.V22 && V22.ownedIds ? V22.ownedIds() : []; } catch (e) {} R.call('team', { team: myPublic(), items: items, cards: cards }); } // the server works out the locker rating (a cloud save wins)
  // ---------- open / close ----------
@@ -482,7 +482,7 @@
    let coin = false; try { coin = !!(Wn.V39C && V39C.coin && V39C.coin(4, 4)); } catch (e) {} if (!coin) { rect(4, 5, 8, 6, '#05080b'); rect(5, 6, 6, 4, '#ffffff'); rect(5, 9, 6, 1, '#d6dde2'); } /* the game's own dime (V39C) */ text(String(n), 14, 5, 1, '#ffe14d'); textMini('DIMES', 14 + textW(String(n)) + 3 + 10, 5.5, '#cfe');
   } catch (e) { fail('dimes', e); }
   const N8 = !Wn.__rl_no598lob, cw2 = N8 ? 50 : W < 360 ? 46 : 50; // narrow phones: clear of the name tag
-  if (Wn.ED31 && !Wn.__rl_no32ed) sbtn('EDIT NAMES', 2, 134, cw2, N8 ? 10 : 11, '#b9a8ff', 'EDIT NAMES', () => ED31.open(), live);
+  if (Wn.ED31 && !Wn.__rl_no32ed) sbtn('EDIT NAMES', 2, 134, cw2, N8 ? 10 : 11, window.PRO749 && PRO749.nameCol ? PRO749.nameCol() : '#b9a8ff', 'EDIT NAMES', () => ED31.open(), live);
   sbtn('LOCKER ROOM', 2, 146, cw2, N8 ? 10 : 11, '#8fe3f0', 'LOCKER ROOM', () => V17.openLocker(), live);
   sbtn('UNIFORM', 2, N8 ? 158 : 159, cw2, 10, '#ffd23a', 'UNIFORM', () => { if (Wn.B590 && B590.openUnis) B590.openUnis(); }, live);
   { // 1.5c: same spots as every other lobby (L-58 / L-28 top right)
@@ -524,7 +524,7 @@
   const tier = (p.ranked === false || !p.tier ? 'SQUID' : p.tier), div = p.ranked === false ? 1 : p.div || 1, tc = tierCol(tier);
   rightBg(L, tc);
   const nm = R.cname(v.u || p.u || ''), sc = textW(nm, 2) <= RW ? 2 : 1;
-  text(nm, cx, 3, sc, '#ffffff', 'center', '#000');
+  if (!(Wn.NAME750 && NAME750.name(nm, cx, 3, sc, 'center', NAME750.ofView(v), { min: Math.min(RW, 110), max: RW, pv: 2 }))) text(nm, cx, 3, sc, '#ffffff', 'center', '#000');   // PRO: his banner + name color
   textMini('PUBLIC PROFILE - LOOK ONLY', cx, 4 + 5 * sc + 2, '#7dff7a', .75);
   if (v.loading) { text('LOADING...', cx, 60, 1, '#cfe', 'center'); NB({ x: X, y: 160, w: RW, h: 12, label: 'BACK', back: 1, fn: closeView }, live); return; }
   if (v.err) { text(v.err, cx, 60, 1, '#ff9a8a', 'center'); NB({ x: X, y: 160, w: RW, h: 12, label: 'BACK', back: 1, fn: closeView }, live); return; }
@@ -876,7 +876,7 @@
    const num = jerseyNo(PP(r.pid)), sub = (POS_NAMES[PP(r.pid).pos] || PP(r.pid).pos).replace(/ \(.*\)/, ''), sw = (num != null ? lobbyNumW(num, 1) + 4 : 0) + textW(sub, 1), sx = Math.round(cx - sw / 2);
    rect(sx - 3, 134, sw + 6, 10, 'rgba(0,0,0,.6)'); if (num != null) { lobbyNum(num, sx, 136, 1, '#ffe14d'); text(sub, sx + lobbyNumW(num, 1) + 4, 136, 1, '#8fe3f0'); } else text(sub, sx, 136, 1, '#8fe3f0');
   }
-  const u = side === 'search' ? '' : R.cname((v && v.u) || info.u || ''); if (u) { const hw2 = textW(u) + 6; rect(right ? x0 + w - 2 - hw2 : x0 + 2, 2, hw2, 10, 'rgba(5,8,11,.9)'); text(u, right ? x0 + w - 5 : x0 + 5, 5, 1, '#ffffff', right ? 'right' : 'left'); }
+  const u = side === 'search' ? '' : R.cname((v && v.u) || info.u || ''); if (u && Wn.NAME750 && NAME750.name(u, right ? x0 + w - 6 : x0 + 6, 5, 1, right ? 'right' : 'left', NAME750.ofView(v))) {} else if (u) { const hw2 = textW(u) + 6; rect(right ? x0 + w - 2 - hw2 : x0 + 2, 2, hw2, 10, 'rgba(5,8,11,.9)'); text(u, right ? x0 + w - 5 : x0 + 5, 5, 1, '#ffffff', right ? 'right' : 'left'); }
   panel598(x0 + 3, 147, w - 6, side, info || {});
   try { vsArrows600(x0, w, side, r, v, live); } catch (e) { fail('vsArr', e); }
   const slot = side === 'me' ? 'vsA' : 'vsB', busy = LL.mode === 'offer';
@@ -934,10 +934,10 @@
   text('VS', cx, cy - 5, 2, '#ffffff', 'center', '#000');
   const st = LL.mode === 'found' ? 'MATCH FOUND' : 'FINDING PLAYER...', sw = textW(st) + 8;
   rect(cx - sw / 2, 3, sw, 11, '#0b1a20'); rect(cx - sw / 2, 3, sw, 1, '#ffd23a'); text(st, cx, 6, 1, LL.mode === 'found' ? '#7dff7a' : '#ffe14d', 'center');
-  text(R.cname(mv.u), 6, 6, 1, '#ffffff', 'left', '#000');
+  if (!(Wn.NAME750 && NAME750.name(R.cname(mv.u), 6, 6, 1, 'left', NAME750.ofView(mv)))) text(R.cname(mv.u), 6, 6, 1, '#ffffff', 'left', '#000');
   const by = oy + ph + 1, cyC = cy + 36; // 1.5c: THEIR TEAM row on the right half's floor, countdown under the VS
   if (LL.mode === 'found' && ov) {
-   text(R.cname(ov.u), W - 6, 6, 1, '#ffffff', 'right', '#000');
+   if (!(Wn.NAME750 && NAME750.name(R.cname(ov.u), W - 6, 6, 1, 'right', NAME750.ofView(ov)))) text(R.cname(ov.u), W - 6, 6, 1, '#ffffff', 'right', '#000');
    // scroll their team during the countdown
    const n = (SZ_REG[ov.tid] && SZ_REG[ov.tid].roster || []).length, i = ov.lob ? ov.lob.idx + 1 : 1, lab = 'THEIR TEAM ' + i + '/' + Math.max(1, n), lw = textW(lab) + 10, lx = Math.round(rx + hw / 2 - lw / 2);
    rect(lx, by, lw, 11, '#0b1a20'); text(lab, lx + 5, by + 3, 1, '#ffe14d');
@@ -1081,7 +1081,7 @@
   const head = A.kind === 'jade' ? 'JADE KING!' : A.kind === 'tier' ? 'NEW TIER!' : 'RANK UP!';
   text(head, cx, 18, A.kind === 'div' ? 2 : 3, '#ffe14d', 'center', '#000');
   if (t > swap) text(R.lbl(A.to.tier, A.to.div), cx, 128, 2, tc.L, 'center', '#000');
-  if (A.kind === 'jade' && t > swap) { try { const kit = Wn.RK15U ? RK15U.kitFor('jadecrown') : null; if (kit) { const b = RL12.bake('bench_idle0', kit, false, 1); g.imageSmoothingEnabled = false; g.drawImage(b, cx + 46, cy - 20, b.width * 3, b.height * 3); } } catch (e) {} }
+  if (A.kind === 'jade' && t > swap) { try { const kit = Wn.RK15U ? RK15U.kitFor('jadecrown') : null; if (kit && Wn.CREW751 && CREW751.uni(g, kit, cx + 78, cy + 46, 66)) { /* new model */ } else if (kit) { const b = RL12.bake('bench_idle0', kit, false, 1); g.imageSmoothingEnabled = false; g.drawImage(b, cx + 46, cy - 20, b.width * 3, b.height * 3); } } catch (e) {} }
   fitMini('TAP = SKIP', cx, H - 10, 60, '#9fb8c4', .6);
   hit('ANIM', 0, 0, W, H, () => { A.t0 = now() - A.dur - 1; }, 'rk15anim');
   if (t > A.dur + .3) { if (A.reveal && Wn.RK15U) LL.reveal = { tier: A.to.tier, t0: now() }; LL.anim = null; }
@@ -1091,7 +1091,7 @@
   rect(0, 0, W, H, 'rgba(3,6,9,.9)');
   text('NEW RANKED UNI', cx, 10, 2, '#ffe14d', 'center', '#000');
   fitMini(v.tier === 'JADE KING' ? 'JADE CROWN - ONLY WHILE YOU ARE #1. JADE - YOURS FOREVER.' : v.tier + ' HOME + AWAY - YOURS FOREVER, EVEN IF YOU DROP', cx, 26, 300, '#cfe', .75);
-  try { const kh = RK15U.kitFor(key, false), ka = RK15U.kitFor(key === 'jadecrown' ? 'jade' : key, key !== 'jadecrown'); [kh, ka].forEach((k, i) => { const b = RL12.bake('bench_idle0', k, i === 1, 1); try { if (b && k && k.rk15 && !b.__rk15k) b.__rk15k = k.rk15; } catch (e) {} /* QA6: the crisp chest badge path knows the uni */ g.imageSmoothingEnabled = false; g.drawImage(b, Math.round(cx - 70 + i * 80), 40, b.width * 4, b.height * 4); }); } catch (e) {}
+  try { const kh = RK15U.kitFor(key, false), ka = RK15U.kitFor(key === 'jadecrown' ? 'jade' : key, key !== 'jadecrown'); [kh, ka].forEach((k, i) => { if (Wn.CREW751 && k && CREW751.uni(g, k, cx - 40 + i * 80, 132, 92)) return; const b = RL12.bake('bench_idle0', k, i === 1, 1); try { if (b && k && k.rk15 && !b.__rk15k) b.__rk15k = k.rk15; } catch (e) {} /* QA6: the crisp chest badge path knows the uni */ g.imageSmoothingEnabled = false; g.drawImage(b, Math.round(cx - 70 + i * 80), 40, b.width * 4, b.height * 4); }); } catch (e) {}
   NB({ x: cx - 100, y: H - 30, w: 92, h: 18, bg: '#7dff7a', label: 'WEAR IT', fn: () => { try { RK15U.wear(LL.cur && LL.cur.tid || store.tid, key === 'jadecrown' ? 'jadecrown' : key + '_h'); } catch (e) {} LL.reveal = null; } }, true);
   NB({ x: cx + 8, y: H - 30, w: 92, h: 18, bg: '#c9d6d9', label: 'LATER', fn: () => { LL.reveal = null; } }, true);
  }

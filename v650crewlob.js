@@ -415,7 +415,7 @@
     const sp = K604.specOf(card); if (sp && sp.art && sp.art.width) { a = sp.art; a.__x650coach = 1; }
    }
   } catch (e) { fail('coachArt', e); }
-  if (a) CART.set(co.key, a);
+  if (a && !a.wait && !(Wn.CREW751 && !a.hi && !CREW751.ready)) CART.set(co.key, a);
   return a;
  }
  let LAST = { at: -1, stop: false, crew: null, kind: '', k: '' };
@@ -437,6 +437,7 @@
     swap(Wn, 'lobbyHero', capWrap(function (cx, feetY, p, kit2, skin, gray, k, tt, alpha, slide) {
      if (!art) return;
      try {
+      if (Wn.CREW751) { const g7 = typeof lobbyHeroGeo === 'function' ? lobbyHeroGeo(cx, p, k) : null; if (CREW751.lobby(g, { t: s.t, id: s.id, art: art, ma: s.ma, x0: g7 && g7.footX != null ? g7.footX : cx }, (g7 && g7.footX != null ? g7.footX : cx) + (slide || 0), feetY, k, alpha)) return; }   // Dec 24: the new design, the player's own size
       const b = bbox(art), geo = typeof lobbyHeroGeo === 'function' ? lobbyHeroGeo(cx, p, k) : null, fx = geo && geo.footX != null ? geo.footX : cx;
       const mid = s.t === 'coach' ? feetMid(art) : (b.x0 + b.x1 + 1) / 2;   // a coach's clipboard / whistle hangs to one side: centre his feet on the pad
       // round 4 (Charlie, iPhone): one scale per sprite so his head is as wide as the player's head (the chibi heads were
@@ -746,7 +747,7 @@
     FXEL.addEventListener('click', e => { if (e.target === FXEL || (e.target.closest && e.target.closest('[data-x650]'))) { e.stopPropagation(); closeFx(); } });
     ['pointerdown', 'touchstart', 'mousedown'].forEach(t => FXEL.addEventListener(t, e => e.stopPropagation(), { passive: true }));
    }
-   let src = ''; try { const a = sx.t === 'coach' ? coachArt(sx.co) : sx.t === 'mascot' ? MAS().lobbyArt(sx.ma) : crewSprite(id); if (a && a.toDataURL) src = a.toDataURL(); } catch (e) {}
+   let src = ''; try { const a = sx.t === 'coach' ? coachArt(sx.co) : sx.t === 'mascot' ? MAS().lobbyArt(sx.ma) : crewSprite(id); const f7 = Wn.CREW751 && Wn.MAS752 && sx.t === 'mascot' && MAS752.fig(sx.ma.k, sx.ma.tid, sx.ma.tid ? MAS().effKit(sx.ma.tid) : null, null), hi7 = f7 ? CREW751.hiOf(f7) : Wn.CREW751 && sx.t !== 'mascot' ? sx.t === 'coach' ? a : CREW751.crew(id) : null; if (hi7 || a && a.toDataURL) src = (hi7 || a).toDataURL(); } catch (e) {}
    FXEL.innerHTML = '<div class="bx" role="dialog" aria-label="' + escH(f.name) + ' EFFECTS"><div class="hd">' + (src ? '<img alt="" src="' + src + '">' : '') +
     '<div><div class="nm">' + escH(f.name) + '</div><div class="rr" style="color:' + f.rar[1] + '">' + f.rar[0] + ' ' + (f.kind || 'CREW') + (f.collab ? ' - COLLAB' : '') + '</div><div class="ro">' + escH(f.role) + '</div></div></div>' +
     '<div class="sec">STATS</div>' + (f.stats.length ? f.stats.map(q => '<div class="row"><span class="l">' + escH(q.l) + '</span><span class="v">' + escH(q.v) + '</span><span class="bar"><i style="width:' + Math.round(Math.max(.04, Math.min(1, q.f)) * 100) + '%"></i></span></div>').join('') : '<div class="none">NO STAT BOOSTS</div>') +

@@ -33,11 +33,11 @@
  const fail = (w, e) => { LOG.err++; LOG.lastErr = w + ': ' + String(e && e.message || e).slice(0, 160); if (LOG.err < 6) try { console.warn('v609slots', w, e); } catch (x) {} };
  const BY = id => (Wn.V17 && V17.BY && id) ? V17.BY[id] : null;
  const TILES = {
-  helmet: [['helmet', 'HELMETS'], ['visor', 'VISORS']],
+  helmet: [['helmet', 'HELMETS'], ['visor', 'VISORS'], ['shell', 'CHROME']],
   collar: [['collar', 'COLLARS'], ['throat', 'THROAT', 'GUARDS']],
   chest: [['chest', 'BADGES'], ['pads', 'RIB PADS'], ['gloves', 'GLOVES']]
  };
- const TILEOF = { visor: 'helmet', throat: 'collar', pads: 'chest', gloves: 'chest' };
+ const TILEOF = { visor: 'helmet', shell: 'helmet', throat: 'collar', pads: 'chest', gloves: 'chest' };
  const tile = s => TILEOF[s] || s;
 
  /* ---------- items: rib pads -> 'pads' (future gloves: item.glove609 or slot 'gloves') ---------- */

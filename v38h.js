@@ -58,7 +58,7 @@
   B.push([ 'WEEKLY', 'WEEKLY', 'CHALLENGES', () => V17.openChal(), '#b9a8ff', left ? String(left) : null ]);
   B.push([ 'TEAM CREW', 'TEAM CREW', 'YOUR STAFF', () => V17.openCrew(), '#ff9a4a', null ]);
   if (!window.__rl_no2402) B.push([ 'CHIRP LOADOUT', 'CHIRP LOADOUT', 'TRASH TALK', () => V17.openCload(), '#ff9a4a', null ]);
-  if (window.ED31 && !window.__rl_no32ed) B.push([ 'EDIT NAMES', 'EDIT NAMES', 'TEAMS + PLAYERS', () => ED31.open(), '#b9a8ff', null ]);
+  if (window.ED31 && !window.__rl_no32ed) B.push([ 'EDIT NAMES', 'EDIT NAMES', 'TEAMS + PLAYERS', () => ED31.open(), window.PRO749 && PRO749.nameCol ? PRO749.nameCol() : '#b9a8ff', null ]);
   const cols = 2, gap = 6, mx = 8, top = 22, rows = Math.ceil(B.length / cols);
   const w = Math.floor((L - mx * 2 - gap * (cols - 1)) / cols), h = rows > 3 ? 25 : 28, vg = rows > 3 ? 6 : 8;
   B.forEach((b, i) => {

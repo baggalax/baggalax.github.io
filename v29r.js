@@ -354,8 +354,9 @@ const V29R = (() => {
    try {
     const tb = '<button type="button" data-a="v29myt" class="' + (MYT ? 'on' : 'd') + '" aria-label="MY TEAMS">MY TEAMS</button>';
     const m = h.match(/<button type="button" data-a="v17sec" data-v="all"[^>]*>ALL<\/button>/);
-    if (!m) return h;
-    h = h.replace(m[0], m[0] + tb);
+    if (m) h = h.replace(m[0], m[0] + tb);
+    else if (h.indexOf('<div class="row tabs">') >= 0) h = h.replace('<div class="row tabs">', '<div class="row tabs">' + tb);   // Dec 24: no ALL tab - MY TEAMS goes first
+    else return h;
     if (!MYT) return h;
     h = h.replace(/(data-a="v17sec" data-v="[^"]*") class="on"/g, '$1 class="d"');
     const cut = h.indexOf('<div class="scroll" id="lockList">');

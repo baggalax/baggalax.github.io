@@ -21,7 +21,7 @@
  const off = () => !!(Wn.__rl_no621srch || Wn.__rl_v124gb);
  const L = Wn.SRCH621 = { draws: 0, hid: 0, err: [] };
  const fail = (w, e) => { if (L.err.length < 12) L.err.push(w + ': ' + String(e && e.message || e).slice(0, 160)); };
- const GRP = { helmet: ['helmet', 'visor'], collar: ['collar', 'throat'], chest: ['chest', 'pads', 'gloves'] };
+ const GRP = { helmet: ['helmet', 'visor', 'shell'], collar: ['collar', 'throat'], chest: ['chest', 'pads', 'gloves'] };
  const SL = { helmet: 1, collar: 1, chest: 1 };
  const RAR = ['COMMON', 'RARE', 'LEGENDARY', 'MYTHIC'];
  const grp = s => GRP[s] || [s];

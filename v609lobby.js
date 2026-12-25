@@ -144,6 +144,7 @@
   let G; try { G = LOB604.geo(); } catch (e) { return; }
   const RX = G.RX, rw = G.rw, playIdx = uiSpecs.findIndex(s => /\|LOB604 PLAY$/.test(s.key) || s.key === 'LOB604 PLAY');
   const live = playIdx >= 0;                                 // v604 registers PLAY only when no popup is up
+  if (!live && !Wn.__rl_no1224pop) return;   // Dec 24 (Charlie video: PLAY QUICK GAME / BACK TO MODES flashing through the STATS pop-up): a pop-up is up - the panel stays under it
   const py = 44, ph = 52;
   if (S.list) { drawList(RX, rw, live); return; }
   const m = byK(S.mode);

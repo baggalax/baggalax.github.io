@@ -81,6 +81,7 @@
   if (Wn.__box601spr) return true;
   try { const G = G0(); if (G && G.box601) return true; } catch (e) {}
   try { if (Wn.BOX601 && BOX601.lobby && BOX601.lobby()) return true; } catch (e) {}
+  try { if (!Wn.__rl_no1224boxlob && typeof screen === 'string' && (screen === 'menu' || screen === 'gear17') && typeof lobbyTeam === 'function' && /^BX[A-Z]{3}$/.test(String(lobbyTeam() || ''))) return true; } catch (e) {}   // Dec 24 (Charlie): a box team in the quick lobby is a box lobby
   return false;
  }
  const has = n => !!RL12.FR[n];

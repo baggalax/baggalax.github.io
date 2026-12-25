@@ -78,7 +78,7 @@
     cx.globalAlpha = .9 * fade; cx.fillStyle = '#05080b'; cx.fillRect(0, 0, Wd, Hd); cx.globalAlpha = 1;
     const ccx = Wd / 2, ccy = Hd / 2 + 10;
     if (t < T_END && im) {
-     const sc = Math.max(1, Math.floor(230 / im.naturalHeight)), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+     const sc = (im.naturalHeight > 230 ? 230 / im.naturalHeight : Math.max(1, Math.floor(230 / im.naturalHeight))), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
      let y = t < T_DROP ? -h + (ccy - h / 2 + h) * ease(t / T_DROP) : ccy - h / 2;
      if (t >= T_DROP && t < T_DROP + .18) y -= q(12 * Math.sin((t - T_DROP) / .18 * Math.PI), 4);
      let x = 0, yj = 0, u = 0;
@@ -181,7 +181,7 @@
     cx.globalAlpha = out;
     const card = !!(im && !W0.__rl_no700kr && im.naturalHeight >= 80);   // v700: the reward art is a full card (mascot / player card)
     if (im) {
-     const sc = Math.max(1, Math.floor(150 / Math.max(im.naturalHeight, im.naturalWidth))), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+     const sc = (Math.max(im.naturalHeight, im.naturalWidth) > 150 ? 150 / Math.max(im.naturalHeight, im.naturalWidth) : Math.max(1, Math.floor(150 / Math.max(im.naturalHeight, im.naturalWidth)))), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
      let x = 0, y = 0;
      if (t < T_RISE) y = q((1 - ease(t / T_RISE)) * 230, 4);
      else if (t < T_TREM) { const u = (t - T_RISE) / (T_TREM - T_RISE), amp = 2 + 10 * u * u; x = u > .15 ? q(Math.sin(t * (16 + 26 * u) * 2) * amp, 2) : 0; y = q(Math.cos(t * 41) * amp * .3, 2); }
@@ -218,7 +218,7 @@
        cx.fillStyle = '#ff3b3b'; cx.fillRect(xx + 50, yy - 8, 46, 16); text('NEW!', xx + 73, yy - 4, 1, '#ffffff', 'center');
       } else {
        cx.fillStyle = '#000'; cx.fillRect(xx - 3, yy - 3, 98, 128); cx.fillStyle = col; cx.fillRect(xx, yy, 92, 122); cx.fillStyle = '#14222b'; cx.fillRect(xx + 4, yy + 4, 84, 114);
-       const s2 = Math.max(1, Math.floor(56 / Math.max(im.naturalWidth, im.naturalHeight)));
+       const s2 = (Math.max(im.naturalWidth, im.naturalHeight) > 56 ? 56 / Math.max(im.naturalWidth, im.naturalHeight) : Math.max(1, Math.floor(56 / Math.max(im.naturalWidth, im.naturalHeight))));
        cx.drawImage(im, Math.round(xx + 46 - im.naturalWidth * s2 / 2), yy + 14, im.naturalWidth * s2, im.naturalHeight * s2);
        cx.fillStyle = '#ff3b3b'; cx.fillRect(xx + 50, yy - 8, 46, 16); text('NEW!', xx + 73, yy - 4, 1, '#ffffff', 'center');
        text(nm.length > 14 ? nm.slice(0, 13) + '.' : nm, xx + 46, yy + 96, 1, '#ffffff', 'center');
@@ -234,6 +234,7 @@
   if (d.id === 'fw37') return null;   // the first-win pack is its own tap-to-open pack
   const im = d.querySelector('img[src]');
   if (!im || !im.getAttribute('src')) return null;
+  if (/pack743\//.test(im.getAttribute('src')) && !window.__rl_no743pack) return null;   // a pack: COLLECT brings up its bag to tap open (v743pack), no unveil before it
   let name = '', col = '#ffcc33', head = '';
   try {
    const bx = d.firstElementChild, hd = bx && bx.firstElementChild; head = hd && hd.tagName === 'DIV' ? hd.textContent : '';

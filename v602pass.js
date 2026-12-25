@@ -116,6 +116,7 @@
  function kitNow() { try { const tid = typeof lobbyTeam === 'function' && lobbyTeam(); if (tid && typeof lobbyKit === 'function') return lobbyKit(tid); } catch (e) {} return { jersey: '#2c6bd8', trim: '#ffffff', helm: '#2c6bd8', shorts: '#2c6bd8' }; }
  function gearCanvas(id) {   // the item ON a player: the lobby hero frame baked with only this item
   const it = V17.BY[id]; if (!it || !it.slot || typeof V17.bakeGear !== 'function') return null;
+  if (Wn.PRO730 && PRO730.on() && PRO730.gearPic) { const h = PRO730.gearPic(id, kitNow(), false, '#2c7639'); if (h) return h; }
   const gr = {}; gr[it.slot] = id;
   const c = V17.bakeGear('bench_idle0', kitNow(), false, 0, gr, false);
   if (!c) return null;

@@ -35,6 +35,7 @@
   return { n, gr };
  }
  function gearCanvas(id, box) {
+  if (Wn.PRO730 && PRO730.on() && PRO730.gearPic) { const h = PRO730.gearPic(id, kitNow(box), !!box, box ? '#dfe9f0' : '#2c7639'); if (h) { h.dataset.pv603 = 'chibi'; LOG.gear++; return h; } }
   const f = frameFor(id, box); if (!f) return null;
   const c = V17.bakeGear(f.n, kitNow(box), false, 0, f.gr, false, { nopad: true });
   if (!c) return null;

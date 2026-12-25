@@ -239,12 +239,14 @@
   const t = performance.now();
   if (t - lastLook < 700) return;
   lastLook = t;
-  if (s === 'menu' || !safeHere()) return;
+  const m756 = s === 'menu' && !!(window.CLAIM756 && CLAIM756.on());   // Dec 24: the menu gets the new DOM pop-up too (no canvas one)
+  if (s === 'menu' ? !m756 : !safeHere()) return;
   const a = v17Next();
   if (a) {
-   if (!packClaim(a[0])) return showV17(a[0], a.length);
+   if (m756 || !packClaim(a[0])) return showV17(a[0], a.length);
    // a weekly challenge claim opens a pack and lands on the menu: that one waits for the menu; v27 screens behind it may still show
   }
+  if (s === 'menu') return;   // v27 opens its own screens on the menu
   try {
    const c = window.V27 && V27.claims ? V27.claims()[0] : null;
    if (c && V27.showClaim) {

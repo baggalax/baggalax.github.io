@@ -2899,7 +2899,19 @@ var __x=self.__x||(self.__x=(function(){var c=Object.create(null);return functio
   };
   return;
  }
+ // PRO (v749pro.js): renaming is part of Bagga Lax Pro. Without it everybody has his own name; what you typed stays saved and is back with PRO
+ function pro749() {
+  try {
+   if (window.__rl_no749pro || window.__rl_v124gb) return true;
+   var p = JSON.parse(localStorage.getItem('rl_pro749') || 'null');
+   return !!(p && +p.exp > 0 && +p.exp + 2592e5 > Date.now());
+  } catch (e) {
+   return true;
+  }
+ }
+ var LOCK749 = !pro749();
  function load() {
+  if (!pro749()) return blank();
   try {
    var o = JSON.parse(localStorage.getItem(KEY) || 'null');
    if (o && typeof o === 'object' && !Array.isArray(o)) {
@@ -3198,6 +3210,7 @@ var __x=self.__x||(self.__x=(function(){var c=Object.create(null);return functio
  }
  window.N31 = {
   on: true,
+  locked: LOCK749,
   KEY: KEY,
   D: D,
   ED: ED,

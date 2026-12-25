@@ -25,7 +25,7 @@
  const ST = () => { try { return Wn.V17 && V17.ST ? V17.ST() : null; } catch (e) { return null; } };
  const BY = id => (Wn.V17 && V17.BY && id) ? V17.BY[id] : null;
  const scr = () => { try { return screen; } catch (e) { return ''; } };
- const GEARK = ['helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves'];
+ const GEARK = ['helmet', 'visor', 'shell', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves'];
  function clean(e, S) {   // only real, owned items in gear slots
   const o = {};
   if (!e || typeof e !== 'object') return o;

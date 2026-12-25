@@ -342,7 +342,7 @@
   PANEL_ACT.w601buy = () => {
    const s = STf();
    if (WS.owned) return;
-   if (!s || s.chinos < PRICE) { try { V17.toast('THE WINTER PASS IS ' + PRICE + ' CHINOS - WIN GAMES FOR +10', '#ff9a8a'); } catch (e) {} return; }
+   if (!s || s.chinos < PRICE) { try { V17.toast('THE WINTER PASS IS ' + PRICE + ' CHINOS - WIN GAMES FOR +4', '#ff9a8a'); } catch (e) {} return; }
    s.chinos -= PRICE; s.stats.spent = (s.stats.spent || 0) + PRICE;
    WS.owned = true; saveWS();
    try { V17.save(); } catch (e) {}

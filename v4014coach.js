@@ -136,7 +136,7 @@
   chip: 'RENAME',
   pg: 1,
   kw: [ 'rename', 'renaming', 'edit names', 'edit name', 'change name', 'change names', 'players name', 'player name', 'player names', 'team name', 'name', 'names', 'jersey number', 'number', 'import' ],
-  a: 'HOME > EDIT NAMES. PICK A TEAM, TAP A PLAYER, TYPE A NEW NAME + NUMBER, SAVE. TEAMS AND LEAGUES TOO. MAKE IT A GOOD ONE - NOBODY BEATS MINE.'
+  a: 'HOME > EDIT NAMES (BAGGA LAX PRO). PICK A TEAM, TAP A PLAYER, TYPE A NEW NAME + NUMBER, SAVE. TEAMS AND LEAGUES TOO. MAKE IT A GOOD ONE - NOBODY BEATS MINE.'
  }, {
   id: 'online',
   chip: 'PLAY ONLINE',
@@ -217,7 +217,7 @@
   chip: 'DIMES',
   pg: 2,
   kw: [ 'dimes', 'dime', 'money', 'coins', 'coin', 'currency', 'cash', 'rich', 'get dimes', 'earn', 'sell' ],
-  a: '+10 DIMES FOR EVERY WIN, ANY MODE. WEEKLY CHALLENGES PAY TOO. HOLD AN ITEM IN THE LOCKER ROOM TO SELL IT. SPEND THEM IN THE YARD SALE. ME? I SIT ON MINE.'
+  a: '4 DIMES FOR A WIN, 2 FOR A LOSS, ANY MODE. FINISH THE GAME. WEEKLY CHALLENGES PAY TOO. HOLD AN ITEM IN THE LOCKER ROOM TO SELL IT. SPEND THEM IN THE YARD SALE. ME? I SIT ON MINE.'
  }, {
   id: 'practice',
   chip: 'PRACTICE',
@@ -965,6 +965,18 @@
   }
   return n;
  }
+ // ---- Mr. Bagga in the new player design (Dec 24): side view so his braid shows, gold helmet on the dimes next to him.
+ // Pictures: pack743/bagga.webp, ghelm.webp (newmodel/pro_art/civ.py). Kill switch window.__rl_no745bagga = the old one
+ const NB = { m: new Image(), h: new Image(), s: .178, x: 23, y: 11 }, nbOn = () => !window.__rl_no745bagga && !C.helmOn && NB.m.complete && NB.m.naturalWidth > 0 && NB.h.complete && NB.h.naturalWidth > 0;
+ NB.m.src = 'pack743/bagga.webp?v=17450'; NB.h.src = 'pack743/ghelm.webp?v=17450';
+ function drawBagga(dx, dy, k, t, talk) {
+  const s = NB.s, w = NB.m.naturalWidth, h = NB.m.naturalHeight, X = dx + NB.x * k, Y = dy + NB.y * k, u = s * k, cut = 288, br = (Math.sin(t * 2.1) * .5 + .5) * 3.2 + (talk ? 1.6 : 0);
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(NB.h, dx + 64 * k, dy + 28 * k, NB.h.naturalWidth * u * .95, NB.h.naturalHeight * u * .95);
+  g.drawImage(NB.m, 0, cut, w, h - cut, X, Y + cut * u, w * u, (h - cut) * u); g.drawImage(NB.m, 0, 0, w, cut + 4, X, Y + br * u, w * u, (cut + 4) * u);
+  if (t % 3.7 < .12) { g.fillStyle = '#cb905c'; g.fillRect(X + 134 * u, Y + (78 + br) * u, 40 * u, 46 * u); g.fillStyle = '#17100c'; g.fillRect(X + 136 * u, Y + (104 + br) * u, 36 * u, 5 * u); }
+  g.restore();
+ }
  function scene(t, talk) {
   const x = sp();
   X_ = x;
@@ -977,7 +989,7 @@
    kick: !!fl.kick,
    helmOn: !!C.helmOn
   };
-  const man = bakeMan(v);
+  const man = nbOn() ? null : bakeMan(v);
   if (man) {
    const br = Math.floor(t / 1.6) % 2 && !C.helmOn ? 1 : 0;
    const x0 = Math.round(gx(0)), y0 = Math.round(gy(0)), cut = SEAT - 1;
@@ -1057,6 +1069,7 @@
   tower(back, 19, FL - 2, 44, .12, OY - 30);
   tower(back, -37, FL, 60, .06, OY - 20);
   tower(back, 31, FL, 58, -.16, OY - 20);
+  tower(back, 37, FL, 61, .02, OY - 16); tower(back, 45, FL + 1, 63, -.02, OY - 14);   // under the gold helmet
   tower(back, -24, FL - 1, OY - 4, 0, OY - 10);
   tower(back, 22, FL - 1, OY - 3, 0, OY - 10);
   for (const cx of [ -17, -6, 5, 15 ]) tower(back, cx, FL - 1, OY + 1, 0, OY - 5);
@@ -1218,7 +1231,7 @@
   const F = coinArt();
   if (!F) return;
   const f = flick(t), rr = Math.abs(g.getTransform().a) || 1, cell = Math.max(1, Math.round(rr * .5)), img = F.sprite(F.BIG || F.SMALL, cell), size = img.width;
-  const sx = gx(HAND.c), sy = gy(HAND.r) - 3 - (f.air ? f.y : 0) + (f.kick ? -PXS : 0);
+  const nb = nbOn(), sx = nb ? NB.x + 192 * NB.s : gx(HAND.c), sy = (nb ? NB.y + 232 * NB.s : gy(HAND.r) - 3) - (f.air ? f.y : 0) + (f.kick ? -PXS : 0);
   const m = g.getTransform(), cx = m.a * (dx + sx * k) + m.e, cy = m.d * (dy + sy * k) + m.f;
   const fl = f.air ? Math.abs(Math.cos(f.u * Math.PI * 5)) : .55, h = Math.max(cell, Math.round(size * fl));
   g.save();
@@ -1272,6 +1285,7 @@
    g.drawImage(sceneBack(), 0, 0, SPW, SPH, dx, dy, dw, dh);
    drawDimes(dx, dy, k, t, false);
    g.drawImage(img, 0, 0, SPW, SPH, dx, dy, dw, dh);
+   if (nbOn()) drawBagga(dx, dy, k, t, talk);
    drawDimes(dx, dy, k, t, true);
    LOG.trophies = (LOG.trophies || 0) + frontTrophies(dx, dy, k);
    drawFlick(dx, dy, k, t);

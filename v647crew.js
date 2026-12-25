@@ -107,8 +107,8 @@
  const names = () => { if (NAME.size) return NAME; for (const id in ART) { const it = BY()[id]; if (it && it.n) NAME.set(String(it.n).toUpperCase().trim(), id); } return NAME; };
 
  /* ---------- CARD: K604.draw gets the new art for any crew spec ---------- */
- function cardArt(id, sil) { const o = IMG[id]; return o ? (sil ? o.cardS : o.card) : null; }
- LOG.art = (id, sil) => (off() ? null : cardArt(id, sil));   // v650crewlob: the crew member's front sprite (card art canvas) for the lobby crew stop
+ function cardArt(id, sil) { const h = Wn.CREW751 && CREW751.crew(id, sil); if (h) return h; const o = IMG[id]; return o ? (sil ? o.cardS : o.card) : null; }
+ LOG.art = (id, sil) => { const o = IMG[id]; return off() || !o ? null : sil ? o.cardS : o.card; };   // v650crewlob: the crew member's front sprite (card art canvas) for the lobby crew stop
  function specId(s) {
   if (!s) return null;
   const crewish = s.kind === 'crew' || s.kind === 'x636c' || /CREW/.test(String(s.label || ''));
@@ -143,7 +143,7 @@
    const id = idOfEl(el); if (!id || OWN.has(id) || !has(id)) return;
    const im = el.querySelector(':scope > img.k604i'); if (!im) return;
    if (off()) { if (el.__x647o && im.getAttribute('src') !== el.__x647o) { im.src = el.__x647o; } if (el.classList.contains('x647c')) el.classList.remove('x647c'); return; }
-   const sil = el.classList.contains('lk'), key = id + (sil ? 's' : 'n') + '|' + k;
+   const sil = el.classList.contains('lk'), key = id + (sil ? 's' : 'n') + (Wn.CREW751 && CREW751.crew(id, sil) ? 'H' : '') + '|' + k;
    let u = CU.get(key);
    if (!u) {
     const K = Wn.K604; if (!K || !K.specOf || !K.draw) return;
@@ -189,7 +189,7 @@
      if (arguments.length === 5 && img && img.width) {   // one call per crew (raw 20x22, or K604's bench-scaled sprite)
       let cur = list; try { cur = V17.sidelineCrew18() || list; } catch (e) {}   // the crew being drawn right now (v600crew74 draws one list per bench)
       const key = cur.map(q => q.id).join(','); if (key !== lk) { lk = key; n = 0; }
-      const c = cur[n++], o = c && IMG[c.id];
+      const c = cur[n++], o = c && IMG[c.id]; if (c && Wn.CREW751 && CREW751.side(ctx, c.id, a + w / 2, b + h, w === 20 && h === 22)) { LOG.side++; return; }
       if (o && o.icon && BY()[c.id]) {
        LOG.side++;
        if (w === 20 && h === 22) return di.call(this, o.icon, a, b, 20, 22);
@@ -207,6 +207,7 @@
  /* ---------- wiring ---------- */
  let mo = null;
  function scanCards() { try { D.querySelectorAll('.k604').forEach(fixCard); } catch (e) { fail('scan', e); } }
+ LOG.rescan = () => { try { scanCards(); } catch (e) {} };
  function ready() {
   LOG.ready = true;
   try { hookDraw(); hookSide(); paintIcons(); } catch (e) { fail('ready', e); }

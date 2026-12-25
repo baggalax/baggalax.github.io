@@ -442,9 +442,10 @@ const C30 = (() => {
  };
  const prevCache = new Map;
  function previewUrl(pos, skin, braid) {
-  const key = pos + skin + (braid ? 1 : 0);
+  const key = pos + skin + (braid ? 1 : 0) + (window.PRO730 && PRO730.on() ? 'P' : '');
   let u = prevCache.get(key);
   if (u) return u;
+  if (window.PRO730 && PRO730.on() && PRO730.pic) { const h = PRO730.pic(pos === 'G' ? 'g_idle' : pos === 'D' || pos === 'LSM' ? 'pole_idle' : 'idle', GRAY, null, { gk: pos === 'G', skin: skin, pl: braid ? { id: 'c30prevb', pos: pos } : null, fits: [[32, 32, 31]] }); if (h) { u = h.toDataURL(); if (!h.wait) prevCache.set(key, u); else setTimeout(() => { try { panelDirty(); } catch (e) {} }, 250); return u; } }
   const c = document.createElement('canvas');
   c.width = 32;
   c.height = 32;
@@ -516,7 +517,7 @@ const C30 = (() => {
   const rat = '<span><b>RATINGS:</b> ' + keys.map(k => k.toUpperCase() + ' ' + p.r[k]).join('  ') + '</span>';
   const wrap = inner => '<div class="pop17" data-a="v22close" data-v="bg"><div class="pbox17" data-a="v17noop" id="c30pop">' + inner + '</div></div>';
   if (d.made) {
-   return wrap('<div class="pt17" style="color:' + col + '">' + esc(p.n.toUpperCase()) + '</div><div class="pcard17">' + V22.cardHtml22(pid) + '<div class="pi17">' + '<span><b>' + RARN[r] + '</b> CUSTOM PLAYER CARD - ' + esc(POS_NAMES[p.pos] || p.pos) + ' - OVR ' + p.ovr + '</span>' + rat + '<span><b>LOOK:</b> ' + SKN[d.skin] + ' SKIN - ' + (d.braid ? 'BRAID' : 'NO BRAID') + '</span>' + '<span><b>FROM:</b> ' + esc(fromTxt(c)) + (c.at ? ' - ' + new Date(c.at).toLocaleDateString() : '') + '</span>' + '<span><b style="color:#7dff7a">LOCKED: HIS NAME, SKIN + BRAID ARE SET FOREVER. ' + esc(V22.CARDLINE || '') + '</b></span>' + (window.V28 && V28.popLine ? V28.popLine(pid) : '') + '</div></div><div class="row" style="justify-content:center">' + (window.V28 && V28.popBtn ? V28.popBtn(pid) : '') + btn('CLOSE', 'v22close', null, 'g') + '</div>');
+   return wrap('<div class="pt17" style="color:' + col + '">' + esc(p.n.toUpperCase()) + '</div><div class="pcard17">' + V22.cardHtml22(pid) + '<div class="pi17">' + '<span><b>' + RARN[r] + '</b> CUSTOM PLAYER CARD - ' + esc(POS_NAMES[p.pos] || p.pos) + ' - OVR ' + p.ovr + '</span>' + rat + '<span><b>LOOK:</b> ' + SKN[d.skin] + ' SKIN - ' + (window.HAIR748 && HAIR748.nameOf ? HAIR748.nameOf(pid) : d.braid ? 'BRAID' : 'NO BRAID') + '</span>' + '<span><b>FROM:</b> ' + esc(fromTxt(c)) + (c.at ? ' - ' + new Date(c.at).toLocaleDateString() : '') + '</span>' + '<span><b style="color:#7dff7a">HIS NAME + SKIN ARE LOCKED IN. ' + esc(V22.CARDLINE || '') + '</b></span>' + (window.V28 && V28.popLine ? V28.popLine(pid) : '') + '</div></div><div class="row" style="justify-content:center">' + (window.V28 && V28.popBtn ? V28.popBtn(pid) : '') + btn('CLOSE', 'v22close', null, 'g') + '</div>');
   }
   if (UI.pid !== pid) {
    UI.pid = pid;
@@ -529,7 +530,7 @@ const C30 = (() => {
   const prev = '<div class="c17 r' + r + '" aria-label="PREVIEW"><div class="art"><img alt="" src="' + previewUrl(p.pos, UI.skin, UI.braid) + '"></div><div class="nm">' + esc(cleanName(UI.name) || 'CUSTOM') + '</div><div class="rr">' + RARN[r] + ' - ' + p.ovr + '</div><div class="role17">' + esc(p.pos) + ' - CUSTOM</div></div>';
   const head = '<span><b>' + RARN[r] + '</b> CUSTOM PLAYER CARD - ' + esc(POS_NAMES[p.pos] || p.pos) + ' - OVR ' + p.ovr + '</span>';
   if (UI.step === 'confirm') {
-   return wrap('<div class="pt17" style="color:' + col + '">LOCK HIM IN?</div><div class="pcard17">' + prev + '<div class="pi17">' + head + '<span><b>NAME:</b> ' + esc(cleanName(UI.name)) + '</span><span><b>SKIN:</b> ' + SKN[UI.skin] + '</span><span><b>BRAID:</b> ' + (UI.braid ? 'YES' : 'NO') + '</span>' + '<span><b style="color:#ff9a8a">ONCE YOU CONFIRM, HIS NAME, SKIN + BRAID CAN NEVER BE CHANGED.</b></span></div></div>' + '<div class="row" style="justify-content:center">' + btn('LOCK HIM IN', 'c30lock', null, 'y') + btn('BACK', 'c30back', null, 'g') + '</div>');
+   return wrap('<div class="pt17" style="color:' + col + '">LOCK HIM IN?</div><div class="pcard17">' + prev + '<div class="pi17">' + head + '<span><b>NAME:</b> ' + esc(cleanName(UI.name)) + '</span><span><b>SKIN:</b> ' + SKN[UI.skin] + '</span><span><b>BRAID:</b> ' + (UI.braid ? 'YES' : 'NO') + '</span>' + '<span><b style="color:#ff9a8a">ONCE YOU CONFIRM, HIS NAME + SKIN CAN NEVER BE CHANGED. HAIR CAN CHANGE WITH PRO.</b></span></div></div>' + '<div class="row" style="justify-content:center">' + btn('LOCK HIM IN', 'c30lock', null, 'y') + btn('BACK', 'c30back', null, 'g') + '</div>');
   }
   const sw = SKN.map((nm, i) => {
    const t = RL12.SKIN[i] || RL12.SKIN[0];

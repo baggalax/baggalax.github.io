@@ -53,6 +53,7 @@
                 crown: { a: '#ffcc33', b: '#000000', d: '#a6d8f7', e: '#4a6f8e', f: '#ffffff', g: '#d2bc8a', h: '#e0ac7c', i: '#7a4f2a' } };
  const icons = new Map;
  function iconUrl(w, hm) {
+  if (window.UNI753) { const u7 = UNI753.fit(w, hm); if (u7) return u7; } 
   const key = w + '|' + hm; if (icons.has(key)) return icons.get(key);
   let u = '';
   try {

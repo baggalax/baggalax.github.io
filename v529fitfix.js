@@ -45,6 +45,7 @@
  const FC = { whale: { j: '#ff8cc6', t: '#1d2a5e', l: '#1d2a5e', s: '#d2bc8a' }, crown: { j: '#a6d8f7', t: '#4a6f8e', l: '#ffffff', s: '#d2bc8a' } };
  const icons = new Map;
  function iconUrl(w, hm) {
+  if (window.UNI753) { const u7 = UNI753.fit(w, hm); if (u7) return u7; } 
   const key = w + '|' + hm; if (icons.has(key)) return icons.get(key);
   let u = '';
   try {

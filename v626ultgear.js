@@ -16,7 +16,7 @@
  const L = W.ULTG626 = { hero: 0, game: 0, filled: 0, err: [] };
  const fail = (w, e) => { if (L.err.length < 10) L.err.push(w + ': ' + String(e && e.message || e).slice(0, 160)); };
  const off = () => !!(W.__rl_no626ultgear || W.__rl_v124gb);
- const K = ['helmet', 'visor', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves'];
+ const K = ['helmet', 'visor', 'shell', 'collar', 'chest', 'legs', 'cleats', 'stick', 'tape', 'throat', 'pads', 'gloves'];
  const ucur = () => { try { const U = W.COL25 && COL25.ucur && COL25.ucur(); return U && U.team && U.phase !== 'done' ? U : null; } catch (e) { return null; } };
  const ulPage = () => { try { return screen === 'menu' && !!W.M37 && M37.page === 'ul615' && !!ucur(); } catch (e) { return false; } };
  function look(pid, U) {

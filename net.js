@@ -1313,7 +1313,8 @@
    rect(x, 2, 94, 24, mine ? '#1f4a52' : '#1a2430');
    rect(x, 2, 94, 2, tid ? accent(T(tid)) : '#3a4a55');
    const nm = dn(cleanName(label === 'HOME' ? st.hname : st.gname));
-   text((nm || label) + (mine ? ' (YOU)' : ''), cx, 5, 1, '#8fe3f0', 'center');
+   const pb = window.NAME750 ? mine ? NAME750.mine() : NAME750.ofLob(host ? st.g17 : st.h17) : null;   // PRO: username banner + name color
+   if (!(nm && pb && NAME750.name(nm + (mine ? ' (YOU)' : ''), cx, 5, 1, 'center', pb, { min: 88, max: 92 }))) text((nm || label) + (mine ? ' (YOU)' : ''), cx, 5, 1, '#8fe3f0', 'center');
    if (tid) text(T(tid).name, cx, 12, 1, '#fff', 'center'); else text(host && label === 'AWAY' ? 'WAITING...' : '-', cx, 12, 1, '#7f9aa6', 'center');
    text(ready ? 'READY' : 'NOT READY', cx, 19, 1, ready ? '#7dff7a' : '#ff9a8a', 'center');
   };
@@ -4168,7 +4169,7 @@
   if (N.link && screen !== 'final') drawNet();
   if (N.inGame && screen !== 'final') {
    const on = oppName();
-   if (on) text('VS ' + dn(on), W - 4, H - 31, 1, '#cfe', 'right');
+   if (on && !(window.NAME750 && NAME750.name('VS ' + dn(on), W - 6, H - 31, 1, 'right', NAME750.opp()))) text('VS ' + dn(on), W - 4, H - 31, 1, '#cfe', 'right');
   }
   if (N.link && N.link.weak && !N.dc && screen !== 'final') {
    const s = 'CONNECTION SLOW - HOLD ON...';

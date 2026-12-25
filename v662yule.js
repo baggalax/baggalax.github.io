@@ -21,7 +21,7 @@
  const LOG = { err: [], buys: 0, copies: 0, cards: 0, last: null };
  const fail = (w, e) => { if (LOG.err.length < 30) LOG.err.push(w + ': ' + String(e && e.message || e).slice(0, 180)); };
  const off = () => !!(Wn.__rl_no662yule || Wn.__rl_v124gb);
- const ID = 'crew_dc_x662yule', SLOT = 'dc', COST = 60, LID = 'ys662', MARK = 'ys662';
+ const ID = 'crew_dc_x662yule', SLOT = 'dc', COST = 100, LID = 'ys662', MARK = 'ys662';
  // Charlie: every place that describes him says he COPIES the opponent's crew (they keep theirs); never the DC slot's boost
  const DESC = "COPIES YOUR OPPONENT'S CREW ABILITY. AT GAME START YOUR TEAM GETS THE SAME CREW BOOSTS THEY HAVE (THEY KEEP THEIRS). NO BOOST OF HIS OWN.";
  const ROLE = "CREW THIEF - COPIES OPPONENT'S CREW", WHATIS = 'LEGENDARY CREW.';
@@ -115,18 +115,18 @@
   const w0 = x1 - x0 + 1, h0 = y1 - y0 + 1, ph = Math.round(h0 * .5), pw = Math.round(w0 * .26), c2 = D.createElement('canvas');
   c2.width = w0 + 2 + pw * 2; c2.height = h0 + 2 + ph; const x2 = c2.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(src, x0, y0, w0, h0, 1 + pw, 1 + ph, w0, h0);
   Object.assign(s, { pal: 'AA', bpal: 'L', banner: ['#1f7a32', '#ffffff', '#c8202a'], dark: ['#3a0a12', '#082414'], halo: '#ffffff', artedge: '#ffffff', c1: '#c8202a', c2: '#1f7a32', tags: [],
-   first: 'YULE SNATCHER', last: '', ab: 'CREW THIEF', pos: 'CRW', label: 'LEGENDARY CREW', rar: 2, rr605: 1, sil: !!sil, art: c2, artFeet: 1, artKey: null });
+   first: 'YULE SNATCHER', last: '', ab: 'CREW THIEF', pos: 'CRW', label: 'LEGENDARY CREW', rar: 2, rr605: 1, sil: !!sil, art: Wn.CREW751 && CREW751.crew(ID, sil) || c2, artFeet: 1, artKey: null });
   const c = KK.draw(s);
   try { if (!sil && Wn.X631 && X631.candy) X631.candy(c); } catch (e) { fail('candy', e); }
   if (sil) { const x = c.getContext('2d'); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }
-  const u = c.toDataURL(); CU.set(key, u); LOG.cards++; return u;
+  const u = c.toDataURL(); if (!Wn.CREW751 || s.art.hi || CREW751.ready) CU.set(key, u); LOG.cards++; return u;
  }
  /* ================= MR. BAGGA: mascot plate (purple + gold), gold window, legendary glow + shine ================= */
  const SP = 'CU30-BAGGA02M01MRp_BAGGA', BU = new Map();
  function baggaCard(el) {
   const sil = el.classList.contains('lk'), key = sil ? 's' : 'n'; if (BU.has(key)) return BU.get(key);
   const KK = Wn.K604; if (!KK || !KK.specOf || !KK.draw) return null;
-  const s = KK.specOf(el); if (!s) return null;
+  const s = KK.specOf(el); if (!s || s.art && s.art.wait) return null;
   const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), hex = v => '#' + v.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
   const mix = (p, q, t) => { const A = hx(p), B = hx(q); return hex(A.map((v, i) => v + (B[i] - v) * t)); }, sh = (c, f) => hex(hx(c).map(v => Math.min(255, Math.floor(v * f))));
   const L = '#ffcc33', dark = [mix(sh(L, .45), '#202a33', .4), mix(sh(L, .22), '#121a21', .4)];

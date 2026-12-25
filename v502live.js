@@ -280,8 +280,8 @@
   pack_pc38r: [ 'RARE PLAYER PACK', 70, 'Player cards, a rare guaranteed.' ],
   pack_pc38l: [ 'LEGENDARY PLAYER PACK', 120, 'Player cards.' ],
   pack_cu38: [ 'CUSTOM CARD PACK', 65, 'Custom player cards.' ],
-  pack_relax: [ 'RELAX PAL', 30, 'The legendary chirp. Buy once.' ],
-  pack_fit45: [ 'THE WHALE OR THE CROWN', 200, 'Pick one uniform. The other locks.' ],
+  pack_relax: [ 'RELAX PAL', 70, 'The legendary chirp. Buy once.' ],
+  pack_fit45: [ 'THE WHALE OR THE CROWN', 240, 'Pick one uniform. The other locks.' ],
   pack_halloween: [ 'HALLOWEEN PACK', 15, 'Orange stick, Spooky stick, tape, cleats, Waterdogs and Archers Halloween uniforms, White Ghost and Skeleton. 72 hours from the first open, then it leaves. Owned pieces stay.' ],
   pack_vets489: [ 'VETERANS DAY HONOR PACK', 10, 'Six service teams, their uniforms (camo, fighter pilot, astronaut, galaxy), honor sticks, and the Veterans tournament. 96 hours from the first open.' ]
  };
