@@ -256,8 +256,8 @@
    spec: bt || (m ? [m[1], Math.max(0, Math.min(.999, +m[2] || 0))] : null), shot: shotE(p), wind: windOf(p) >= 0 ? windOf(p) : otsAim(p) ? 1 : -1, moving: moving, fast: fast, save: sv ? String(p.saveFr || 'save_side') : '', sideSave: goalieSide(p) ? 1 : -1, pass: pass };
  }
  function lookOfP(p, kit, tone, bare) {
-  let gr = null; try { gr = V17.gearOfP(p.pl, kit); } catch (e) {}
-  const pid = p.pl && p.pl.id; return tewOf(pid, CH().look(kit, tone, gr, { pid: pid, box: isBoxGame(), gk: keeper(p), num: numOfPl(p.pl), clause: clausePl(pid), mas: masOf(kit), bare: !!bare }));
+  let gr = null; try { gr = V17.gearOfP(p.pl, kit, p); } catch (e) {}
+  const pid = p.pl && p.pl.id; return tewOf(pid, CH().look(kit, tone, gr, { pid: pid, opp: !Wn.__rl_no1226side && /^[DC]$/.test(p.team || '') ? 1 : 0, box: isBoxGame(), gk: keeper(p), num: numOfPl(p.pl), clause: clausePl(pid), mas: masOf(kit), bare: !!bare }));
  }
  let curTew = false; const tewOf = (pid, L) => { curTew = glowPid(pid); return L; };   // read by the next drawFrame
 
@@ -327,6 +327,9 @@
   if (!on() || inBase) return null; const pl = typeof pid === 'object' ? pid : PP(pid); if (!pl || !kit) return null;
   const gk = pl.pos === 'G', nm = gk ? (box ? 'bxgoalie_kneel_front' : 'g_idle') : box ? 'bx_idle' : pl.pos === 'D' || pl.pos === 'LSM' ? 'pole_idle' : 'idle';
   let gr = null, sk = 0, sc = null; try { gr = V17.gearOfP(pl, kit); } catch (e) {} try { sk = skinOf(pl); } catch (e) {} try { sc = stickColsP({ x: 0, y: 0, pl: pl }); } catch (e) {}
+  // Dec 25 (Charlie: 'All-American cards draw the stick the player has on that card, it should just be the normal stick, check all
+  // types of cards'): every card shows the normal stick - no equipped / card stick, no tape. Kill: __rl_no1225cardstk
+  if (!Wn.__rl_no1225cardstk) { if (gr) { gr = Object.assign({}, gr); delete gr.stick; delete gr.tape; } sc = null; }
   return pic(nm, kit, gr, { box: box, gk: gk, skin: sk, num: numOfPl(pl), pl: pl, sc: sc, sil: sil, fits: [[32, 32, 31], [48, 40, 38]] });
  }
  // one item on a player (shop / pass / locker previews): a canvas that finishes itself when the item picture has loaded
@@ -555,6 +558,18 @@
     { let sy0 = 1e9, sy1 = -1, xa = 1e9, xb = -1; for (const q of shaft) { sy0 = Math.min(sy0, q[1]); sy1 = Math.max(sy1, q[1]); xa = Math.min(xa, q[0]); xb = Math.max(xb, q[0]); }
       // only gaps with shaft above AND below in the same column (a jogging shaft is not thickened)
       if (xb - xa <= 7) for (let xx = xa; xx <= xb; xx++) { let last = -1, gap = []; for (let y = sy1; y >= sy0; y--) { const i = (y * W2 + xx) * 4; if (d[i + 3]) { if (last >= 0 && gap.length && gap.length <= 24) for (const gy of gap) { const o = (gy * W2 + xx) * 4; d[o] = d[last]; d[o + 1] = d[last + 1]; d[o + 2] = d[last + 2]; d[o + 3] = d[last + 3]; pts.push([xx, gy]); shaft.push([xx, gy]); } gap = []; last = i; continue; } if (last >= 0) gap.push(y); } } }
+    // Dec 27 (Charlie: 'the glow around the glow stick looks cut off in some places'): the baked glow ring only survived where its
+    // blended colour still read as the glow tint or sat beside the stick, so over the helmet / jersey of the old picture it had
+    // straight-edged holes. Glow sticks: the leftover ring is taken off and an even see-through ring is drawn all round the
+    // solid stick (the approved lobby-hero glow: 2 half-px rings, .5 / .22); the soft blur in stickAt still goes on top. Kill: __rl_no1227glow
+    if (!Wn.__rl_no1227glow && GL) { try { const sp7 = sid && V17.stickPal16 && V17.stickPal16(sid); if (sp7 && sp7.glow && !sp7.flame) {
+     const N7 = W2 * H2, solid = new Uint8Array(N7), gn = Math.hypot(GL[0], GL[1], GL[2]) || 1;
+     const inSP = i => { for (const c of SP) if (Math.abs(c[0] - d[i]) + Math.abs(c[1] - d[i + 1]) + Math.abs(c[2] - d[i + 2]) <= 36) return true; return false; };
+     const tint = i => (d[i] * GL[0] + d[i + 1] * GL[1] + d[i + 2] * GL[2]) / ((Math.hypot(d[i], d[i + 1], d[i + 2]) * gn) || 1) > .99;
+     for (let k = 0; k < N7; k++) { const i = k * 4; if (!d[i + 3]) continue; if (!inSP(i) && tint(i)) d[i + 3] = 0; else solid[k] = 1; }
+     const lv = new Map; for (let k = 0; k < N7; k++) { if (!solid[k]) continue; const x7 = k % W2, y7 = (k / W2) | 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X7 = x7 + a, Y7 = y7 + b; if (X7 < 0 || Y7 < 0 || X7 >= W2 || Y7 >= H2) continue; const k2 = Y7 * W2 + X7; if (solid[k2]) continue; const dd = Math.max(Math.abs(a), Math.abs(b)) + (Math.abs(a) + Math.abs(b) > 3 ? 1 : 0); if (dd > 2) continue; const o7 = lv.get(k2); if (!o7 || dd < o7) lv.set(k2, dd); } }
+     lv.forEach((dd, k) => { const i = k * 4; d[i] = GL[0]; d[i + 1] = GL[1]; d[i + 2] = GL[2]; d[i + 3] = dd === 1 ? 128 : 56; });
+    } } catch (e7) { fail('glow1227', e7); } }
     o2.putImageData(im, 0, 0);
     const hc = head.reduce((a2, q) => [a2[0] + q[0], a2[1] + q[1]], [0, 0]).map(v => v / head.length);
     let bt = shaft[0], bd = -1; for (const q of shaft) { const dd = (q[0] - hc[0]) ** 2 + (q[1] - hc[1]) ** 2; if (dd > bd) { bd = dd; bt = q; } }   // butt = shaft end farthest from the head
@@ -586,7 +601,12 @@
  }
  // one resample pass: the stick laid along ang (screen radians) from its butt, its tip at tipLen (source px); the shaft
  // between butt and throat is stretched / squeezed, the head is copied as drawn. Majority of 6x6 samples per pixel.
- const rots = new Map;
+ const rots = new WeakMap;   // Dec 26 (Charlie: 'my game keeps crashing back to the loading screen, mostly looking through public profiles'):
+ // every stick of every profile kept up to 8 turned pictures, each with an 8x copy (~3 MB), and nothing was ever let go: 36 profiles
+ // held ~1.2 GB and iOS closed the app. Now at most RMAX turned sticks are kept for the whole game, least used go first and their
+ // pictures are emptied at once. Kill: __rl_no1226rot (old unlimited cache)
+ const RALL = new Map, RMAX = 28; let rseq = 0;
+ function rFree(r) { try { const u = r.c.__u8; if (u) { if (u.__gsc) { u.__gsc.width = u.__gsc.height = 0; u.__gsc = null; } u.width = u.height = 0; r.c.__u8 = null; } r.c.width = r.c.height = 0; r.a = null; r.__fl = null; } catch (e) {} }
  // RotSprite source: the stick's opaque box upscaled 8x with Scale2x (EPX) three times (keeps pixel-art shapes when turned)
  function up8(S) {
   if (S.up) return S.up;
@@ -633,7 +653,7 @@
   const key = Math.round(ang * 200) + '|' + Math.round(tl * 2);
   let cache = rots.get(S); if (!cache) { cache = new Map; rots.set(S, cache); }
   let r = cache.get(key);
-  if (r) return r;
+  if (r) { if (!Wn.__rl_no1226rot && r.__id) { RALL.delete(r.__id); RALL.set(r.__id, [cache, key, r]); } return r; }
   const sw = S.c.width, sh = S.c.height, sd = S.a, ux = S.u[0], uy = S.u[1], px0 = -uy, py0 = ux;
   const hl = S.tip - S.throat, thT = tl - hl, a0 = Math.atan2(S.u[1], S.u[0]);
   let rot = ang - a0; while (rot > Math.PI) rot -= 2 * Math.PI; while (rot < -Math.PI) rot += 2 * Math.PI;
@@ -659,7 +679,8 @@
   }
   ox.putImageData(im, 0, 0);
   r = { c: out, b: [R, R], a: d, w: W2 };
-  cache.set(key, r); if (cache.size > 8) cache.delete(cache.keys().next().value);
+  cache.set(key, r); if (cache.size > 8) { const k0 = cache.keys().next().value, r0 = cache.get(k0); cache.delete(k0); if (!Wn.__rl_no1226rot && r0) { RALL.delete(r0.__id); rFree(r0); } }
+  if (!Wn.__rl_no1226rot) { r.__id = ++rseq; RALL.set(r.__id, [cache, key, r]); while (RALL.size > RMAX) { const [id, e] = RALL.entries().next().value; RALL.delete(id); if (e[0].get(e[1]) === e[2]) e[0].delete(e[1]); rFree(e[2]); } }
   return r;
  }
  const alphaOf = c => { if (!c.__al) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; c.__al = a; } return c.__al; };
@@ -757,10 +778,12 @@
  }
  // Dec 24 (Charlie: 'tape is really blocky on goalie shafts, it should be the size of the shaft'): the tape is as wide as the shaft
  // really is in the picture (it used the widest spot, so a leaning goalie shaft got tape twice as thick). -> [top, width] in stick px. Kill: __rl_no1224tpw
+ // Dec 25 (Charlie: 'tape is a lot bigger on glow sticks and cyclones, it counts the glow as the shaft'): only solid shaft pixels
+ // count, the see-through glow around a glow / cyclone / flame stick doesn't. Kill: __rl_no1225tpg
  function shaftBand(R0, S, n) {
   const sw = S.sw || 2; if (Wn.__rl_no1224tpw) return [0 + (S.sw ? 0 : -1), sw]; if (R0.__bd) return R0.__bd;
   const W = R0.w, d = R0.a, x0 = Math.round(R0.b[0]), y0 = Math.round(R0.b[1]), m = new Map; let best = null, bn = 0;
-  for (let x = x0 + 1; x < x0 + Math.max(4, n); x++) { let a = -1, b = -1; for (let y = y0 - 9; y <= y0 + 9; y++) if (d[(y * W + x) * 4 + 3] > 40) { if (a < 0) a = y; b = y; } if (a < 0) continue; const k = a + ',' + b, c = (m.get(k) || 0) + 1; m.set(k, c); if (c > bn) { bn = c; best = [a - R0.b[1], b - a + 1]; } }
+  for (let x = x0 + 1; x < x0 + Math.max(4, n); x++) { let a = -1, b = -1; for (let y = y0 - 9; y <= y0 + 9; y++) if (d[(y * W + x) * 4 + 3] > (Wn.__rl_no1225tpg ? 40 : 200)) { if (a < 0) a = y; b = y; } if (a < 0) continue; const k = a + ',' + b, c = (m.get(k) || 0) + 1; m.set(k, c); if (c > bn) { bn = c; best = [a - R0.b[1], b - a + 1]; } }
   return (R0.__bd = best || [S.sw ? 0 : -1, sw]);
  }
  function stickAt(gx, S, b, t, sc, gkHead, tape) {   // the equipped stick as an image from b to t (device px), sc = device px per sprite px
@@ -898,7 +921,8 @@
      // Dec 24 (Charlie: 'helmet items are making players shrink'): the size is set by the man without hats / antlers / ears, so a
      // hat never changes how big he is (a tall hat may reach up under the bar). Kill: __rl_no1224hat
      let F0 = F1; if (F1 && !Wn.__rl_no1224hat) try { F0 = CH().figure(figOf(nm), CH().look(kit, skin, null, { pid: pid, box: box, gk: isG, num: '', mas: masOf(kit) })) || F1; } catch (e4) {}
-     if (F0) A = Math.min(A, (fy - (side ? 55 : 32)) / (F0.g0 - F0.top));   // the man stays under the top bar / plates
+     const top1227 = side && Wn.__vsTop1227 != null && !Wn.__rl_no1227big ? Wn.__vsTop1227 : null;   // Dec 27 (Charlie: bigger pregame players): the VS screens pass where their labels end
+     if (F0) A = Math.min(A, (fy - (side ? (top1227 != null ? top1227 : 55) : 32)) / (F0.g0 - F0.top));   // the man stays under the top bar / plates
      const gho = Wn.GHO16 && GHO16.on && GHO16.on() && pl && pl.gho16 && GHO16.flame;
      if (gho) try { GHO16.flame(footX, feetY, k, t, 0); } catch (e) {}
      const info = drawHero(g, nm, Lk, footX, fy, A, S, mirror, alpha, o);
@@ -919,7 +943,8 @@
     try {
      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(Math.round(x - 8 * k), seatY + 11 * k / 2 - 1, Math.round(16 * k), 2);
      let S2 = null; try { S2 = classicStick('A', false, kit, skin, null); } catch (e2) {}
-     drawHero(g, lobbyBox() ? 'sitbox' : 'sitfield', CH().look(kit, skin, null, { box: lobbyBox(), num: '' }), x, seatY + 11.2 * k / 2, .396 * k * 70 / 432, S2, false, null, { an: idleMoves(20 + Math.round(x) % 13, false) });
+     const sp = !Wn.__rl_no1226sit && !gray && Wn.__v17sit || null; let sg = null; if (sp) try { sg = V17.heroGear && V17.heroGear(sp, kit); if (sg) { sg = Object.assign({}, sg); delete sg.stick; delete sg.tape; } } catch (e3) {}   // Dec 26 (Charlie: a profile shows all of his players' items): the men on the bench wear their own gear, hair and mascot
+     drawHero(g, lobbyBox() ? 'sitbox' : 'sitfield', CH().look(kit, skin, sg, { box: lobbyBox(), num: '', pid: sp, clause: clausePl(sp), mas: sp ? masOf(kit) : null }), x, seatY + 11.2 * k / 2, .396 * k * 70 / 432, S2, false, null, { an: idleMoves(20 + Math.round(x) % 13, false) });
      if (gray && typeof lobbyLock === 'function') lobbyLock(x, seatY - 24, 1); ST.sit++; return;
     } catch (e) { fail('sit', e); return S0.apply(this, arguments); }
    };
@@ -998,7 +1023,7 @@
   XP.setTransform.call(x, HR, 0, 0, HR, 0, 0);
  }
  setInterval(() => { try { if (Wn.__rl_no1224hipv || !on()) return; for (const cv of document.querySelectorAll('canvas[class*="cprev"]')) hiPrev(cv); } catch (e) { fail('hipv', e); } }, 120);
- Wn.PRO730 = { onCanvas: onCanvas, stopA: stopA, scl: () => K * SZ, body: body, card: card, pic: pic, gearPic: gearPic, ST: ST, on: () => on(), pref: getPref, set: setPref, ready: () => ready, busy: () => soon(), load: load, cstick: classicStick, drawHero: drawHero, drawFrame: drawFrame, envOf: envOf, lookOfP: lookOfP, clear: () => { scaledC.clear(); cstk.clear(); stableS.clear(); fits.clear(); if (CH()) CH().clear(); } };
+ Wn.PRO730 = { onCanvas: onCanvas, stopA: stopA, scl: () => K * SZ, body: body, card: card, pic: pic, gearPic: gearPic, ST: ST, on: () => on(), pref: getPref, set: setPref, ready: () => ready, busy: () => soon(), load: load, cstick: classicStick, drawHero: drawHero, drawFrame: drawFrame, envOf: envOf, lookOfP: lookOfP, masOf: masOf, clausePl: clausePl, clear: () => { scaledC.clear(); cstk.clear(); stableS.clear(); fits.clear(); if (CH()) CH().clear(); } };
  if (killed()) return;
  install();
  // other add-ons re-wrap some of these later: keep ours on top

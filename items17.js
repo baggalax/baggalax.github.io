@@ -2526,12 +2526,22 @@ const V17 = (() => {
   }
   return out;
  }
- const gearOfP = (pl, kit) => ghoLook(pl, (pl && pl.leg ? (window.V361 ? V361.legGame(pl, LEG20_GEAR[pl.id] || null) : LEG20_GEAR[pl.id]) || null : null) || game && game.g17 && pl && game.g17.gear[pl.id] || null, kit);
+ // Dec 26 (Charlie: 'he had my lettuce hair on his player' / 'online each player shows his own owner's items, even when both teams
+ // have the same player'): items were kept by player id, so when both teams had the same card the 2nd team's items went on BOTH.
+ // Now a player on the field (ent, or the one being drawn) wears his own side's items. Kill: __rl_no1226side
+ const sideOfE = e => !e || !e.team ? null : /^[OU]$/.test(e.team) ? 0 : /^[DC]$/.test(e.team) ? 1 : null;
+ function twoSided(pid) { const X = game && game.g17; return !!(X && X.used && X.used[0] && X.used[1] && X.used[0].includes(pid) && X.used[1].includes(pid)); }
+ function gearRaw(pl, ent) {
+  const X = game && game.g17; if (!X || !pl) return null;
+  if (!window.__rl_no1226side && twoSided(pl.id)) { const e = ent || (window.__v17p && window.__v17p.pl === pl ? window.__v17p : null), s = sideOfE(e); if (s != null) { const L = X.L[s]; return L && L.gear && L.gear[pl.id] || null; } }
+  return X.gear[pl.id] || null;
+ }
+ const gearOfP = (pl, kit, ent) => ghoLook(pl, (pl && pl.leg ? (window.V361 ? V361.legGame(pl, LEG20_GEAR[pl.id] || null) : LEG20_GEAR[pl.id]) || null : null) || gearRaw(pl, ent), kit);
  function crewOfSide(i) {
   return game && game.g17 && game.g17.L[i] ? game.g17.L[i].crew || {} : {};
  }
  function catchAdj(p, o) {
-  const gr = gearOfP(p && p.pl);
+  const gr = gearOfP(p && p.pl, null, p);
   if (!gr || !gr.visor || game.night || !game.g17.fx) return o;
   const it = BY[gr.visor];
   if (!it || !it.eff) return o;
@@ -2541,7 +2551,7 @@ const V17 = (() => {
   return o;
  }
  function concBlock(p) {
-  const gr = gearOfP(p && p.pl);
+  const gr = gearOfP(p && p.pl, null, p);
   if (!gr || !gr.collar || !game.g17.fx) return false;
   const it = BY[gr.collar];
   if (!it || !it.eff || R17() >= it.eff.conc) return false;
@@ -2559,7 +2569,7 @@ const V17 = (() => {
  function injMul(p) {
   if (!window.__rl_no27trainer && !window.__rl_v124gb) return 1;
   if (!game || !game.g17 || !p || !p.pl || !game.g17.fx) return 1;
-  const sd = game.g17.side[p.pl.id];
+  const s0 = !window.__rl_no1226side && twoSided(p.pl.id) ? sideOfE(p) : null, sd = s0 != null ? s0 : game.g17.side[p.pl.id];
   if (sd == null) return 1;
   const c = crewOfSide(sd).trainer;
   if (c == null) return 1;
@@ -2578,7 +2588,7 @@ const V17 = (() => {
  }
  function dodgeMul(c) {
   if (!game || !game.g17 || !game.g17.fx) return 1;
-  const gr = gearOfP(c && c.pl), it = gr && gr.cleats && BY[gr.cleats];
+  const gr = gearOfP(c && c.pl, null, c), it = gr && gr.cleats && BY[gr.cleats];
   return it && it.eff && it.eff.dodge ? it.eff.dodge : 1;
  }
  const BRK = {
@@ -2599,9 +2609,9 @@ const V17 = (() => {
   if (!G || !G.g17 || G.tutorial || !c || !c.pl || isGk14(c) || G.brave) return;
   const pid = c.pl.id;
   if (!G.g17.on172) {
-   const sd = G.g17.side[pid];
+   const s1 = !window.__rl_no1226side && twoSided(pid) ? sideOfE(c) : null, sd = s1 != null ? s1 : G.g17.side[pid];
    if (sd == null || !G.g17.L[sd]) return;
-   const gr = G.g17.gear[pid] || {}, it = BY[gr.stick || 'stick_reg'];
+   const gr = gearRaw(c.pl, c) || {}, it = BY[gr.stick || 'stick_reg'];
    if (!it || it.fo) return;
    if (G.g17.breaks.some(b => b.pid === pid)) return;
    if (R17() >= (it.brk || 0)) return;
@@ -2620,6 +2630,7 @@ const V17 = (() => {
     col: '#cfe',
     life: 1.2
    });
+   if (s1 != null) { const L = G.g17.L[s1]; if (L && L.gear && L.gear[pid]) { L.gear = Object.assign({}, L.gear); L.gear[pid] = Object.assign({}, L.gear[pid]); delete L.gear[pid].stick; } } else
    if (G.g17.gear[pid]) {
     G.g17.gear[pid] = Object.assign({}, G.g17.gear[pid]);
     delete G.g17.gear[pid].stick;
@@ -2628,8 +2639,8 @@ const V17 = (() => {
   }
   G.g17.nLand = (G.g17.nLand || 0) + 1;
   if (c.ns17 || HOLD) return;
-  const sd = G.g17.side[pid] != null ? G.g17.side[pid] : side14(c);
-  const gr = G.g17.gear[pid] || {}, id = gr.stick || 'stick_reg', it = BY[id] || BY.stick_reg;
+  const s2 = !window.__rl_no1226side && twoSided(pid) ? sideOfE(c) : null, sd = s2 != null ? s2 : G.g17.side[pid] != null ? G.g17.side[pid] : side14(c);
+  const gr = gearRaw(c.pl, c) || {}, id = gr.stick || 'stick_reg', it = BY[id] || BY.stick_reg;
   const brk = it.fo || !G.g17.fx ? BY.stick_reg.brk : it.brk || 0;
   const r1 = R17(), r2 = R17();
   if (G.g17.nb < BRK.maxGame && r1 < brk * (G.g17.nb ? BRK.k2 : BRK.k1)) {
@@ -5273,6 +5284,7 @@ const V17 = (() => {
  }
  const urlCache = new Map;
  function iconUrl(id, sil) {
+  if (!sil && window.UNI753 && UNI753.itemUrl) { const n = UNI753.itemUrl(id); if (n) return n; }   // Dec 26: uniform cards everywhere (packs, shop, locker) = a man wearing it
   if (window.CHIBI && CHIBI.iconUrl) { const n = CHIBI.iconUrl(id, sil); if (n) return n; }   // new models on: the new item art (v740chibi)
   const k = id + (sil ? '#s' : '');
   let u = urlCache.get(k);
@@ -5416,7 +5428,7 @@ const V17 = (() => {
   const it = BY[id];
   if (!it) return '';
   const lock = !!o.lock, n = !lock && o.count != null ? '<i class="ct">x' + o.count + '</i>' : '';
-  const crewTxt = it.crew ? '<div class="role17">' + esc(it.slotName) + '</div><div class="bst17">' + esc(CREW_SHORT[it.crew] || '') + '</div>' : it.pc27 ? '<div class="role17">' + esc(it.role27 || 'PLAYER CARD') + '</div>' : '';
+  const crewTxt = it.crew ? '<div class="role17">' + esc(it.slotName) + '</div><div class="bst17">' + esc(CREW_SHORT[it.crew] || '') + '</div>' : it.pc27 ? '<div class="role17">' + esc(it.role27 || 'PLAYER CARD') + '</div>' : !window.__rl_no1226ul && (it.art === 'uni21' || /^fit_/.test(id)) ? '<div class="role17 uni1226">UNIFORM</div>' : '';   // Dec 26 (Charlie): a uniform card shows a man wearing it, so it says UNIFORM (packs: nobody thinks he pulled a player)
   return '<div class="c17 r' + (lgx(it) ? 2 : it.rar) + (it.leg20 || lgx(it) ? ' lg23' : '') + (it.pc27 && it.gh27 || gst286(it) ? ' gh16' : '') + (it.crew ? ' crew' : '') + (lock ? ' lk' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.a ? ' data-a="' + o.a + '" data-v="' + esc(o.v != null ? o.v : id) + '"' : '') + ' aria-label="' + esc(it.n + (lock ? ' (LOCKED)' : '') + (n ? ' X' + o.count : '')) + '">' + '<div class="art"><img alt="" src="' + iconUrl(id, lock && !(it.crew && o.a === 'v17lsel' && !window.__rl_no30crewlr)) + '">' + n + air23(it) + (o.tag || '') + '</div><div class="nm">' + esc(it.n) + '</div><div class="rr">' + (lock ? 'LOCKED' : rarN(it)) + '</div>' + crewTxt + (o.extra || '') + '</div>';
  }
  function lum16(h) {
@@ -5785,7 +5797,7 @@ const V17 = (() => {
   return cv2;
  }
  function drawP(gx, n, p, kit, faceRight) {
-  const ns = !!(p && p.ns17), gr = gearOfP(p && p.pl, kit) || (ns ? {} : null);
+  const ns = !!(p && p.ns17), gr = gearOfP(p && p.pl, kit, p) || (ns ? {} : null);
   if (!gr) return false;
   const f = RL12.FR[n];
   if (!f) return false;
@@ -6740,6 +6752,7 @@ const V17 = (() => {
   return out;
  }
  function uniIcon17(tid, k) {
+  if (window.UNI753 && UNI753.tkUrl) { const n = UNI753.tkUrl(tid, k); if (n) return n; }   // Dec 26: the locker room's uniform tiles too
   const key = UNI21.base(tid) + '|' + k + '|' + tid + (window.__rl_no286uniprev ? '|p' : '');
   let u = uniArt17.get(key);
   if (u) return u;
@@ -9099,6 +9112,7 @@ const V17 = (() => {
   matchReturn: matchReturn,
   sweep2314: sweep2314,
   setMTeam: setMTeam,
+  mTeam: () => MTEAM,
   mteam: () => MTEAM,
   mStore: mStore,
   ipend: () => no2314() ? null : ST.ipend || null,

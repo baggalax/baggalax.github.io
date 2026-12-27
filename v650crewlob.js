@@ -130,7 +130,7 @@
     if (v) {
      const tm = v.prof && v.prof.team, id = v.me ? (LL.store && LL.store.crew) : (tm && tm.crew);
      const co = v.me ? coachFor(G.tid) : pubCoach(tm && tm.coach);   // never the viewer's coach on someone else's profile
-     const ma = v.me ? masFor(G.tid) : masPub(tm && tm.mas); pubSet(!v.me, ma, tm && tm.tid);   // v660: never the viewer's mascot either
+     let ma = v.me ? masFor(G.tid) : masPub(tm && tm.mas); if (ma && !v.me && !Wn.__rl_no1226pubmas) ma = Object.assign({}, ma, { tid: G.tid }); pubSet(!v.me, ma, v.me ? (tm && tm.tid) : G.tid);   // v660: never the viewer's mascot either. 1.6.5 (Charlie, Dec 26: profile = what the player sees): his team is registered here as RK15VIEW, not under his own team id, so the chest logo / mascot looked for the wrong team and never showed. Kill __rl_no1226pubmas
      return { k: 'pv:' + (v.u || '?') + (v.me ? ':me' : ''), crew: isCrew(id) ? id : null, coach: co, mascot: ma, kind: 'll' };
     }
     const id = LL.store && LL.store.crew;

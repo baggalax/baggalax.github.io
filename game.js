@@ -12492,6 +12492,8 @@ function drawPregame() {
   roster: live ? rosterFn : null,
   hat603: (() => { const lv = 'LEVEL: ' + DIFF_NAMES[G.diff != null ? G.diff : 1] + '  -  ' + ((G.periods || 4) === 2 ? '2 HALVES' : '4 QUARTERS') + ' x ' + fmtClock(G.qlen || QLEN) + (G.twoPt ? '  -  2PT ON' : ''); return { r: Math.round(cx - textW(lv, 1) / 2 - 3), l: Math.round(cx + textW(lv, 1) / 2 + 3) }; })(),
   headY: 29,
+  headYBig: 18,   // Dec 27: labels up into the free corners beside the title (when they clear the LEVEL line), the player grows into the room (kAuto)
+  kAuto: 1,
   midY: 50,
   feetY: 128
  });
@@ -13715,11 +13717,21 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
   pos: LOBBY_LOCKED[i][0],
   skin: i % 4
  })) : st.ids.filter(id => id !== st.pid).sort((a, b) => curOvr14(b) - curOvr14(a)).slice(0, 4).map(id => ({
+  pid: id,
   pos: PP(id).pos,
   skin: skinOf(PP(id))
  }));
  const spots = [ Math.round(L * .09), Math.round(L * .25), Math.round(L * .75), Math.round(L * .91) ];
- sitters.forEach((s, i) => lobbySitter(spots[i], seatY, kit, s.skin, locked, 2, t, i * 1.9));
+ sitters.forEach((s, i) => {
+  window.__v17sit = s.pid || null;   // his own gear + hair on the bench too (v730pro)
+  try {
+   lobbySitter(spots[i], seatY, kit, s.skin, locked, 2, t, i * 1.9);
+  } finally {
+   window.__v17sit = null;
+  }
+ });
+ // Dec 26: another player's public profile is look only: no rename pencil, no CUSTOMIZE on his man. Kill __rl_no1226look
+ const lookOnly = !window.__rl_no1226look && !!(typeof screen !== 'undefined' && screen === 'gear17' && window.RK15LL && RK15LL.view && !RK15LL.view.me);
  const col = lobbyGlow(st.tid), feetY = 139, k = 5;
  const pos = locked ? LOBBY_LOCKED[lobby.idx][0] : PP(st.pid).pos, skin = locked ? 0 : skinOf(PP(st.pid));
  lobbyPad(lobbyHeroGeo(hx, pos, k).footX, feetY + 1, col, t);
@@ -13739,7 +13751,7 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
  };
  if (live) hit('LOBBY PLAYER', lobby.hero.x, lobby.hero.y, lobby.hero.w, lobby.hero.h, () => {
   if (now() < lobby.swallow) return;
-  if (!locked && window.HAIR748 && HAIR748.can && HAIR748.can(st.pid)) return HAIR748.open(st.pid);   // tap your player = CUSTOMIZE (his stats are on the STATS button)
+  if (!locked && !lookOnly && window.HAIR748 && HAIR748.can && HAIR748.can(st.pid)) return HAIR748.open(st.pid);   // tap your player = CUSTOMIZE (his stats are on the STATS button)
   lobby.card = locked ? {
    kind: 'locked'
   } : {
@@ -13771,7 +13783,7 @@ function drawLobbyLeftIn(L, live, st, t, kit, locked) {
  }
  const nm = locked ? 'LOCKED' : lastName(PP(st.pid)), nfit281 = window.__rl_no281name || !window.V17 ? L - 20 : 2 * Math.min(hx - 56, L - 48 - hx), nsc = textW(nm, 2) > Math.min(L - 20, nfit281) ? 1 : 2;
  text(nm, hx, 147, nsc, locked ? '#aab3ba' : '#ffffff', 'center', '#000');
- if (live && !locked && window.ED31 && ED31.canRename && ED31.canRename(st.pid)) pen32(hx + Math.ceil(textW(nm, nsc) / 2) + 3, 147, nsc, st.pid);
+ if (live && !locked && !lookOnly && window.ED31 && ED31.canRename && ED31.canRename(st.pid)) pen32(hx + Math.ceil(textW(nm, nsc) / 2) + 3, 147, nsc, st.pid);
  const num = locked ? null : jerseyNo(PP(st.pid)), sub = locked ? LOBBY_LOCKED[lobby.idx][1] : (POS_NAMES[PP(st.pid).pos] || PP(st.pid).pos).replace(/ \(.*\)/, '');
  const mv26 = !window.__rl_no26 && sa2403Dy(158, 15) > 0, cl26 = lobby.cload2402;
  const sw = (num != null ? lobbyNumW(num, 1) + 4 : 0) + textW(sub, 1), bw2 = mv26 ? 44 : 38, tot = mv26 ? sw : sw + 6 + bw2, sx = Math.round(hx - tot / 2);
@@ -13993,6 +14005,7 @@ function vsHeroCol(i, tid, src, cx, feetY, k, live, o) {
   w: hw * 2,
   h: 21 * k + 4
  };
+ if (o.top != null && hb.y < o.top) { hb.h -= o.top - hb.y; hb.y = o.top; }   // Dec 27: the bigger pregame player's tap box stays under the team label (never over UNIFORMS / BACK)
  VS.hero[i] = hb;
  if (live) hit('VS PLAYER ' + (i ? 'R' : 'L'), hb.x, hb.y, hb.w, hb.h, () => {
   if (now() < VS.swallow) return;
@@ -14177,14 +14190,33 @@ function vsHat603(tid, src, i) {
 
 function drawVsScreen(o) {
  vsBegin();
- const cx = W / 2, colW = Math.round(W * .38), lx = Math.round(colW / 2) + 4, rx = W - Math.round(colW / 2) - 4, feetY = o.feetY || 122, k = o.k || 4;
+ const cx = W / 2, colW = Math.round(W * .38), lx = Math.round(colW / 2) + 4, rx = W - Math.round(colW / 2) - 4, feetY = o.feetY || 122;
+ // Dec 27 (Charlie: 'make the player models bigger on the pregame screens, they have more room - don't hit buttons or text'):
+ // kAuto: the player grows into the room between the team label (bottom = headY + 21, the 3-line plate) and his feet
+ // (helmet / stick top ~17.5 sprite px per k above the feet), never smaller than before, at most 4.8. Kill: __rl_no1227big
+ const big1227 = !!(o.kAuto && !window.__rl_no1227big);
+ let hy1227 = o.headY || 30;
+ if (big1227 && o.headYBig != null) {   // the labels go up only where both plates clear the centred LEVEL line (narrow iPad screens keep them where they were)
+  try {
+   const lwOf = (c, i) => Math.max(textW(T(c.tid).name, 1), textW(c.label, 1), VS.uni && VS.uni[i] ? textW(VS.uni[i].txt || '', 1) : 0) + 6;
+   const wl = lwOf(o.L, 0), wr = lwOf(o.R, 1), lEnd = Math.max(lx, 64 + Math.ceil(wl / 2)) + wl / 2, rStart = rx - wr / 2;
+   const h6 = o.hat603 || { r: cx - 60, l: cx + 60 };
+   if (lEnd <= h6.r && rStart >= h6.l) hy1227 = o.headYBig;
+  } catch (e) {}
+ }
+ const lblBot = hy1227 + 21;
+ const k = big1227 ? clamp((feetY - lblBot - 3) / 17.5, o.k || 4, o.kMax || 4.8) : o.k || 4;
  bgStripes(true);
  rect(0, feetY - 6, W, 14, 'rgba(0,0,0,.25)');
  const cols = [ o.L, o.R ];
+ window.__vsTop1227 = big1227 ? lblBot + 2 : null;   // Dec 27: the new player model may grow up to just under the labels
+ try {
  for (let i = 0; i < 2; i++) {
-  const c = cols[i], x = i ? rx : lx, tm = T(c.tid), hy = o.headY || 30;
+  const c = cols[i], x = i ? rx : lx, tm = T(c.tid), hy = hy1227;
   vsHeroCol(i, c.tid, c.src, x, feetY, k, o.live, {
    w: colW - 8,
+   top: big1227 ? lblBot : null,
+   hw: big1227 ? Math.ceil(LOBBY_FW * (o.k || 4) / 2) : undefined,   // Dec 27: arrows + tap box stay where they were (the drawn player is narrower than this spacing)
    onHero: j => o.roster && o.roster(j)
   });
   const ul = VS.uni && VS.uni[i] ? VS.uni[i] : null;
@@ -14210,11 +14242,13 @@ function drawVsScreen(o) {
   }
   const lw = Math.max(textW(tm.name, 1), textW(c.label, 1), ul ? textW(ul.txt, 1) : 0) + 6;
   const sh597 = window.__rl_no597mu ? null : '#000'; // 1.5e (QA6): a see-through plate (the helmets show) - every line gets a pixel shadow instead
-  rect(Math.round(x - lw / 2), hy - 2, lw, ul ? 23 : 16, window.__rl_no597mu ? (o.hdA || 'rgba(5,10,14,.55)') : 'rgba(5,10,14,.74)'); // QA7: dark enough that a stick head behind never fights the labels (the helmet still shows dimmed)
-  text(tm.name, x, hy, 1, '#ffffff', 'center', '#000');
-  text(c.label, x, hy + 7, 1, c.you ? '#8fe3f0' : '#cfe', 'center', sh597);
-  if (ul) text(ul.txt, x, hy + 14, 1, ul.locked ? '#ff9a8a' : '#ffd23a', 'center', sh597);
+  const lx1227 = big1227 && i === 0 && hy1227 !== (o.headY || 30) ? Math.max(x, 64 + Math.ceil(lw / 2)) : x;   // Dec 27: the left label (moved up) keeps clear of the UNIFORMS button (x 4-60)
+  rect(Math.round(lx1227 - lw / 2), hy - 2, lw, ul ? 23 : 16, window.__rl_no597mu ? (o.hdA || 'rgba(5,10,14,.55)') : 'rgba(5,10,14,.74)'); // QA7: dark enough that a stick head behind never fights the labels (the helmet still shows dimmed)
+  text(tm.name, lx1227, hy, 1, '#ffffff', 'center', '#000');
+  text(c.label, lx1227, hy + 7, 1, c.you ? '#8fe3f0' : '#cfe', 'center', sh597);
+  if (ul) text(ul.txt, lx1227, hy + 14, 1, ul.locked ? '#ff9a8a' : '#ffd23a', 'center', sh597);
  }
+ } finally { window.__vsTop1227 = null; }
  const mt = o.midY || 44;
  badge(T(o.L.tid), cx - 30, mt, 2);
  badge(T(o.R.tid), cx + 4, mt, 2);
@@ -14271,6 +14305,7 @@ function drawMatchup() {
   roster: rosterFn,
   headY: 22,
   midY: 46,
+  kAuto: 1,   // Dec 27: bigger only when there is room above (never smaller)
   clashBelow: 1,
   feetY: fy286,
   hdA: dy286 > 0 ? 'rgba(5,10,14,.9)' : null
@@ -27088,7 +27123,7 @@ const F29 = window.F29 = function() {
  }
  function hookNet() {
   const N = window.RLNET, L = N && N.link;
-  if (!L || typeof L.onEvent !== 'function' || L.onEvent === L.__f29) return;
+  if (!L || typeof L.onEvent !== 'function' || L.onEvent === L.__f29 || L.__f29on && !window.__rl_no1226ev) return;   // hook once per link (the leave hook re-wrapping it grew the chain every tick -> stack overflow mid-game)
   const o = L.onEvent;
   const f = function(e) {
    if (e && typeof e.t === 'string' && e.t.slice(0, 3) === 'f29') {
@@ -27103,6 +27138,7 @@ const F29 = window.F29 = function() {
   };
   L.onEvent = f;
   L.__f29 = f;
+  L.__f29on = 1;
  }
  function mapAt(e) {
   const N = RLNET, Cc = N.clockChoices ? N.clockChoices() : {};

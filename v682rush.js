@@ -74,7 +74,12 @@
    for (const u of uiSpecs) {
     const k = String(u.key || ''), lb = String(u.label || '');
     if (lb === 'ONLINE' && /^menu/.test(k) && u.w > 60) pill(Math.round(u.x + u.w - 14), Math.round(u.y + 2), s, true);
-    else if (lb === 'PLAY' && /^menu/.test(k) && u.w > 60 && u.h > 30) pill(Math.round(u.x + u.w - 6), Math.round(u.y + u.h - 12), s, true);
+    else if (lb === 'PLAY' && /^menu/.test(k) && u.w > 60 && u.h > 30) {
+     // Dec 27 (Charlie: RUSH HOUR covered END SEASON): with the END SEASON chip in the card's bottom-right, the tag hangs on the
+     // card's bottom edge right under the chip (like START HERE hangs on the top edge), clear of PRACTICE / PLAYMAKER below
+     const e0 = uiSpecs.find(e => /END SEASON/.test(String(e.label || '') + String(e.key || '')) && e.x < u.x + u.w && e.x + e.w > u.x && e.y < u.y + u.h && e.y + e.h > u.y);
+     pill(Math.round(u.x + u.w - 6), Math.round(e0 ? Math.max(u.y + u.h - 4, e0.y + e0.h - 1) : u.y + u.h - 12), s, true);
+    }
    }
   }
   if (sc === 'gear17' && typeof GEAR17 !== 'undefined' && GEAR17 && GEAR17.ll15 && Wn.RK15LL && RK15LL.mode === 'lobby' && !RK15LL.view && !RK15LL.anim) {

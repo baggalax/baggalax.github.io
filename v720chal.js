@@ -239,7 +239,7 @@ function ack(id) { S.acked.add(id); call('ack', { id: id }).catch(() => {}); S.d
   const no = r.tied ? '<span class="no t">#' + Number(r.r || 0).toLocaleString() + '<br>TIED</span>' : '<span class="no">' + Number(r.r || 0).toLocaleString() + '</span>';
   const tr = r.cn === false ? 'CHALLENGES OFF' : r.tied ? 'SQUID I - NO RANKED GAME YET' : RK15.lbl(r.tier, r.div);
   let badge = ''; try { badge = RK15.tag(r.tied ? 'SQUID' : r.tier, r.tied ? 1 : r.div); } catch (e) {}
-  return '<div class="' + cls + '" data-u="' + esc(r.u) + '" role="button" aria-label="CHALLENGE ' + esc(r.u) + '">' + no + badge + '<span class="nm">' + esc(RK15.safeName(r.u)) + '</span><span class="tr">' + esc(tr) + '</span>' + (r.on ? '<span class="ch720tag">ONLINE</span>' : '') + '</div>';
+  return '<div class="' + cls + '" data-u="' + esc(r.u) + '" role="button" aria-label="CHALLENGE ' + esc(r.u) + '">' + no + badge + '<span class="nm"' + (r.pb && window.NAME750 && NAME750.tag(r.u, false, r.pb) ? ' style="' + esc(NAME750.tag(r.u, false, r.pb)) + '"' : '') + '>' + esc(RK15.safeName(r.u)) + '</span><span class="tr">' + esc(tr) + '</span>' + (r.on ? '<span class="ch720tag">ONLINE</span>' : '') + '</div>';
  }
  function paint() {
   const el = document.getElementById('ch720list'); if (!el) return;

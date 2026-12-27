@@ -73,9 +73,11 @@
   try { SFX.tap && SFX.tap(); } catch (e) {}
   return true;
  }
- const COL = ['#0f6a7a', '#2cc4dc', '#05303a'];
- function pill(r, lab, a, ring) {   // v614's pixel pill (same art)
-  g.save(); g.globalAlpha = a;
+ const COL0 = ['#0f6a7a', '#2cc4dc', '#05303a'];
+ const CK = ['#a86a10', '#e89a28', '#402600'], HT = ['#8a1a1a', '#d03a2a', '#3a0000'];   // v614's CHECK / HIT colours
+ const VH = { on: null }, hitHold = () => typeof DZ === 'object' && DZ.hitHold || .25;
+ function pill(r, lab, a, ring, C) {   // v614's pixel pill (same art)
+  const COL = C || COL0; g.save(); g.globalAlpha = a;
   const x = r.x, y = r.y, w = r.w, h = r.h;
   rect(x + 1, y + 2, w, h, 'rgba(0,0,0,.5)'); rect(x + 1, y, w - 2, h, ring); rect(x, y + 1, w, h - 2, ring);
   rect(x + 1, y + 1, w - 2, h - 2, COL[0]); rect(x + 2, y + 2, w - 4, h - 4, COL[1]);
@@ -90,15 +92,28 @@
    if (netMine() && W0.HUD614 && HUD614.layout) {
     const L = HUD614.layout(), s = L.s3, pul = .5 + .5 * Math.sin(performance.now() / 125);
     g.save(); g.setTransform(RR, 0, 0, RR, 0, 0); g.globalAlpha = 1;
-    try { pill(s, 'SWITCH', .85, 'rgba(255,255,255,' + (.45 + .35 * pul).toFixed(2) + ')'); hit('sw615', s.x, s.y, s.w, s.h, () => { if (performance.now() - lastPd > 700) netSwitch(); }, 'SWITCH'); } finally { g.restore(); }
+    try {
+     const ring = 'rgba(255,255,255,' + (.45 + .35 * pul).toFixed(2) + ')';
+     if (W0.__rl_no1226vd) { pill(s, 'SWITCH', .85, ring); hit('sw615', s.x, s.y, s.w, s.h, () => { if (performance.now() - lastPd > 700) netSwitch(); }, 'SWITCH'); }
+     else {   // Dec 26 (Charlie: no CHECK button online): the defending phone gets the same column as a game against the CPU
+      const one = !W0.__rl_no617chk, sC = one ? L.s1 : L.s2, sS = one ? L.s2 : L.s3, hOn = !!VH.on;
+      pill(sC, hOn ? 'HIT' : 'CHECK', hOn ? .95 : .85, hOn ? '#ffe14d' : ring, CK); hit('vchk615', sC.x, sC.y, sC.w, sC.h, () => { if (performance.now() - lastPd > 700) { const n = N(); n && n.vDef && n.vDef(false); } }, 'CHECK');
+      if (hOn) { const k = Math.min(1, (performance.now() - VH.on.t0) / 1e3 / hitHold()); rect(sC.x + 2, sC.y + sC.h - 3, Math.round((sC.w - 4) * k), 2, '#ffe14d'); }
+      if (!one) { pill(L.s1, 'HIT', .85, ring, HT); hit('vhit615', L.s1.x, L.s1.y, L.s1.w, L.s1.h, () => { if (performance.now() - lastPd > 700) { const n = N(); n && n.vDef && n.vDef(true); } }, 'HIT'); }
+      pill(sS, 'SWITCH', .85, ring); hit('sw615', sS.x, sS.y, sS.w, sS.h, () => { if (performance.now() - lastPd > 700) netSwitch(); }, 'SWITCH');
+     }
+    } finally { g.restore(); }
    }
   } catch (e) { err('netdraw', e); }
   return r;
  };
+ const vUp = e => { try { const h = VH.on; if (!h || h.id != null && e.pointerId !== h.id) return; VH.on = null; lastPd = performance.now(); if (e.type === 'pointercancel') return; const n = N(); n && n.vDef && n.vDef((performance.now() - h.t0) / 1e3 >= hitHold()); } catch (x) { err('vup', x); } };
+ W0.addEventListener('pointerup', vUp, true); W0.addEventListener('pointercancel', vUp, true);
  let lastPd = 0;
  W0.addEventListener('pointerdown', e => {
   try {
    const k = e && e.target && e.target.dataset && e.target.dataset.k;
+   if (k && /\|(vchk|vhit)615$/.test(k)) { lastPd = performance.now(); e.preventDefault(); e.stopPropagation(); const n = N(); if (/vhit/.test(k)) { n && n.vDef && n.vDef(true); return; } VH.on = { id: e.pointerId, t0: performance.now() }; return; }   // CHECK: tap = check, hold = hit (as offline)
    if (!k || !/\|sw615$/.test(k) || no('sw')) return;
    lastPd = performance.now(); e.preventDefault(); e.stopPropagation(); netSwitch();
   } catch (x) { err('pd', x); }

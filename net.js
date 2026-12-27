@@ -11,7 +11,10 @@
  };
  const NETV = 'v14.0.3';
  const GAMEV = window.__rl_no26 || window.__rl_v124gb ? 'v24' : 'v28';
- const WS_BASE = window.__rlWS || 'wss://retrolax-net.sites.tab.bot';
+ // Dec 26 (Charlie: online was laggy / buggy): the old live-match relay (retrolax-net) has been down since Nov 30, so every match fell back
+ // to the slow HTTP relay (0.6-1 s per update). Live matches now use the relay on his own server (Cloudflare, tested: 19 ms median).
+ // Both phones must be on this version (UPDATE REQUIRED). Kill: window.__rl_oldWS = true
+ const WS_BASE = window.__rlWS || (window.__rl_oldWS ? 'wss://retrolax-net.sites.tab.bot' : 'wss://baggalax-server.baggalacrossegame.workers.dev');
  const NOREL = {
   au: 1,
   hb: 1,
@@ -1307,7 +1310,7 @@
   if (typeof vsBegin === 'function') vsBegin();
   const myT = host ? st.hteam : st.gteam, opT = alias72(host ? st.gteam : st.hteam, host ? 'g' : 'h'), src = sg ? 'season' : 'real';
   const myR = host ? st.hready : st.gready, opR = host ? st.gready : st.hready;
-  const colW = 100, lx = 52, rx = W - 52, feetY = 92, k = 3;
+  const colW = 100, lx = 52, rx = W - 52, feetY = 92, k = window.__rl_no1227big ? 3 : 3.4;   // Dec 27: k 3.4 lets the player fit up to the cards (the fit still keeps him off the arrows)
   const tcard = (tid, cx, label, ready, mine) => {
    const x = cx - 47;
    rect(x, 2, 94, 24, mine ? '#1f4a52' : '#1a2430');
@@ -1325,18 +1328,24 @@
    if (teams.length) openVsRoster(teams, 'onLobby', Math.min(j, teams.length - 1));
   };
   if (typeof vsHeroCol === 'function') {
+   // Dec 27 (Charlie: bigger players on the pregame screens): the new player model may grow up to just under the team cards (y 26)
+   window.__vsTop1227 = window.__rl_no1227big ? null : 30;
+   try {
    vsHeroCol(0, myT, src, lx, feetY, k, true, {
     w: colW - 12,
     hw: 27,
+    top: window.__vsTop1227,
     empty: 'PICK YOUR TEAM',
     onHero: rosterFn
    });
    vsHeroCol(1, opT, src, rx, feetY, k, true, {
     w: colW - 12,
     hw: 27,
+    top: window.__vsTop1227,
     empty: L.hasGuest || !host ? 'PICKING...' : 'WAITING...',
     onHero: j => rosterFn(myT ? j : 0)
    });
+   } finally { window.__vsTop1227 = null; }
   }
   const x0 = colW + 6, gw = W - 2 * x0;
   text(sg ? 'SEASON GAME - WEEK ' + (+String(st.wk).replace(/\D/g, '') + 1 || st.wk) : 'ONLINE GAME', W / 2, 1, 1, '#8fe3f0', 'center');
@@ -4273,6 +4282,14 @@
    bg: '#c9d6d9'
   });
  }
+ // Dec 26 (Charlie: 'online I didn't have a check button'): the defending phone's CHECK / HIT buttons send the same message a tap / hold does
+ N.vDef = function (hit) {
+  try {
+   if (!(N.inGame && !N.auth && screen === 'netview' && N.link && game)) return false;
+   const me = myGuy(), c = game.carrier, vd = me && c && game.ball && game.ball.state === 'held' ? +Math.hypot(c.x - me.x, c.y - me.y).toFixed(1) : null;
+   N.link.send({ t: hit ? 'hit' : 'chk', vd: vd }); N.lastIn = hit ? 'hit' : 'chk'; return true;
+  } catch (e) { return false; }
+ };
  function myGuy() {
   const G = game;
   return G && G.players.find(p => p.team === 'O' && p.idx === N.ctlIdx && !p.far);
@@ -5670,5 +5687,26 @@
   team: season && season.online ? season.team : null,
   push: N.pushOn || false,
   perm: N.pushPerm || null
+ });
+ // Dec 27 (Charlie): when a match can't use the fast links (direct or relay) for 3 s and runs on the slow backup through the old
+ // server, a small pulsing SLOW CONNECTION tag shows (so players know it's the connection, not the game). Kill: __rl_no1227slow
+ const SLOW = { since: 0 };
+ wrap('render', o => {
+  const r = o();
+  try {
+   if (window.__rl_no1227slow) return r;
+   const L = N.link, live = N.inGame && game && /^(live|netview|defense|faceoff)$/.test(screen) && !game.scene;
+   const bad = window.__slow1227force || !!(live && L && !L.fastOk());
+   const t = performance.now();
+   if (!bad) { SLOW.since = 0; return r; }
+   if (!SLOW.since) SLOW.since = t;
+   if (t - SLOW.since < 3000 && !window.__slow1227force) return r;
+   const s = 'SLOW CONNECTION', w = textW(s, 1) + 10, x = Math.round(W / 2 - w / 2), y = 34, a = .75 + .25 * Math.abs(Math.sin(t / 300));
+   g.save(); g.globalAlpha = a;
+   rect(x, y + 1, w, 9, '#000'); rect(x, y, w, 9, '#ff7a1a'); rect(x, y, w, 1, '#ffd23a');
+   text(s, x + 5, y + 2, 1, '#ffffff');
+   g.restore();
+  } catch (e) {}
+  return r;
  });
 })();

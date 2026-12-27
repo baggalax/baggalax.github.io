@@ -62,7 +62,8 @@
  function tier() { try { const l = DF && DF.level; if (l < 3 && !W0.__rl_no602sc && G0() && G0().box601) return 0; return l === 3 ? 0 : l === 4 ? 1 : l === 5 ? 2 : -1; } catch (e) { return -1; } }   // 1.6 B5: box = FAKE button at every level
  function tutGame(G) { return !!(G && G.practice && G.practice.fake507); }
  function okG(G) {
-  return !!G && !OFF() && !G.online && !(G.meta && G.meta.online) && !(W0.RLNET && RLNET.inGame) && !G.tutorial && !G.practice && !G.brave;
+  const on = !!(W0.RLNET && RLNET.inGame) || !!G && (G.online || G.meta && G.meta.online), netOk = on && !W0.__rl_no1226fk && !!(W0.RLNET && RLNET.inGame && RLNET.auth);   // Dec 26 (Charlie: 'online I'd click fake and the circles wouldn't be red'): fakes were off in every online game. Now the phone running the play fakes exactly like offline (its roll is the one both phones see). Kill: __rl_no1226fk
+  return !!G && !OFF() && (!on || netOk) && !G.tutorial && !G.practice && !G.brave;
  }
  // 1.6 B30 (Friday, v634 kill __rl_no634fake): FIELD games below GROSS (SQUID / FISH / BEGINNER) had no fakes at all - the FAKE
  // button armed but the crease circles never went red and a circle tap was a plain shot (box got every level in B5, field never).

@@ -13,7 +13,7 @@
  'use strict';
  const Wn = window;
  if (Wn.CHIBI) return;
- const DIR = 'chibi/', VER = '?v=17610';
+ const DIR = 'chibi/', VER = '?v=17650';
  const ST = { err: 0, lastErr: null, tex: 0, frames: 0, miss: {} };
  const fail = (w, e) => { ST.err++; ST.lastErr = w + ': ' + String(e && e.message || e).slice(0, 200); if (ST.err < 8) try { console.warn('v740chibi', w, e); } catch (x) {} };
  let M = null, ready = false, loading = null;
@@ -21,11 +21,16 @@
  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
  function img(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('img ' + src)); i.src = DIR + src + VER; }); }
  function data(i) { const c = mk(i.width, i.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height); c.width = c.height = 1; return d; }
+ // Dec 26 (crash back to the loading screen): every item picture ever seen stayed unpacked (all of them = ~570 MB). Now at most
+ // ~150 MB of them stay; the least used go and come back when needed (the base body never goes). Kill: __rl_no1226ti
+ const TIU = new Map; let tiB = 0; const TIMAX = 150e6;
+ function tiUse(n) { const v = TIU.get(n); if (v == null) return; TIU.delete(n); TIU.set(n, v); }
+ function tiAdd(n, a) { if (Wn.__rl_no1226ti || n === '_base') return; const v = a.reduce((s, d) => s + d.data.length, 0); TIU.set(n, v); tiB += v; for (const [q, w] of TIU) { if (tiB <= TIMAX) break; if (q === n) continue; TIU.delete(q); tiB -= w; delete TI[q]; ST.tiDrop = (ST.tiDrop | 0) + 1; } }
  function item(n, cb) {
-  if (n in TI) return TI[n];
+  if (n in TI) { if (TIU.size) tiUse(n); return TI[n]; }
   const E = M.t[n]; if (!E) return (TI[n] = null);
   TI[n] = 'wait'; let pages = 0; for (const k in E) pages = Math.max(pages, E[k][0] + 1);
-  Promise.all(Array.from({ length: pages }, (_, i) => img('t_' + n + (i || '') + '.webp'))).then(a => { TI[n] = a.map(data); gen++; if (cb) cb(); }, e => { fail('item ' + n, e); delete TI[n]; TI[n] = null; });
+  Promise.all(Array.from({ length: pages }, (_, i) => img('t_' + n + (i || '') + '.webp'))).then(a => { TI[n] = a.map(data); try { tiAdd(n, TI[n]); } catch (e) {} gen++; if (cb) cb(); }, e => { fail('item ' + n, e); delete TI[n]; TI[n] = null; });
   return TI[n];
  }
  let gen = 1;                      // bumped when an item image arrives (looks that were waiting are painted again)
@@ -72,6 +77,11 @@
  const RK = {}; (() => { const T = { squid: ['#6a3fc4', '#a77bff', '#4b2a92'], fish: ['#1b3f9e', '#5a9cff', '#1a4a99'], dirty: ['#2f9e3a', '#55c95d', '#1e6e27'], gross: ['#7a7f2a', '#c4ca52', '#55591a'], nasty: ['#b3121e', '#ff5a4a', '#6e0a12'], baggatwaan: ['#d9a01e', '#ffd23a', '#9a6a0a'], jadecrown: ['#1fbf5e', '#ffd23a', '#0c6a33'], jade: ['#1fbf5d', '#7dffb0', '#0c6a33'], davy: ['#2f6f5d', '#c9a227', '#14231e'] };
   for (const k in T) RK['rk2_' + k + (/^(jade|davy)/.test(k) ? '' : '_h')] = T[k].join('|');
   [['squid', '#e8eef0', '#6a3fc4'], ['fish', '#e8eef1', '#2a6fd6'], ['dirty', '#e8eef2', '#2f9e3a'], ['gross', '#e8eef3', '#7a7f2a'], ['nasty', '#e8eef4', '#b3121e'], ['baggatwaan', '#e8eef5', '#d9a01e']].forEach(a => { RK['rk2_' + a[0] + '_a'] = [a[1], a[2], a[2]].join('|'); }); })();
+ // Dec 26 (Charlie: 'the flip flops need to be drawn in the cleats color for crown and whale, you drew it over'): with cleats on, the
+ // sandals take the cleats' own main colour and the cleats are not painted over them; no cleats = his brown sandals. Kill: __rl_no1226flop
+ const FLOP = { babyblue: '#78a8d0', green: '#20b840', gremlin: '#78f878', hermes: '#f8c830', orange: '#f87818', pink: '#f868b0', w601buzz: '#889090', w601carpet: '#38e088', w601glass: '#f8c830', w601hard: '#e82028', w601kick_black: '#2c2c34', w601kick_blue: '#2850d8', w601kick_green: '#28b848', w601kick_orange: '#f87818', w601kick_pink: '#f878c0', w601kick_purple: '#7838d8', w601kick_red: '#e82028', w601kick_sky: '#88c8f8', w601kick_white: '#f0f0f0', w601kick_yellow: '#f8c820', w601low: '#f8c820', w601old: '#2850d8', w601rink: '#8a9096', w601yeti: '#784820', w610elf: '#18a040', w610ice: '#98d8f8', w610plow: '#c82028', w610snow: '#684828', w612bounce: '#38d058' };
+ // ghost uniforms: any skin that shows (short shorts, a kick in a game) is ghost skin, never his own
+ const GHSK = { GHO_0: [226, 250, 230], GHO_1: [226, 250, 230], GHO_2: [246, 247, 250], GHO_3: [240, 236, 224] };
  // ---------- a look: kit + skin + gear + number ----------
  const SLOT = ['legs', 'cleats', 'collar', 'throat', 'shell', 'visor', 'gloves', 'helmet', 'chest'];   // shell = PRO chrome helmet: under hats and visors
  const looks = new Map;
@@ -86,11 +96,12 @@
   const cv = o.cv || null; if (cv) { it.length = 0; it.push(...cv.items); }   // coaches, crew and referees: only their own clothes
   if (o.bare) { for (let q = it.length - 1; q >= 0; q--) if (/^gloves/.test(it[q])) it.splice(q, 1); it.push('s_BARE'); }   // a fight: the gloves are off
   const num = o.num != null ? String(o.num) : '';
-  let hb = null; try { hb = !Wn.__rl_no748hair && Wn.HAIR748 && o.pid ? HAIR748.get(o.pid) : null; } catch (e) {}   // his own hair, beard and colour (Dec 24)
+  let hb = null; try { hb = !Wn.__rl_no748hair && Wn.HAIR748 && o.pid ? HAIR748.get(o.pid, o.opp) : null; } catch (e) {}   // his own hair, beard and colour (Dec 24)
   const key = (kit ? [kit.jersey, kit.trim, kit.helm, kit.shorts, kit.acc, sp || ''].join() : '') + '|' + (tone | 0) + '|' + it.join() + '|' + num + (o.mas ? '|' + o.mas.key : '') + (hb ? '|' + hb.key : '') + (cv ? '|cv' + JSON.stringify(cv) : '') + (o.rgb ? '|f' + o.rgb.join() : '');
   let L = looks.get(key); if (L) { if (L.wait && L.gen !== gen) { L.gen = gen; L.tex = {}; L.wait = false; L.key = key + '#' + gen; } return L; }
-  const c = kitCols(kit), t = typeof RL12 !== 'undefined' && RL12.SKIN && RL12.SKIN[Math.max(0, Math.min(RL12.SKIN.length - 1, tone | 0))], T = o.rgb ? o.rgb : cv && cv.skin ? cv.skin : t ? hx(t.base) : SKREF;
+  const c = kitCols(kit), t = typeof RL12 !== 'undefined' && RL12.SKIN && RL12.SKIN[Math.max(0, Math.min(RL12.SKIN.length - 1, tone | 0))], T = o.rgb ? o.rgb : cv && cv.skin ? cv.skin : GHSK[sp] && !Wn.__rl_no1226gho ? GHSK[sp] : t ? hx(t.base) : SKREF;
   L = { key: key, k0: key, kit: kit, X: [null, null, c.J, c.H, c.S, c.A, T], skin: T, it: it, num: num, mas: o.mas || null, hb: hb, cv: cv, tex: {}, wait: false, gen: gen, sp: sp };
+  if (/^fit_/.test(sp || '') && !Wn.__rl_no1226flop) { L.flop = true; const q = it.find(n => /^cleats_/.test(n)); if (q) L.cc = hx(FLOP[q.slice(7)] || '#c08a4e'); }
   looks.set(key, L); if (looks.size > 80) { let n = 0; for (const q of looks.keys()) { looks.delete(q); if (++n > 40) break; } }
   return L;
  }
@@ -111,14 +122,15 @@
     const k = d[j]; if (!k) continue;
     let r = d[i], g = d[i + 1], b = d[i + 2], B = d[j + 1] / 180;
     if (k === 9) { P[o + 3] = 0; FL[q] |= 4; continue; }
-    if (vis && t.sh && t.sh[q]) continue;   // Dec 25 (Charlie: 'chrome helmet missing blue cage'): a visor sits BEHIND the chrome cage, its own silver bars never cover it. Kill: __rl_no1225cage
+    if (k === 14) { if (L.cc) { const c = L.cc, z = d[j + 1] / 100, u = Math.max(0, z - 1) * .5; r = Math.min(255, c[0] * Math.min(1, z) + 255 * u); g = Math.min(255, c[1] * Math.min(1, z) + 255 * u); b = Math.min(255, c[2] * Math.min(1, z) + 255 * u); } }   // sandals: the cleats' colour
+    else if (vis && t.sh && t.sh[q]) continue;   // Dec 25 (Charlie: 'chrome helmet missing blue cage'): a visor sits BEHIND the chrome cage, its own silver bars never cover it. Kill: __rl_no1225cage
     if (t.sh && k !== 13) t.sh[q] = 0;
     if (vis && t.sh && k === 1) { const hi = Math.max(r, g, b), lo = Math.min(r, g, b); if (hi - lo < 28 && hi > 90 && hi < 226) { const c = L.ch || (L.ch = chromeCol(X[3])), z = Math.min(1.1, hi / 190); r = c[0] * z; g = c[1] * z; b = c[2] * z; } }   // the visor picture's own silver bars take the chrome colour
     if (k === 13) { if (!t.sh) t.sh = new Uint8Array(W * t.h); const c = L.ch || (L.ch = chromeCol(X[3])), z = d[j + 1] / 100, u = r / 255 * (L.chDk == null ? (L.chDk = !Wn.__rl_no1224chk && X[3][0] + X[3][1] + X[3][2] < 160 ? .5 : 1) : L.chDk);   /* Dec 24 (Charlie): black chrome = a dark chrome cage, not a white one */ r = c[0] * z; g = c[1] * z; b = c[2] * z; r += (255 - r) * u; g += (255 - g) * u; b += (255 - b) * u; t.sh[q] = 1; }   // mirror finish in his helmet colour
     else if ((k === 10 || k === 11) && L.cv) { const c = k === 10 ? L.cv.hc : L.cv.bc, z = d[j + 1] / 100; r = c[0] * z; g = c[1] * z; b = c[2] * z; }   // coaches: hair and beard colour
     else if (k === 8) { r = r * sk[0] / SKREF[0]; g = g * sk[1] / SKREF[1]; b = b * sk[2] / SKREF[2]; }
     else if (k === 7) { r += B * P[o]; g += B * P[o + 1]; b += B * P[o + 2]; }
-    else if (k > 1) { const c = X[k]; if (base && B < .995 && k !== 6 && light(c) > .8) B = 1 - (1 - B) * .62; r += B * c[0]; g += B * c[1]; b += B * c[2]; }
+    else if (k > 1 && k !== 14) { const c = X[k]; if (base && B < .995 && k !== 6 && light(c) > .8) B = 1 - (1 - B) * .62; r += B * c[0]; g += B * c[1]; b += B * c[2]; }
     if (neck) neck[q] = 1;
     if (!base) { FL[q] |= (P[o + 3] ? 1 : 3) | badge; if (badge) t.bd = true; } else if (d[j + 2]) { t.cls[q] = d[j + 2] & 63; if (d[j + 2] & 64) t.oc[q] = 1; }
     P[o] = r; P[o + 1] = g; P[o + 2] = b; P[o + 3] = 255;
@@ -195,7 +207,7 @@
   t = L.tex[f] = { w: W, h: H, px: new Uint8ClampedArray(W * H * 4), fl: new Uint8Array(W * H), cls: new Uint8Array(W * H), oc: new Uint8Array(W * H) }; ST.tex++;
   put(t, L, '_base', f, true); t.g = geoOf(f, t); t.b0 = H; for (let y = H - 1; y > 0 && t.b0 === H; y--) for (let q = 0; q < W; q++) if (t.px[(y * W + q) * 4 + 3]) { t.b0 = y + 1; break; }
   const G = /^fieldg_/.test(M.figs[f]) ? M.fi[M.figs[f].replace('fieldg', 'field')] : f;
-  for (const n of L.it) { if (G !== f && !(M.t[n] && M.t[n][f])) { const keep = guard(f, G); const px = t.px.slice(); put(t, L, n, G, false); if (keep) for (const q of keep) for (let a = 0; a < 4; a++) t.px[q * 4 + a] = px[q * 4 + a]; } else put(t, L, n, f, false); }
+  for (const n of L.it) { if (L.flop && /^cleats_/.test(n) && !/^boxg/.test(M.figs[f])) continue; if (G !== f && !(M.t[n] && M.t[n][f])) { const keep = guard(f, G); const px = t.px.slice(); put(t, L, n, G, false); if (keep) for (const q of keep) for (let a = 0; a < 4; a++) t.px[q * 4 + a] = px[q * 4 + a]; } else put(t, L, n, f, false); }
   t.jf = mode(t, 2); t.sf = mode(t, 4); stamp(t, L, f); decal(t, L, f); logo(t, L, f);
   let out = 0; for (let i = 0; i < t.fl.length; i++) if ((t.fl[i] & 2)) out++; t.out = out; hairOf(t, L, f);
   return t;

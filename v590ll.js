@@ -65,20 +65,37 @@
  LL.regRemote = regRemote;
  // my public online card team (sent to the server when you open the lobby / start a match)
  function myPublic(tid) {
-  tid = tid || myTid(); if (!tid) return null;
-  const pl = [];
+  tid = tid || myTid(); if (!tid) return null; const mt0 = V17.mTeam ? V17.mTeam() : undefined;   // Dec 26: the item picker's team is put back after the read
+  const pl = [], GORD = ['shell', 'helmet', 'visor', 'stick', 'cleats', 'legs', 'collar', 'gloves', 'chest', 'tape', 'throat', 'pads', 'celly'];   // the server kept 10 slots per player: what you can see goes first
   try {
    V17.setMTeam && V17.setMTeam(tid);
    const ids = teamRosterIds(tid, 'real').filter(id => PP(id)).sort((a, b) => curOvr14(b) - curOvr14(a));
    const st = V17.mStore ? V17.mStore() : null;
-   for (const id of ids.slice(0, 20)) { const e = st && st[id] || {}, gear = {}; for (const k in e) if (typeof e[k] === 'string' && V17.BY[e[k]]) gear[k] = e[k]; if (!Wn.__rl_no630pubgear) try { const cg = Wn.V28 && V28.cardGear ? V28.cardGear(id) : null; if (cg) for (const k in cg) if (!gear[k] && typeof cg[k] === 'string' && V17.BY[cg[k]]) gear[k] = cg[k]; } catch (x) {} /* 1.6 B29c (Charlie: no items on players on public profiles): the card's own loadout (CARD GEAR) fills any slot the team store leaves empty, the same look the player has in games */ pl.push(Wn.OPP600 ? OPP600.out(id, { id: id, card: id, gear: gear }) : { id: id, card: id, gear: gear }); } // 1.5 B69: custom card defs (v600opp)
-  } catch (e) { fail('myPublic', e); }
+   for (const id of ids.slice(0, 20)) { const e = st && st[id] || {}; let gear = {}; for (const k in e) if (typeof e[k] === 'string' && V17.BY[e[k]]) gear[k] = e[k]; if (!Wn.__rl_no630pubgear) try { const cg = Wn.V28 && V28.cardGear ? V28.cardGear(id) : null; if (cg) for (const k in cg) if (!gear[k] && typeof cg[k] === 'string' && V17.BY[cg[k]]) gear[k] = cg[k]; } catch (x) {} const g1 = {}; for (const k of GORD) if (gear[k]) g1[k] = gear[k]; for (const k in gear) if (!(k in g1)) g1[k] = gear[k]; gear = g1; /* 1.6 B29c (Charlie: no items on players on public profiles): the card's own loadout (CARD GEAR) fills any slot the team store leaves empty, the same look the player has in games */ pl.push(Wn.OPP600 ? OPP600.out(id, { id: id, card: id, gear: gear }) : { id: id, card: id, gear: gear }); } // 1.5 B69: custom card defs (v600opp)
+  } catch (e) { fail('myPublic', e); } finally { if (mt0 !== undefined && V17.setMTeam) V17.setMTeam(mt0); }
   let rku = null; try { rku = Wn.RK15U ? (RK15U.pubKey && !Wn.__rl_no591uni ? RK15U.pubKey(tid) : RK15U.wornKey(tid)) : null; } catch (e) {} // 1.5c: exact variant ('k:N') or ranked uni key, in the existing rku field
   return { name: tname(tid), uni: SZ_REG[tid] ? SZ_REG[tid].szBase : '', rku: rku, crew: store.crew || '', pl: pl };
  }
  LL.myPublic = myPublic; LL.pushTeam = f => pushTeam(f);
+ // Dec 26: a profile said 'K:0 RANKED UNI' for anyone in his team's own uniform: only a real ranked uni (or WHALE / CROWN) is named
+ function uniTxt(k) { k = String(k || ''); if (!k || /^k:/.test(k)) return ''; if (/^fit:/.test(k)) return ' - THE ' + k.slice(4).toUpperCase(); const u = Wn.RK15U && RK15U.K && RK15U.K[k]; const n = u && u.nm ? u.nm.replace(/ HOME$| AWAY$/, '') : k.split('_')[0].toUpperCase(); return ' - ' + n + (/JADE|DAVY/.test(n) ? '' : ' RANKED UNI'); }
+ // Dec 26 (Charlie: a profile must show what the player sees): the public team was only sent when you opened LOCKER LEAGUE or switched
+ // team / crew / uniform there, so new items, hair, mascot, coach, WHALE / CROWN showed late. Now any change is sent on its own: checked
+ // every 5 s outside games, sent once it has settled, at most every 20 s. Kill: __rl_no1226sync
+ const PUBK = 'rl_pub1226'; let pubLast = null, pubSeen = null, pubAt = 0;
+ function pubSync() {
+  try {
+   if (off() || Wn.__rl_no1226sync || LL.view || !R.signedIn() || R.down || !R.real() || (typeof game !== 'undefined' && game && !game.over && !/menu|gear17|locker/.test(String(screen)))) return;
+   const tid = myTid(); if (!tid) return; const t = LL.myPublic(tid); if (!t) return;
+   const a = JSON.stringify(t); let h = 5381; for (let i = 0; i < a.length; i++) h = (h * 33 ^ a.charCodeAt(i)) >>> 0; const sig = R.mine().u + '|' + a.length + '|' + h;
+   if (pubLast == null) pubLast = localStorage.getItem(PUBK) || '';
+   if (sig === pubLast) return; if (sig !== pubSeen) { pubSeen = sig; return; }   // still changing: wait for the next look
+   if (Date.now() - pubAt < 2e4) return; pubAt = Date.now(); pushTeam(true).then(j => { if (j && j.ok) { pubLast = sig; localStorage.setItem(PUBK, sig); } });
+  } catch (e) { fail('pubSync', e); }
+ }
+ setInterval(pubSync, 5000); LL.pubSync = pubSync;
  let pushT = 0;
- function pushTeam(force) { if (!R.signedIn() || R.down || (!force && Date.now() - pushT < 3e4)) return; pushT = Date.now(); let items = [], cards = []; try { const inv = V17.ST().inv || {}; items = Object.keys(inv).filter(k => (inv[k] | 0) > 0); } catch (e) {} try { cards = Wn.V22 && V22.ownedIds ? V22.ownedIds() : []; } catch (e) {} R.call('team', { team: myPublic(), items: items, cards: cards }); } // the server works out the locker rating (a cloud save wins)
+ function pushTeam(force) { if (!R.signedIn() || R.down || (!force && Date.now() - pushT < 3e4)) return Promise.resolve(null); pushT = Date.now(); let items = [], cards = []; try { const inv = V17.ST().inv || {}; items = Object.keys(inv).filter(k => (inv[k] | 0) > 0); } catch (e) {} try { cards = Wn.V22 && V22.ownedIds ? V22.ownedIds() : []; } catch (e) {} return R.call('team', { team: myPublic(), items: items, cards: cards }); } // the server works out the locker rating (a cloud save wins)
  // ---------- open / close ----------
  function setGear(o) { GEAR17 = Object.assign({ tid: o.tid, src: 'real', back: 'menu', kind: 'match', ll15: true }, o); try { if (V17.setMTeam) V17.setMTeam(o.tid); } catch (e) {} lobby.card = null; screen = 'gear17'; }
  // the old ONLINE page's options (host / join a code, invites, online season) live on the existing 'online' screen
@@ -539,7 +556,7 @@
   fitMini(nxt, tx + tw2 / 2, by + 27, tw2, '#9fb8c4', .75);
   const rows = [['WORLD RANK', R.down ? 'SOON' : p.rank == null ? '-' : (p.tied ? '#' + p.rank.toLocaleString() + ' TIED' : p.rank.toLocaleString() + (p.total ? ' / ' + p.total.toLocaleString() : ''))], ['LOCKER RATING', (p.lk | 0) ? (p.lk | 0).toLocaleString() + (p.lkRank ? '  #' + p.lkRank : '') : '-'], ['RANKED', (p.w | 0) + '-' + (p.l | 0)]];
   rows.forEach((r, i) => { const y = 78 + i * 13; rect(X, y, RW, 11, 'rgba(11,26,32,.9)'); rect(X, y, 2, 11, '#ffe14d'); textMini(r[0], X + 9 + r[0].length * 1.6, y + 3, '#9fb8c4', .75); text(r[1], X + RW - 3, y + 3, 1, '#ffffff', 'right'); });
-  const tm = p.team, tl = tm ? R.cname(tm.name) + (tm.rku ? ' - ' + String(tm.rku).split('_')[0].toUpperCase() + ' RANKED UNI' : '') : (p.ranked ? 'NO CARD TEAM SHARED' : 'NEW ACCOUNT - TIED AT THE BOTTOM');
+  const tm = p.team, tl = tm ? R.cname(tm.name) + uniTxt(tm.rku) : (p.ranked ? 'NO CARD TEAM SHARED' : 'NEW ACCOUNT - TIED AT THE BOTTOM');
   fitMini(tl, cx, 120, RW, '#ffd23a', .75);
   const hw = Math.floor((RW - 4) / 2);
   if (vs) { fitMini(v.cpu ? (Wn.__rl_no594nasty ? (v.diff || 'MEDIUM') : 'ONLINE') + ' CPU BOT - ' + (p.team && p.team.name || '') : 'GAME NAME ONLY - NO CHAT', cx, 132, RW, '#c9d6d9', .75); return; }

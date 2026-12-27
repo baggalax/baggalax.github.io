@@ -6,6 +6,9 @@
  const Wn = window, D = document; if (Wn.UNI753) return; const LOG = Wn.UNI753 = { err: 0, lastErr: null, n: 0 };
  const fail = (w, e) => { LOG.err++; LOG.lastErr = w + ': ' + String(e && e.message || e).slice(0, 160); };
  const on = () => !Wn.__rl_no753 && !!(Wn.PRO730 && PRO730.on() && Wn.CHIBI && CHIBI.ok());
+ // Dec 26 (Charlie: uniform tiles still showed the old jersey, e.g. the YARD SALE pop-up at start): a tile asked for before the new
+ // models had loaded got the old picture for good. Now it gets the stand-in and its real picture as soon as they load. Kill: __rl_no1226u
+ const later = () => !Wn.__rl_no753 && !!Wn.CHIBI && !Wn.__rl_nochibi && (Wn.__rl_no1226u ? on() : true);
  const mk = (w, h) => { const c = D.createElement('canvas'); c.width = w; c.height = h; return c; };
  const done = new Map, stand = new Map, back = new Map, jobs = []; let seq = 0, tm = 0;
  const boxT = tid => { try { return !!(Wn.BOX601 && (BOX601.TEAMS || []).some(t => t.id === tid)) || /^BX/.test(tid || ''); } catch (e) { return /^BX/.test(tid || ''); } };
@@ -25,18 +28,21 @@
  // -> picture url for a kit; null = the caller draws the old one
  function url(kit, box) {
   try {
-   if (!on() || !kit || !kit.jersey) return null; const key = [kit.jersey, kit.trim, kit.helm, kit.shorts, kit.acc, kit.g27, kit.fit45, kit.rk15, box ? 'b' : ''].join('|'); let u = done.get(key); if (u) return u;
+   if (!later() || !kit || !kit.jersey) return null; const key = [kit.jersey, kit.trim, kit.helm, kit.shorts, kit.acc, kit.g27, kit.fit45, kit.rk15, box ? 'b' : ''].join('|'); let u = done.get(key); if (u) return u;
    u = back.get(key); if (u) return u; u = quick(kit); stand.set(u, key); back.set(key, u); jobs.push({ key: key, kit: Object.assign({}, kit), box: !!box }); if (!tm) tm = setTimeout(work, 30); return u;
   } catch (e) { fail('url', e); return null; }
  }
  const team = () => { try { const t = typeof lobbyTeam === 'function' && lobbyTeam(); if (t) return t; } catch (e) {} try { return season && season.team || null; } catch (e) { return null; } };
  const kitOf = (tid, k) => { try { return UNI21.kitOf(tid, k); } catch (e) { return null; } };
  LOG.url = url;
+ LOG.tkUrl = (tid, k) => { try { return later() ? url(kitOf(tid, k), boxT(tid)) : null; } catch (e) { fail('tk', e); return null; } };
+ LOG.itemUrl = id => { try { if (!later()) return null; const it = V17.BY[id]; if (it && it.art === 'uni21' && it.uni21) return url(kitOf(it.uni21.tid, it.uni21.k), boxT(it.uni21.tid)); if (id === 'fit_w610sweater') return LOG.fit('sweater'); } catch (e) { fail('item', e); } return null; };
  LOG.fit = (w, helm) => { const t = team(); let k = null; try { k = t && kitOf(t, UNI21.savedK(t)); } catch (e) {} k = Object.assign({ jersey: '#1d2a5e', trim: '#ffffff', helm: '#1d2a5e' }, k || {}, { fit45: w, g27: null }); if (helm) k.helm = helm; return url(k, boxT(t)); };
  function hook() {
   if (!Wn.V17 || !Wn.UNI21) return;
-  if (typeof V17.uniIcon17 === 'function' && !V17.uniIcon17.__x753) { const u0 = V17.uniIcon17, u1 = function (tid, k) { const u = on() ? url(kitOf(tid, k), boxT(tid)) : null; return u || u0.apply(this, arguments); }; for (const q in u0) try { u1[q] = u0[q]; } catch (e) {} u1.__x753 = 1; V17.uniIcon17 = u1; }
-  if (typeof V17.iconUrl === 'function' && !V17.iconUrl.__x753) { const i0 = V17.iconUrl, i1 = function (id, sil) { try { if (!sil && on()) { const it = V17.BY[id]; if (it && it.art === 'uni21' && it.uni21) { const u = url(kitOf(it.uni21.tid, it.uni21.k), boxT(it.uni21.tid)); if (u) return u; } if (id === 'fit_w610sweater') { const u = LOG.fit('sweater'); if (u) return u; } } } catch (e) { fail('icon', e); } return i0.apply(this, arguments); }; for (const q in i0) try { i1[q] = i0[q]; } catch (e) {} i1.__x753 = 1; V17.iconUrl = i1; }
+  if (typeof V17.uniIcon17 === 'function' && !V17.uniIcon17.__x753) { const u0 = V17.uniIcon17, u1 = function (tid, k) { const u = later() ? url(kitOf(tid, k), boxT(tid)) : null; return u || u0.apply(this, arguments); }; for (const q in u0) try { u1[q] = u0[q]; } catch (e) {} u1.__x753 = 1; V17.uniIcon17 = u1; }
+  if (typeof V17.iconUrl === 'function' && !V17.iconUrl.__x753) { const i0 = V17.iconUrl, i1 = function (id, sil) { try { if (!sil && later()) { const it = V17.BY[id]; if (it && it.art === 'uni21' && it.uni21) { const u = url(kitOf(it.uni21.tid, it.uni21.k), boxT(it.uni21.tid)); if (u) return u; } if (id === 'fit_w610sweater') { const u = LOG.fit('sweater'); if (u) return u; } } } catch (e) { fail('icon', e); } return i0.apply(this, arguments); }; for (const q in i0) try { i1[q] = i0[q]; } catch (e) {} i1.__x753 = 1; V17.iconUrl = i1; }
  }
+ try { if (!D.getElementById('uni1226css')) { const st = D.createElement('style'); st.id = 'uni1226css'; st.textContent = '#panel .c17 .role17.uni1226{background:#5b2bb5;color:#fff;border-radius:3px;padding:1px 4px;margin:2px auto 0;display:inline-block;letter-spacing:1px;box-shadow:0 0 6px rgba(160,110,255,.7)}'; D.head.appendChild(st); } } catch (e) {}
  hook(); let n = 0; const iv = setInterval(() => { try { hook(); } catch (e) {} if (++n > 60) clearInterval(iv); }, 1000);
 })();

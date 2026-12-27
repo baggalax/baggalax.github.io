@@ -64,9 +64,9 @@
   setTimeout(() => go(false), 2500);
  }
  function hookLink() {
-  const n = N(), L = n && n.link; if (!L || typeof L.onEvent !== 'function' || L.onEvent.__ff592) return;
+  const n = N(), L = n && n.link; if (!L || typeof L.onEvent !== 'function' || L.onEvent.__ff592 || L.__ff592on && !Wn.__rl_no1226ev) return;
   const o = L.onEvent, f = function (e) { try { if (!off() && e && e.t === 'leave' && live()) { onLeave(); return; } } catch (x) { fail('leave', x); } return o.apply(this, arguments); };
-  f.__ff592 = 1; L.onEvent = f;
+  f.__ff592 = 1; L.onEvent = f; L.__ff592on = 1;
  }
  // rewards: a loss / tie vs the CPU after the other player left = nothing recorded
  if (Wn.V17 && typeof V17.gameOver === 'function') { const go0 = V17.gameOver; V17.gameOver = function (G, win) { try { if (!off() && G && G.cpu15 && !win) return; } catch (e) {} return go0.apply(this, arguments); }; }

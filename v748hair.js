@@ -25,9 +25,9 @@
  const cache = new Map; let gen = 0; const drop = () => { cache.clear(); gen++; };
  function raw(pid) { const r = st()[pid] || {}; return { h: r.h || (bornBraid(pid) ? 'braid' : 'normal'), b: r.b || 'none', c: r.c || 'black' }; }
  function build(r) { const h = r.h, b = r.b === 'none' ? null : r.b, C = COL.find(x => x[0] === r.c) || COL[0], c = h === 'lettuce' && !b ? GREEN : C[2]; if (h === 'normal' && !b && r.c === 'black') return null; return { h: h, b: b, c: h === 'lettuce' ? GREEN : c, bc: C[2], key: h + (b || '') + r.c }; }
- function get(pid) {
+ function get(pid, opp) {
   if (off() || !pid) return null;
-  if (Wn.NAME750) { const o = NAME750.hair(pid); if (o !== undefined) { const q = 'o' + pid + (o ? o.h + o.b + o.c : ''); if (!cache.has(q)) cache.set(q, o ? build(o) : bornBraid(pid) ? build({ h: 'braid', b: 'none', c: 'black' }) : null); return cache.get(q); } }   // an online opponent's man: the look HE gave him
+  if (Wn.NAME750) { const o = NAME750.hair(pid, opp); if (o !== undefined) { const q = 'o' + pid + (o ? o.h + o.b + o.c : ''); if (!cache.has(q)) cache.set(q, o ? build(o) : bornBraid(pid) ? build({ h: 'braid', b: 'none', c: 'black' }) : null); return cache.get(q); } }   // an online opponent's man: the look HE gave him
   const k = pid + (pro() ? '+' : '-'); if (cache.has(k)) return cache.get(k);
   let r = null; try { const w = st()[pid]; if (w && pro()) r = build(raw(pid)); else if (bornBraid(pid)) r = build({ h: 'braid', b: 'none', c: 'black' }); } catch (e) { fail('get', e); }
   if (cache.size > 900) cache.clear(); cache.set(k, r); return r;
@@ -87,7 +87,8 @@
  const SKN = ['LIGHT', 'FAIR', 'TAN', 'MEDIUM', 'BROWN', 'DARK', 'DEEP'];
  let X = null, hero = null;   // hero = the lobby's player as last drawn: {pid, kit, gear}
  const box = () => { try { return typeof lobbyBox === 'function' && !!lobbyBox(); } catch (e) { return false; } };
- const kitFor = pid => hero && hero.pid === pid && hero.kit || { jersey: '#6a2bd9', trim: '#ffffff', helm: '#6a2bd9', shorts: '#6a2bd9', acc: '#ffffff' };
+ const teamKit = () => { try { if (Wn.__rl_no1226cz) return null; const t = SCR() === 'gear17' && typeof GEAR17 !== 'undefined' && GEAR17 && GEAR17.tid || typeof lobbyTeam === 'function' && lobbyTeam(); return t && Wn.UNI21 && UNI21.heroKit(0, t) || null; } catch (e) { return null; } };   // opened from a card: his team's uniform, not a purple one
+ const kitFor = pid => hero && hero.pid === pid && hero.kit || teamKit() || { jersey: '#6a2bd9', trim: '#ffffff', helm: '#6a2bd9', shorts: '#6a2bd9', acc: '#ffffff' };
  const skinV = p => { try { return skinOf(p) | 0; } catch (e) { return 0; } };
  const lockSkin = pid => { try { return !!(Wn.C30 && C30.parse && C30.parse(pid)); } catch (e) { return false; } };   // a custom card's skin is locked in for good when he is made
  function open(pid) {
@@ -105,13 +106,13 @@
  function close() { if (!X) return; const x = X; X = null; t(520, .07, 'triangle', .05, 0, -240); an(x.el, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.86)', opacity: 0 }], { duration: 120, fill: 'forwards' }); setTimeout(() => { x.el.remove(); x.bg.remove(); }, 120); try { if (typeof panelDirty === 'function') panelDirty(); } catch (e) {} }
  // any player picture: o = {h, b, c, skin, kit, box, view, gear, fig, sh} on a canvas (his size on the page x the screen's pixels)
  function figPic(cv, o, again) {
-  const Z = Wn.CHIBI; if (!Z || !Z.ok()) { if (Z && Z.load) Z.load(); if (again) setTimeout(again, 400); return null; } const f = o.fig || (o.box ? 'box_' : 'field_') + (o.view === 'off' ? 'nohelmet_side' : o.view || 'front'), g0 = Wn.HAIR748.get; let L; Wn.HAIR748.get = () => build(o); try { L = Z.look(o.kit, o.skin | 0, o.gear || null, { pid: 'pv748', box: !!o.box, num: '' }); } finally { Wn.HAIR748.get = g0; }
+  const Z = Wn.CHIBI; if (!Z || !Z.ok()) { if (Z && Z.load) Z.load(); if (again) setTimeout(again, 400); return null; } const f = o.fig || (o.gk && !o.box && /^(front|side)$/.test(o.view || 'front') ? 'fieldg_' : o.box ? 'box_' : 'field_') + (o.view === 'off' ? 'nohelmet_side' : o.view || 'front'), g0 = Wn.HAIR748.get; let L; Wn.HAIR748.get = () => build(o); try { L = Z.look(o.kit, o.skin | 0, o.gear || null, { pid: 'pv748', box: !!o.box, gk: !!o.gk, num: '', mas: o.mas || null, clause: !!o.clause }); } finally { Wn.HAIR748.get = g0; }
   const F = Z.figure(f, L); if (!F) return null; const d = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return null; cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; const sh = o.sh || 330, sc = Math.min(cv.height / sh, cv.width / 250), top = F.top - 10, R = [cv.width / 2 - F.w * sc / 2, o.sh ? 0 : Math.max(0, (cv.height - 34 * d - sh * sc) / 2), F.w * sc, (F.h - top) * sc];
   x.drawImage(F.c, 0, top, F.w, F.h - top, ...R); cv.__m = F.sm ? { sm: F.sm, top: top, F: F, R: R } : null; if (L.wait && again) setTimeout(again, 220); return F;
  }
  Wn.HAIR748.figPic = figPic;
  Wn.HAIR748.build = build; Wn.HAIR748.headPic = headPic;   // the PRO clip (v754)
- function sprite(cv, r, view, skin) { let gr = null; try { gr = V17.heroGear(X.pid, kitFor(X.pid)); } catch (e) {} figPic(cv, { h: r.h, b: r.b, c: r.c, skin: skin, kit: kitFor(X.pid), box: box(), view: view, gear: gr }, () => { if (X) draw(); }); }
+ function sprite(cv, r, view, skin) { let gr = null; try { gr = V17.heroGear(X.pid, kitFor(X.pid)); } catch (e) {} const k0 = kitFor(X.pid), pr = Wn.PRO730, ok = !Wn.__rl_no1226cz && pr; /* Dec 26 (Charlie): the team's mascot logo + helmet decal stay on while you customize him; a goalie keeps his guard, the CLAUSE card his hat + beard */ figPic(cv, { h: r.h, b: r.b, c: r.c, skin: skin, kit: k0, box: box(), view: view, gear: gr, mas: ok && pr.masOf ? pr.masOf(k0) : null, clause: !!(ok && pr.clausePl && pr.clausePl(X.pid)), gk: !!(ok && X.p && X.p.pos === 'G') }, () => { if (X) draw(); }); }
  function draw(first) {
   if (!X) return; const m = X.el, P = pro(), r = X.tr, sk = skinV(X.p); m.querySelectorAll('.vw button').forEach(b => b.classList.toggle('on', b.dataset.v === X.view)); m.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.t === X.tab)); sprite(m.querySelector('.pv canvas'), r, X.view, sk);
   const old = m.querySelector('.pr'); if (!P && !old) { const d = D.createElement('div'); d.className = 'pr'; d.innerHTML = '<span>LOOKS NEED <u style="color:#ffcc33;text-decoration:none">PRO</u>. TRY THEM ON HERE.</span><button type="button" data-pro="1">GET PRO</button>'; m.appendChild(d); } else if (P && old) old.remove();
@@ -142,7 +143,7 @@
  /* ---------- ways in: tap your player in the lobby, CUSTOMIZE on his card ---------- */
  function hook() {
   const h0 = Wn.lobbyHero; if (typeof h0 === 'function' && !h0.__h748) {
-   const h1 = function (cx, feetY, pos, kit, skin, gray, k) { const pid = Wn.__v17hp; const r = h0.apply(this, arguments); try { if (!off() && !gray && !arguments[11] && pid && PP(pid) && SCR() === 'menu' && !X) { hero = { pid: pid, kit: kit }; } } catch (e) { fail('hero', e); } return r; };
+   const h1 = function (cx, feetY, pos, kit, skin, gray, k) { const pid = Wn.__v17hp; const r = h0.apply(this, arguments); try { if (!off() && !gray && !arguments[11] && pid && PP(pid) && (SCR() === 'menu' || !Wn.__rl_no1226cz && SCR() === 'gear17' && !(Wn.RK15LL && RK15LL.view && !RK15LL.view.me)) && !X) { hero = { pid: pid, kit: kit }; } } catch (e) { fail('hero', e); } return r; };
    for (const q in h0) try { h1[q] = h0[q]; } catch (e) {} h1.__h748 = 1; Wn.lobbyHero = h1;
   }
  }

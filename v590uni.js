@@ -192,6 +192,7 @@
   try { if (!i && typeof g !== 'undefined' && !(Wn.RK15LL && RK15LL.__pv) && (screen === 'menu' || screen === 'gear17')) U.__band597 = { x0: 0, y0: 0, x1: (typeof L !== 'undefined' ? L : axr + 40), y1: ay + 19, m: g.getTransform(), t: performance.now() }; } catch (e) {} /* 1.5d: the plate band (team + uni name) for STICK590.heroOver */
   try { const w = wornKey(tid); if (r && w && !i) { r.txt = K[w].nm; r.locked = false; } } catch (e) {}
   try { if (r && !i && !Wn.__rl_no597fit && !wornKey(tid) && Wn.V446 && V446.wears(tid) && Wn.V445 && V445.pick && V445.pick()) { r.txt = V445.pick() === 'crown' ? 'THE CROWN' : 'THE WHALE'; r.locked = false; } } catch (e) {} // 1.5e: the plate said BASIC under a Whale
+  try { if (r && !i && remoteFit[tid] && !wornKey(tid)) { r.txt = remoteFit[tid] === 'crown' ? 'THE CROWN' : 'THE WHALE'; r.locked = false; } } catch (e) {} // Dec 26: the same on somebody else's profile
   return r;
  };
  // ---- locker tiles: UNIFORMS > N/A, under WHALE / CROWN ----
