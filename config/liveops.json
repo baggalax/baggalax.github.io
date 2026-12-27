@@ -331,5 +331,11 @@
       null,
       null
     ]
+  },
+  "move": {
+    "copy": false,
+    "live": [
+      "mrbeast"
+    ]
   }
 }
